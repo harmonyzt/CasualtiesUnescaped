@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Logging;
+using Comfort.Common;
 using EFT;
+using EFT.Ballistics;
 using EFT.InputSystem;
 using EFT.InventoryLogic;
+using GameEffects = Il2CppSystems.Effects.Effects;
 using UnityEngine;
 
 namespace CasualtiesUnescaped
@@ -26,7 +29,9 @@ namespace CasualtiesUnescaped
             Jump,
             Arms,
             Ringing,
-            Trigger
+            Trigger,
+            Fumble,
+            Phantom
         }
 
         private const float RollSeconds = 30f;
@@ -40,6 +45,13 @@ namespace CasualtiesUnescaped
         private const float BurstHoldMin = 0.06f;
         private const float BurstHoldMax = 0.25f;
         private const float TriggerLimit = 0.6f;
+
+        private const float EarHeight = 1.6f;
+        private const float ShotNear = 25f;
+        private const float ShotFar = 60f;
+        private const int FlybyRolloff = 20;
+        private const float ShotAdrenaline = 25f;
+        private const float ShotRushDelay = 1f;
 
         private const string RingSound = "tinnitus.ogg";
         private const float RingVolume = 0.5f;
@@ -67,6 +79,10 @@ namespace CasualtiesUnescaped
         private bool _triggerFailed;
         private float _sinceSpeech = SpeechCooldown;
         private int _bursts;
+        private Vector3 _shotFrom;
+        private bool _shotLands;
+        private float _rushIn;
+        private FlyingBulletSoundPlayer _flyby;
 
         internal CuBrainFits(CuConfig config, ManualLogSource log, CuVitals vitals)
         {
@@ -116,6 +132,16 @@ namespace CasualtiesUnescaped
             _sinceSpeech += deltaTime;
             _flash.Tick(true);
 
+            // The fit is over before the rush sets in, so it has its own clock.
+            if (_rushIn > 0f)
+            {
+                _rushIn -= deltaTime;
+                if (_rushIn <= 0f)
+                {
+                    _vitals.AddAdrenaline(ShotAdrenaline);
+                }
+            }
+
             if (!free)
             {
                 _queue.Clear();
@@ -135,7 +161,7 @@ namespace CasualtiesUnescaped
 
             if (_fit != Fit.None)
             {
-                Continue(deltaTime);
+                Continue(player, deltaTime);
                 return;
             }
 
@@ -153,6 +179,7 @@ namespace CasualtiesUnescaped
             ReleaseTrigger();
             _queue.Clear();
             _rollTimer = 0f;
+            _rushIn = 0f;
             Finish();
             _flash.End();
         }
@@ -185,6 +212,8 @@ namespace CasualtiesUnescaped
 
             // Not in C:U.
             Add(Fit.Freeze, brain < 80f ? 1f - brain * 0.006f : 0f);
+            Add(Fit.Fumble, brain < 85f && _config.BrainFumble.Value ? damage * 0.5f : 0f);
+            Add(Fit.Phantom, brain < 80f && _config.BrainPhantomShots.Value ? damage * 0.4f : 0f);
 
             // C:U rolls the health screen and the crafting screen at half the damage each.
             Add(Fit.Inventory, 1f - (1f - damage * 0.5f) * (1f - damage * 0.5f));
@@ -241,6 +270,14 @@ namespace CasualtiesUnescaped
                     }
 
                     break;
+                case Fit.Fumble:
+                    Fumble(player);
+                    Finish();
+                    break;
+                case Fit.Phantom:
+                    _left = UnityEngine.Random.Range(0.1f, 0.25f);
+                    PhantomShot(player);
+                    break;
                 case Fit.Inventory:
                     ToggleInventory(player);
                     Finish();
@@ -252,7 +289,7 @@ namespace CasualtiesUnescaped
             }
         }
 
-        private void Continue(float deltaTime)
+        private void Continue(Player player, float deltaTime)
         {
             _left -= deltaTime;
             switch (_fit)
@@ -297,6 +334,13 @@ namespace CasualtiesUnescaped
                     return;
                 case Fit.Ringing:
                     CasualtiesUnescapedPlugin.Soundtrack?.SetOwnVolume(RingSound, RingVolume * Deafness);
+                    break;
+                case Fit.Phantom:
+                    if (_left <= 0f)
+                    {
+                        PhantomBullet(player);
+                    }
+
                     break;
             }
 
@@ -382,6 +426,146 @@ namespace CasualtiesUnescaped
             }
 
             player.GetComponent<GamePlayerOwner>()?.TranslateCommand(ECommand.Jump);
+        }
+
+        /// <summary>
+        /// Reloads once or pulls the charging handle for no reason, through the game's own keys.
+        /// </summary>
+        private void Fumble(Player player)
+        {
+            try
+            {
+                if (InMenu(player) || HandsBusy(player)
+                    || player.HandsController.TryCast<Player.FirearmController>() == null)
+                {
+                    return;
+                }
+
+                ECommand command = UnityEngine.Random.value < 0.5f ? ECommand.ReloadWeapon : ECommand.CheckChamber;
+                player.GetComponent<GamePlayerOwner>()?.TranslateCommand(command);
+            }
+            catch (Exception exception)
+            {
+                _log.LogError($"Casualties Unescaped: handling the weapon failed: {exception}");
+            }
+        }
+
+        /// <summary>A shot nobody fired, from somewhere around you. Only you hear it.</summary>
+        private void PhantomShot(Player player)
+        {
+            try
+            {
+                Vector2 way = UnityEngine.Random.insideUnitCircle.normalized;
+                _shotFrom = player.transform.position + Vector3.up * EarHeight
+                    + new Vector3(way.x, 0f, way.y) * UnityEngine.Random.Range(ShotNear, ShotFar);
+                _shotLands = UnityEngine.Random.value < 0.5f;
+
+                SoundBank bank = NearbyGunBank();
+                if (bank == null || !MonoBehaviourSingleton<BetterAudio>.Instantiated)
+                {
+                    return;
+                }
+
+                PlayOptions options = PlayOptions.Default;
+                MonoBehaviourSingleton<BetterAudio>.Instance.PlayAtPoint(_shotFrom, bank, ref options);
+                _rushIn = ShotRushDelay;
+            }
+            catch (Exception exception)
+            {
+                _log.LogError($"Casualties Unescaped: the phantom shot failed: {exception}");
+            }
+        }
+
+        /// <summary>The bullet of the phantom shot: into the ground next to you, or past your head.</summary>
+        private void PhantomBullet(Player player)
+        {
+            try
+            {
+                Vector3 feet = player.transform.position;
+                Vector2 way = UnityEngine.Random.insideUnitCircle.normalized;
+                Vector3 beside = new Vector3(way.x, 0f, way.y);
+                if (_shotLands)
+                {
+                    Vector3 above = feet + beside * UnityEngine.Random.Range(0.6f, 1.8f) + Vector3.up;
+                    if (!Physics.Raycast(above, Vector3.down, out RaycastHit hit, 3f,
+                            LayersMaskController.HighPolyWithTerrainMask))
+                    {
+                        return;
+                    }
+
+                    BallisticCollider ground = hit.collider.GetComponent<BallisticCollider>();
+                    if (ground != null && Singleton<GameEffects>.Instantiated)
+                    {
+                        Singleton<GameEffects>.Instance.Emit(ground.TypeOfMaterial, ground, hit.point, hit.normal,
+                            (hit.point - _shotFrom).normalized);
+                    }
+
+                    return;
+                }
+
+                if (_flyby == null)
+                {
+                    _flyby = UnityEngine.Object.FindObjectOfType<FlyingBulletSoundPlayer>();
+                }
+
+                if (_flyby == null || !MonoBehaviourSingleton<BetterAudio>.Instantiated)
+                {
+                    return;
+                }
+
+                var clips = _flyby._sources;
+                if (clips == null || clips.Length == 0)
+                {
+                    return;
+                }
+
+                PlayOptions options = PlayOptions.Default;
+                MonoBehaviourSingleton<BetterAudio>.Instance.PlayAtPoint(feet + Vector3.up * EarHeight + beside,
+                    clips[UnityEngine.Random.Range(0, clips.Length)], BetterAudio.AudioSourceGroupType.Gunshots,
+                    FlybyRolloff, ref options);
+            }
+            catch (Exception exception)
+            {
+                _log.LogError($"Casualties Unescaped: the phantom bullet failed: {exception}");
+            }
+        }
+
+        /// <summary>
+        /// The report of a weapon someone in the raid really holds, so it sounds like an enemy.
+        /// Automatics give their double shot: the single shot bank holds a whole burst.
+        /// </summary>
+        private static SoundBank NearbyGunBank()
+        {
+            GameWorld world = Singleton<GameWorld>.Instance;
+            if (world == null || world.AllAlivePlayersList.Count == 0)
+            {
+                return null;
+            }
+
+            var players = world.AllAlivePlayersList;
+            int start = UnityEngine.Random.Range(0, players.Count);
+            for (int i = 0; i < players.Count; i++)
+            {
+                Player other = players[(start + i) % players.Count];
+                WeaponSoundPlayer sound = other?.HandsController?.TryCast<Player.FirearmController>()?.WeaponSoundPlayer;
+                if (sound == null)
+                {
+                    continue;
+                }
+
+                SoundBank bank = sound.GetTargetBank(sound.IsAutoWeapon, false);
+                if (bank == null)
+                {
+                    bank = sound.Body;
+                }
+
+                if (bank != null)
+                {
+                    return bank;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>Empties the arm stamina and lowers the sights. They come back up at the game's own pace.</summary>

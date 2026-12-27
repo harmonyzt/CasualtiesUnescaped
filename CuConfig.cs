@@ -105,6 +105,8 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<bool> BrainFits;
         internal readonly ConfigEntry<float> BrainFitRate;
         internal readonly ConfigEntry<bool> BrainTrigger;
+        internal readonly ConfigEntry<bool> BrainFumble;
+        internal readonly ConfigEntry<bool> BrainPhantomShots;
         internal readonly ConfigEntry<float> BrainVision;
         internal readonly ConfigEntry<bool> ScrambleGameText;
 
@@ -298,13 +300,19 @@ namespace CasualtiesUnescaped
 
             BrainFits = config.Bind(BrainSection, "Enabled", true,
                 "A damaged brain makes you do and see things: flashes, a mirrored view with reversed walking, legs that stop, "
-                + "the inventory opening, random voice lines, a jump, weak arms, ringing ears. "
+                + "the inventory opening, random voice lines, a jump, weak arms, ringing ears, fumbling the weapon, phantom shots. "
                 + "Also dulls your hearing a little.");
             BrainFitRate = BindFloat(config, BrainSection, "Frequency", 1f,
                 "How often the fits are rolled. 1 is C:U's own pace, every 30 seconds below 95 brain health. 0: never.", 0f, 10f);
             BrainTrigger = config.Bind(BrainSection, "Random Trigger Presses", true,
                 "Below 75 brain health your finger may pull the trigger by itself: one shot, or a very short burst on automatic. "
                 + "Only with a weapon ready in your hands, never while reloading, healing, in the inventory or in a menu.");
+            BrainFumble = config.Bind(BrainSection, "Random Weapon Handling", true,
+                "Below 85 brain health your hands may reload once or pull the charging handle for no reason. "
+                + "Only with a weapon ready in your hands, never while reloading, healing, in the inventory or in a menu.");
+            BrainPhantomShots = config.Bind(BrainSection, "Phantom Gunfire", true,
+                "Below 80 brain health you may hear a shot that nobody fired, with the bullet passing your head "
+                + "or hitting the ground next to you. Does no damage.");
             BrainVision = BindFloat(config, BrainSection, "Vision", 1f,
                 "Strength of the lasting double vision, wrong colours and moving stains of a damaged brain. 1: as in C:U. 0: none.", 0f, 1f);
             ScrambleGameText = config.Bind(BrainSection, "Scramble Game Text", true,
