@@ -183,6 +183,7 @@ namespace CasualtiesUnescaped
             Cap(Mathf.Max(35f, v.Blood.Brain));
             Cap(v.Drugs.ConsciousnessCap);
             Cap(v.Vomit.ConsciousnessCap);
+            Cap(v.Skull.ConsciousnessCap);
             if (_badSleep > 0f)
             {
                 Cap(70f);

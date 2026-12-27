@@ -162,6 +162,7 @@ namespace CasualtiesUnescaped
             // Your picture stays your own while dying and in a last stand: those have their own looks.
             screenFx.Brain = inRaid && !system.Dying.IsDying && !system.Dying.IsLastStand ? system.Fits.SeenBrain : 100f;
             screenFx.Blind = inRaid && system.Vitals.Regrowth.EyesGone;
+            screenFx.LostEye = inRaid ? system.Vitals.Regrowth.LostEye : 0;
             screenFx.BlindRange = CasualtiesUnescapedPlugin.Settings.BlindRange.Value;
             screenFx.Dirt = inRaid ? system.LensDirt * CasualtiesUnescapedPlugin.Settings.LensDirt.Value : 0f;
             screenFx.LowMoodStart = CasualtiesUnescapedPlugin.Settings.LowMoodStart.Value;

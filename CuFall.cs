@@ -551,6 +551,7 @@ namespace CasualtiesUnescaped
                 EffectsManager.ApplyBleed(health, part, heavy);
             }
 
+            _vitals.Bones.OnFall(part, broken, dislocated, _vitals, _config);
             _vitals.HurtInside(inside);
             _vitals.HurtPart(part, force * BruisePainShare / armour, BruisePainLimit);
             _vitals.AddAdrenaline(force * 0.075f / armour);
@@ -559,6 +560,7 @@ namespace CasualtiesUnescaped
                 float brain = (force > Jump * 1.8f ? force * 0.04f : 0f) + (force > Jump * 3.2f ? force * 0.12f : 0f)
                               + (UnityEngine.Random.value < 0.25f ? force * 0.025f : 0f);
                 _vitals.Blood.HurtBrain(brain / armour);
+                _vitals.Skull.Jolt(force * 0.6f / armour, _config);
                 _mind.Knock(force * 1.6f / armour);
                 _concussion.OnHeadHit(points);
             }

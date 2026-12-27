@@ -5,6 +5,7 @@ using BepInEx.Unity.IL2CPP;
 using CasualtiesUnescaped.Coop;
 using CasualtiesUnescaped.Effects;
 using CasualtiesUnescaped.Patches;
+using Comfort.Common;
 using EFT;
 using EFT.Ballistics;
 using EFT.HealthSystem;
@@ -23,7 +24,7 @@ namespace CasualtiesUnescaped
     internal sealed class CuVitalsSystem
     {
         private const float TickInterval = 0.5f;
-        private const float WeightSaveInterval = 60f;
+        private const float CarriedSaveInterval = 60f;
         private const EBodyPart EffectPart = EBodyPart.Head;
 
         /// <summary>GUID of Winter Outbreak, which owns a native-temperature cold system.</summary>
@@ -41,17 +42,18 @@ namespace CasualtiesUnescaped
         private static readonly float[] WetnessThresholds = { 5f, 20f, 45f, 70f };
         private static readonly float[] PainThresholds = { 10f, 30f, 55f, 80f };
         private static readonly float[] InfectionThresholds = { 25f, 40f, 60f, 80f };
-        private static readonly float[] SepsisThresholds = { 88f, 93f, 97f };
+        private static readonly float[] SepsisThresholds = { 88f, CuVitals.SevereSepsisFrom, CuVitals.SepticShockFrom };
         private static readonly float[] ExertionThresholds = { 30f, 50f, 65f, 85f };
         private static readonly float[] SicknessThresholds = { 10f, 30f, 50f, 75f };
         private static readonly float[] HearingThresholds = { 15f, 40f, 70f };
         private static readonly float[] ConsciousnessThresholds = { 90f, 72f, 55f, 30f, 20f };
         private static readonly float[] EyeDebrisThresholds = { 8f, 35f, 70f };
-        private static readonly float[] ArmorTraumaThresholds = { 10f, 35f, 65f };
+        private static readonly float[] ArmorTraumaThresholds = { 10f, 35f, CuArmorTrauma.Battered };
 
         private static readonly float[] HypotensionThresholds = { 110f, 96f, 83f, 60f };
         private static readonly float[] HypoxemiaThresholds = { 90f, 75f, 60f, 45f };
         private static readonly float[] BrainThresholds = { 95f, 80f, 60f, 30f };
+        private static readonly float[] BrainBleedThresholds = { 10f, CuHeadTrauma.ConfusedFrom };
         private static readonly float[] ArrhythmiaThresholds = { 15f, 50f, 75f };
         private static readonly float[] OpioidThresholds = { 5f, 20f, 50f, 80f };
         private static readonly float[] WithdrawalThresholds = { -5f, -15f, -25f, -34f };
@@ -140,7 +142,7 @@ namespace CasualtiesUnescaped
 
         private Player _player;
         private float _accumulator;
-        private float _weightTimer;
+        private float _carriedTimer;
         private float _shakeTimer;
         private bool _useNativeTemperature;
 
@@ -199,6 +201,9 @@ namespace CasualtiesUnescaped
             return player != null && player == _player;
         }
 
+        /// <summary>A broken spine: no running, jumping or climbing.</summary>
+        internal bool SpineBroken => IsTracking && _vitals.Bones.SpineBroken;
+
         /// <summary>True until the first vitals step of a raid, which sets the starting values.</summary>
         internal bool JustStarted { get; private set; } = true;
 
@@ -226,11 +231,12 @@ namespace CasualtiesUnescaped
             _vomitView = new CuVomitView(log);
             _vomitFx = new CuVomitFx(log);
             _sway = new CuSway(log);
-            _glass = new CuGlass(config, log, _vitals);
+            _eyes = new CuEyeDebris(log);
+            _glass = new CuGlass(config, log, _vitals, _eyes);
             _barbs = new CuBarbs(config, _vitals, _glass);
             _fall = new CuFall(config, log, _vitals, _consciousness, _concussion, _glass, _limp);
-            _eyes = new CuEyeDebris(log);
             _homeward = new CuHomeward(log, _vitals);
+            _lethalStim = new CuLethalStim(log);
             _armor = new CuArmorTrauma(config, _vitals, _consciousness, _fall);
 
             foreach (EffectRegistration registration in registrations)
@@ -255,7 +261,8 @@ namespace CasualtiesUnescaped
                 return;
             }
 
-            _armor.OnHit(hit);
+            // What a helmet stopped counts by its force, a moment later.
+            bool stopped = _armor.OnHit(hit);
 
             // A limp fall has already done all of this, with C:U's own numbers.
             if (_fall.Hurting)
@@ -265,6 +272,16 @@ namespace CasualtiesUnescaped
             }
 
             _vitals.RegisterHit(hit.Damage, _config);
+            if (!_dying.IsDying && !_dying.IsLastStand)
+            {
+                _vitals.Bones.OnHit(hit, _vitals, _config);
+                _vitals.Arteries.OnHit(hit);
+                if (!stopped)
+                {
+                    _vitals.Skull.OnHit(hit, _config);
+                }
+            }
+
             if (hit.BodyPart == EBodyPart.Head)
             {
                 _consciousness.Knock(hit.Damage * HeadKnockPerDamage);
@@ -372,7 +389,7 @@ namespace CasualtiesUnescaped
             {
                 if (!ReferenceEquals(_player, null))
                 {
-                    SaveWeight();
+                    SaveCarried();
                     _vomitFx.Clear();
                 }
 
@@ -390,12 +407,12 @@ namespace CasualtiesUnescaped
             }
 
             // A headless host's own player only stands around, nothing may happen to it.
-            Player player = CuCoop.IsHeadless ? null : EffectsManager.RaidPlayer;
+            Player player = CuCoop.IsHeadless || IsVisiting(EffectsManager.RaidPlayer) ? null : EffectsManager.RaidPlayer;
             if (player == null || player.ActiveHealthController == null)
             {
                 if (!ReferenceEquals(_player, null))
                 {
-                    SaveWeight();
+                    SaveCarried();
                     WakeForGood();
                     _vomitFx.Clear();
                     _player = null;
@@ -437,7 +454,7 @@ namespace CasualtiesUnescaped
                 _levels.Clear();
                 _useNativeTemperature = ResolveTemperatureSource();
                 _accumulator = 0f;
-                _weightTimer = 0f;
+                _carriedTimer = 0f;
                 FoodHook.ForgetMeals();
             }
 
@@ -464,18 +481,54 @@ namespace CasualtiesUnescaped
             float step = _accumulator;
             _accumulator = 0f;
 
+            _lethalStim.Disarm();
             _vitals.Update(player, player.ActiveHealthController, step, _config, _useNativeTemperature);
             TickConcussion(player, step);
             ApplyTiers(player.ActiveHealthController);
             _severity.Tick(player.IsInventoryOpened);
             JustStarted = false;
 
-            _weightTimer += step;
-            if (_weightTimer >= WeightSaveInterval)
+            _carriedTimer += step;
+            if (_carriedTimer >= CarriedSaveInterval)
             {
-                _weightTimer = 0f;
-                SaveWeight();
+                _carriedTimer = 0f;
+                SaveCarried();
             }
+        }
+
+        private readonly CuLethalStim _lethalStim;
+        private Player _checkedPlayer;
+        private GameWorld _checkedWorld;
+        private bool _visiting;
+
+        /// <summary>
+        /// The hideout and a visit to a trader each have a player and a world of their own. A plain "is" does not see that: the object arrives
+        /// wrapped as an ordinary Player, only a native cast knows better.
+        /// </summary>
+        private bool IsVisiting(Player player)
+        {
+            if (player == null)
+            {
+                return false;
+            }
+
+            GameWorld world = Singleton<GameWorld>.Instance;
+            if (player == _checkedPlayer && world == _checkedWorld)
+            {
+                return _visiting;
+            }
+
+            _checkedPlayer = player;
+            _checkedWorld = world;
+            _visiting = player.TryCast<HideoutPlayer>() != null || player.TryCast<NarratePlayer>() != null
+                        || (world != null && (world.TryCast<HideoutGameWorld>() != null || world.TryCast<NarrateGameWorld>() != null))
+                        || string.Equals(player.Location, "hideout", StringComparison.OrdinalIgnoreCase);
+            if (_visiting)
+            {
+                _log.LogInfo("Casualties Unescaped: this is the hideout or a trader, not a raid. Staying off.");
+            }
+
+            return _visiting;
         }
 
         private bool _wasAlive;
@@ -492,6 +545,7 @@ namespace CasualtiesUnescaped
                 _vitals.InternalBleeding *= 0.3f;
                 _vitals.Drugs.Ease();
                 _vitals.Clots.Reset();
+                _vitals.Skull.Reset();
                 _vitals.Vomit.Stop();
                 _consciousness.Reset();
                 _deathPlayed = false;
@@ -538,6 +592,7 @@ namespace CasualtiesUnescaped
                 }
             }
 
+            SetArteries(health, false);
             _active.Clear();
         }
 
@@ -549,7 +604,7 @@ namespace CasualtiesUnescaped
             _vomitFx.Clear();
             if (_player != null)
             {
-                SaveWeight();
+                SaveCarried();
                 ClearAll(_player.ActiveHealthController);
                 _player = null;
             }
@@ -683,13 +738,25 @@ namespace CasualtiesUnescaped
             _consciousness.KnockOut(seconds);
         }
 
-        /// <summary>C:U's mindwipe, without the brain damage: a last fit, out cold, and nothing is left of you after.</summary>
+        /// <summary>C:U's mindwipe: a last fit, out cold, and for a while nothing is left of you, not even pain.</summary>
         private void TickHollow(bool conscious)
         {
+            bool before = Hollow.Active;
             if (Hollow.Tick(conscious, _config.HollowMinutes.Value * 60f) && !_dying.IsDying && !_dying.IsLastStand)
             {
                 _vitals.EasePain(100f);
                 _consciousness.KnockOut(CuMindwipe.OutSeconds);
+            }
+
+            if (Hollow.Active)
+            {
+                if (!before)
+                {
+                    float room = Mathf.Max(0f, _vitals.Blood.Brain - CuMindwipe.BrainFloor);
+                    _vitals.Blood.HurtBrain(Mathf.Min(CuMindwipe.BrainLoss, room));
+                }
+
+                _vitals.EasePain(100f * Time.deltaTime);
             }
 
             _vitals.Hollow = Hollow.Active;
@@ -759,6 +826,8 @@ namespace CasualtiesUnescaped
             }
 
             _vitals.Regrowth.Tick(_vitals, Time.deltaTime);
+            _vitals.Bones.Tick(player, _vitals, _consciousness.Conscious && !_limp.IsDown, Time.deltaTime);
+            _vitals.Skull.Tick(player, _vitals, Time.deltaTime);
 
             // Like the blood, drugs stand still while someone else protects the player.
             if (player.ActiveHealthController.DamageCoeff > 0f)
@@ -979,7 +1048,8 @@ namespace CasualtiesUnescaped
                 _vitals.Alcohol.DrinkWater(share);
             }
 
-            _vitals.Clots.Take(template);
+            _vitals.EatCold(template, share * _config.CannedFoodSickness.Value);
+            _vitals.Clots.Take(template, _vitals.Skull);
             if (Balms.TryGetValue(template, out float seconds))
             {
                 _vitals.Disinfect(BalmAmount, seconds);
@@ -994,6 +1064,12 @@ namespace CasualtiesUnescaped
             {
                 TakeRegrowth();
             }
+        }
+
+        /// <summary>Any drink cools you a little, whatever is in it.</summary>
+        internal void OnDrink(string template, float share)
+        {
+            _vitals.CoolByDrink(template, share * _config.DrinkCooling.Value);
         }
 
         private void TakeRegrowth()
@@ -1030,6 +1106,18 @@ namespace CasualtiesUnescaped
         internal void AbandonDying()
         {
             _dying.Abandon();
+        }
+
+        /// <summary>The key that puts you to sleep right now, or null while it would do nothing.</summary>
+        internal string SleepHint => _config.SleepKey.Value != KeyCode.None && !_dying.IsDying && _consciousness.CanNap(_vitals)
+            ? KeyName(_config.SleepKey.Value)
+            : null;
+
+        /// <summary>Short enough for a key cap: "Alpha1" is the 1 above the letters.</summary>
+        private static string KeyName(KeyCode key)
+        {
+            return key.ToString().Replace("Alpha", "").Replace("Keypad", "Num ").Replace("Left", "L").Replace("Right", "R")
+                .Replace("Control", "Ctrl");
         }
 
         private void ReadKeys()
@@ -1101,6 +1189,7 @@ namespace CasualtiesUnescaped
         private void WakeForGood()
         {
             CasualtiesUnescapedPlugin.Soundtrack?.StopOwn(DoseSound);
+            _lethalStim.Restore();
             EndHollow();
             _voice.Release(false);
             _silent = false;
@@ -1170,6 +1259,7 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.Wetness, LevelAbove(_vitals.Wetness, WetnessThresholds), health);
             SetGroup(CuGroups.Pain, LevelAbove(_vitals.Pain, PainThresholds), health);
             SetGroup(CuGroups.Bleeding, _vitals.BleedingTier, health);
+            SetArteries(health, true);
             SetGroup(CuGroups.Infection, LevelAbove(_vitals.Infection, InfectionThresholds), health);
             SetGroup(CuGroups.Sepsis, LevelAbove(_vitals.Infection, SepsisThresholds), health);
             SetGroup(CuGroups.Exertion, LevelAbove(_vitals.Exertion, ExertionThresholds), health);
@@ -1188,6 +1278,8 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.Hangover, _vitals.Alcohol.HungOver ? 1 : 0, health);
             SetGroup(CuGroups.Amputation, _vitals.Amputated ? 1 : 0, health);
             SetGroup(CuGroups.Fracture, _vitals.FracturedBone ? 1 : 0, health);
+            SetGroup(CuGroups.Ribs, _vitals.Bones.RibsBroken ? 1 : 0, health);
+            SetGroup(CuGroups.Spine, _vitals.Bones.SpineBroken ? 1 : 0, health);
             SetGroup(CuGroups.Concussion, _vitals.Concussed ? 1 : 0, health);
             SetGroup(CuGroups.Hemothorax, _vitals.Hemothorax ? 1 : 0, health);
             SetGroup(CuGroups.LungFailure, _vitals.LungFailure ? 1 : 0, health);
@@ -1220,8 +1312,9 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.Vomiting, _vitals.Vomit.Active ? 1 : 0, health);
             SetGroup(CuGroups.Hypoxemia, LevelBelow(blood.Oxygen, HypoxemiaThresholds), health);
             SetGroup(CuGroups.BrainDamage, LevelBelow(blood.Brain, BrainThresholds), health);
+            SetGroup(CuGroups.BrainBleed, LevelAbove(_vitals.Skull.Pressure, BrainBleedThresholds), health);
             SetGroup(CuGroups.NeuronSickness, _vitals.Regrowth.Sick ? 1 : 0, health);
-            SetGroup(CuGroups.Blind, _vitals.Regrowth.EyesGone ? 1 : 0, health);
+            SetGroup(CuGroups.Blind, _vitals.Regrowth.EyesGone ? 2 : _vitals.Regrowth.LostEye != 0 ? 1 : 0, health);
             SetGroup(CuGroups.LastStand, _dying.LastStandActive ? 1 : 0, health);
 
             bool asleep = _consciousness.Sleeping && _consciousness.Level <= 20f;
@@ -1267,9 +1360,15 @@ namespace CasualtiesUnescaped
             }
         }
 
-        /// <summary>Weight is the one value that carries over to the next raid.</summary>
-        private void SaveWeight()
+        /// <summary>Weight and tiredness carry over to the next raid.</summary>
+        private void SaveCarried()
         {
+            float energy = Mathf.Round(_vitals.Fatigue * 10f) / 10f;
+            if (!Mathf.Approximately(energy, _config.Energy.Value))
+            {
+                _config.Energy.Value = energy;
+            }
+
             float weight = Mathf.Round(_vitals.Weight * 100f) / 100f;
             if (!Mathf.Approximately(weight, _config.Weight.Value))
             {
@@ -1337,6 +1436,10 @@ namespace CasualtiesUnescaped
             _vitals.AddNoise(_config.ExplosionHearingDamage.Value * loudness * ears,
                 _config.ExplosionTrauma.Value * loudness);
             _consciousness.Knock(BlastKnock * loudness);
+            if (IsTracking && !JustStarted && !_dying.IsDying && !_dying.IsLastStand)
+            {
+                _vitals.Skull.OnBlast(loudness, _config);
+            }
         }
 
         /// <summary>Called by the glass patch when the local body touches a piece stuck in a window frame.</summary>
@@ -1396,6 +1499,47 @@ namespace CasualtiesUnescaped
             }
         }
 
+        /// <summary>
+        /// The one effect that sits on the limb it belongs to, next to Tarkov's own bleed. All others are on the head.
+        /// </summary>
+        private void SetArteries(ActiveHealthController health, bool allowed)
+        {
+            Type type = typeof(Effects.CuArterialBleeding);
+            if (!_byType.TryGetValue(type, out EffectRegistration registration))
+            {
+                return;
+            }
+
+            bool any = false;
+            foreach (EBodyPart part in CuArteries.Limbs)
+            {
+                bool want = allowed && _vitals.Arteries.Torn(part);
+                bool has = registration.Find(health, part) != null;
+                if (want && !has && registration.Add(health, part))
+                {
+                    has = true;
+                    _severity.Announce(type, registration.Find(health, part), true, _config.SeverityAnimations.Value,
+                        _player != null && _player.IsInventoryOpened);
+                }
+                else if (!want && has)
+                {
+                    registration.Remove(health, part);
+                    has = false;
+                }
+
+                any |= want && has;
+            }
+
+            if (any)
+            {
+                _active.Add(type);
+            }
+            else if (_active.Remove(type))
+            {
+                _severity.Forget(type);
+            }
+        }
+
         private void ClearAll(ActiveHealthController health)
         {
             if (health == null)
@@ -1408,6 +1552,8 @@ namespace CasualtiesUnescaped
             {
                 SetGroup(group, 0, health);
             }
+
+            SetArteries(health, false);
 
             _active.Clear();
         }
@@ -1477,6 +1623,9 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuSepticShock), 0.70f);
             Apply(typeof(Effects.CuAmputated), 0.80f);
             Apply(typeof(Effects.CuFracturedBone), 0.88f);
+            Apply(typeof(Effects.CuBrokenRibs), 0.90f);
+            Apply(typeof(Effects.CuBrokenSpine), 0.35f);
+            Apply(typeof(Effects.CuBrainBleed), 0.85f);
             Apply(typeof(Effects.CuConcussed), 0.78f);
             Apply(typeof(Effects.CuHemothorax), 0.85f);
             Apply(typeof(Effects.CuLungFailure), 0.65f);
@@ -1554,6 +1703,10 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuSepticShock), -0.30f);
             Apply(typeof(Effects.CuAmputated), -0.20f);
             Apply(typeof(Effects.CuFracturedBone), -0.10f);
+            Apply(typeof(Effects.CuBrokenRibs), -0.15f);
+            Apply(typeof(Effects.CuBrokenSpine), -0.20f);
+            Apply(typeof(Effects.CuHalfBlind), -0.08f);
+            Apply(typeof(Effects.CuBrainBleed), -0.12f);
             Apply(typeof(Effects.CuConcussed), -0.25f);
             Apply(typeof(Effects.CuHemothorax), -0.10f);
             Apply(typeof(Effects.CuLungFailure), -0.25f);
@@ -1584,7 +1737,6 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuDyingOfWithdrawal), -0.25f);
             Apply(typeof(Effects.CuAdrenalineCrash), -0.10f);
             Apply(typeof(Effects.CuObdolbosBad), -0.10f);
-            Apply(typeof(Effects.CuSj12Chills), -0.05f);
             Apply(typeof(Effects.CuStroke), -0.20f);
             Apply(typeof(Effects.CuSj6Withdrawal), -0.10f);
             Apply(typeof(Effects.CuEyeDebris2), -0.04f);

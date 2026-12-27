@@ -38,6 +38,10 @@ namespace CasualtiesUnescaped
         private const float HeavyShare = 0.12f;
         private const float HeavyShareHead = 0.20f;
 
+        /// <summary>For each cut to the head, before the setting and whatever covers the eyes.</summary>
+        private const float EyeChance = 0.2f;
+        private const string EyeSound = "cuteye.ogg";
+
         /// <summary>One pass through a window touches many pieces: only the first in this time is rolled.</summary>
         private const float SameContactSeconds = 2f;
 
@@ -56,6 +60,7 @@ namespace CasualtiesUnescaped
         private readonly CuConfig _config;
         private readonly ManualLogSource _log;
         private readonly CuVitals _vitals;
+        private readonly CuEyeDebris _eyes;
         private readonly Dictionary<IntPtr, float> _windows = new Dictionary<IntPtr, float>();
 
         private float _contactUntil;
@@ -68,11 +73,12 @@ namespace CasualtiesUnescaped
         private Vector3 _last;
         private bool _hasLast;
 
-        internal CuGlass(CuConfig config, ManualLogSource log, CuVitals vitals)
+        internal CuGlass(CuConfig config, ManualLogSource log, CuVitals vitals, CuEyeDebris eyes)
         {
             _config = config;
             _log = log;
             _vitals = vitals;
+            _eyes = eyes;
         }
 
         internal void Reset()
@@ -253,7 +259,26 @@ namespace CasualtiesUnescaped
             _nextWound = Time.time + AnyWoundPause;
             _vitals.HurtPart(part, (heavy ? HeavyPain : LightPain) + (part == EBodyPart.Head ? HeadPain : 0f), PainLimit);
             CuCoop.PlayBodySound(Sound, CutVolume);
+            if (part == EBodyPart.Head && !_vitals.Regrowth.EyesGone
+                && UnityEngine.Random.value < EyeChance * _config.EyeLossChance.Value * _eyes.GearLeaves(player))
+            {
+                LoseEye(player, heavy);
+            }
+
             return true;
+        }
+
+        private void LoseEye(Player player, bool heavy)
+        {
+            if (!heavy)
+            {
+                CuBarbs.Worsen(player.ActiveHealthController, EBodyPart.Head);
+            }
+
+            _vitals.Regrowth.TakeEye(_vitals);
+            CuCoop.PlayBodySound(EyeSound, 0.8f);
+            CuBodyActs.SayPain();
+            CuBodyActs.Shake(0.8f, 2f);
         }
 
         /// <summary>Share of the chance that your gear leaves on this part. 1 is bare.</summary>

@@ -63,6 +63,8 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuPulmonaryEmbolism)] = Style.CriticalLoop,
             [typeof(CuRespiratoryArrest)] = Style.CriticalLoop,
             [typeof(CuInternalBleeding4)] = Style.CriticalLoop,
+            [typeof(CuArterialBleeding)] = Style.CriticalLoop,
+            [typeof(CuBrainBleed)] = Style.CriticalLoop,
 
             // Worst tier, but it will not kill you by itself.
             [typeof(CuInternalBleeding3)] = Style.Critical,
@@ -79,6 +81,8 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuConcussed)] = Style.Critical,
             [typeof(CuAmputated)] = Style.Critical,
             [typeof(CuBlind)] = Style.Critical,
+            [typeof(CuHalfBlind)] = Style.Critical,
+            [typeof(CuBrokenSpine)] = Style.Critical,
             [typeof(CuFainting)] = Style.Critical,
             [typeof(CuIncapacitated)] = Style.Critical,
             [typeof(CuUnconscious)] = Style.Critical,
@@ -117,6 +121,8 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuSick)] = Style.Mild,
             [typeof(CuSevereHearingLoss)] = Style.Mild,
             [typeof(CuFracturedBone)] = Style.Mild,
+            [typeof(CuBrokenRibs)] = Style.Mild,
+            [typeof(CuSplittingHeadache)] = Style.Mild,
             [typeof(CuVeryConfused)] = Style.Mild,
             [typeof(CuHypotension)] = Style.Mild,
             [typeof(CuHypoxemia)] = Style.Mild,

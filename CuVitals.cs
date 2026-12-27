@@ -1,3 +1,4 @@
+using System;
 using EFT;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
@@ -20,6 +21,12 @@ namespace CasualtiesUnescaped
             EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
         };
 
+        internal const float SevereSepsisFrom = 93f;
+        internal const float SepticShockFrom = 97f;
+        private const float SevereSepsisBrainPerSecond = 0.017f;
+        private const float SepticShockBrainPerSecond = 0.067f;
+        private const float AlcoholBrainPerSecond = 0.042f;
+
         // C:U, Body.HandleBodyTemperature and HandleLiquid: each second a share of the difference to the air is lost,
         // sweat starts at 37.5 degrees with 20 points for each degree, and each point of wetness takes 0.001 degrees.
         private const float HeatLossShare = 0.003f;
@@ -37,6 +44,77 @@ namespace CasualtiesUnescaped
         private const float MostHeatPerSecond = 0.05f;
         private const float HottestByEffort = 39.9f;
         private const float CoolestAfterEffort = 36.6f;
+
+        // Air works on you slowly, a warm place helps much faster.
+        private const float AirBuildupDegrees = 18f;
+        private const float AirBuildupLeast = 0.4f;
+        private const float AirRecoveryPerSecond = 0.012f;
+        private const float GearShareInHeat = 0.5f;
+
+        // Heat leaves more room for effort, and sweat dries badly in it.
+        private const float EffortRoomPerHotDegree = 0.25f;
+        private const float NoEvaporationAt = 14f;
+        private const float LeastEvaporation = 0.25f;
+
+        // From the heatstroke tier on you stop sweating and heat up by yourself, until you are properly cooled.
+        private const float HeatstrokeFrom = 41.5f;
+        private const float HeatstrokeUntil = 39.5f;
+        private const float HeatstrokeHeat = 1.5f;
+        private const float HeatstrokeAir = 8f;
+
+        /// <summary>A stim works faster than the weather: SJ9 is through in about a minute.</summary>
+        private const float StimDriftPerSecond = 0.03f;
+        private const float DryThirst = 15f;
+
+        // A drink wears off slowly. At most this much at once, so that drinking alone never makes you cold.
+        private const float DrinkFadePerSecond = 0.001f;
+        private const float MostDrinkCooling = 1.1f;
+        private const float CannedShare = 1.7f;
+
+        private static readonly System.Collections.Generic.HashSet<string> Cans = new System.Collections.Generic.HashSet<string>
+        {
+            "57514643245977207f2c2d09", // TarCola
+            "60b0f93284c20f0feb453da7", // RatCola
+            "5751496424597720a27126da", // Hot Rod
+            "5751435d24597720a27126d1", // Max Energy
+            "575062b524597720a31c09a1", // Ice Green tea
+            "60098b1705871270cd5352a1" // Emergency Water Ration
+        };
+
+        /// <summary>Meat and fish straight from the can.</summary>
+        private static readonly System.Collections.Generic.HashSet<string> ColdMeals = new System.Collections.Generic.HashSet<string>
+        {
+            "5673de654bdc2d180f8b456d", // Pacific saury
+            "57347d9c245977448b40fa85", // Herring
+            "57347d5f245977448b40fa81", // Humpback salmon
+            "5bc9c29cd4351e003562b8a3", // Sprats
+            "57347da92459774491567cf5", // Beef stew, large
+            "57347d7224597744596b4e72", // Beef stew, small
+            "6a3532423ec9d7082a05d430", // GigaBeef
+            "69774bb0a247161ff1068335" // Duck pate
+        };
+
+        // Share of the breath a face cover takes: gas masks all, half masks less, a piece of cloth next to nothing.
+        private const string OpsCoreRespirator = "689b404db49f27df1c0873f6";
+        private const string Respirator = "59e7715586f7742ee5789605";
+        private const float HalfMaskShare = 0.6f;
+
+        // Helmets with a respirator built in, and the masks made to train your lungs.
+        private static readonly System.Collections.Generic.HashSet<string> OtherBreathers = new System.Collections.Generic.HashSet<string>
+        {
+            "5b4329f05acfc47a86086aa1", "68a9a92b838d65bcb3050176", "68a9a85c3e1ee5a70504c12e", "6a670ae11ab6ac490a0b9a99", // Ronin
+            "68bee0ee79c8186398098e6b", "68bee0fac89ccaee060c81d4", "68bee1066b0736bebc012adb", "68bee20bede5c8489f08e1b1",
+            "68bee21213febe37b20e7e11" // Work Peak training masks
+        };
+        private const float ClothShare = 0.15f;
+        private const float MaskOxygenAtRest = 3f;
+        private const float MaskOxygenTired = 13f;
+
+        // A mask makes ribs or thick blood worse, but does not kill you by itself.
+        private const float LeastOxygenByMask = 70f;
+
+        /// <summary>A raid never starts more tired than this.</summary>
+        private const float LeastStartEnergy = 10f;
 
         private static readonly EBodyPart[] Extremities =
         {
@@ -165,6 +243,18 @@ namespace CasualtiesUnescaped
 
         internal readonly CuExposure Exposure = new CuExposure();
 
+        internal readonly CuClimate Climate = new CuClimate();
+
+        // Degrees that cold or hot air has added to the body so far.
+        private float _airShift;
+        private bool _heatstroke;
+
+        // 0 to 1 times the setting, how much the face cover is in the way of breathing.
+        private float _maskLoad;
+
+        // Degrees that drinks still take off.
+        private float _drinkCooling;
+
         /// <summary>Degrees the body is warmer from running, a racing heart and adrenaline.</summary>
         internal float EffortHeat;
 
@@ -178,6 +268,13 @@ namespace CasualtiesUnescaped
 
         /// <summary>Rapid neuron regeneration sickness, and the eyes it may cost.</summary>
         internal readonly CuRegrowth Regrowth = new CuRegrowth();
+
+        /// <summary>Broken ribs and spine.</summary>
+        internal readonly CuSkeleton Bones = new CuSkeleton();
+
+        internal readonly CuArteries Arteries = new CuArteries();
+
+        internal readonly CuHeadTrauma Skull = new CuHeadTrauma();
 
         /// <summary>0 to 100, as in C:U. Fades by itself, very slowly.</summary>
         internal float InternalBleeding;
@@ -207,6 +304,50 @@ namespace CasualtiesUnescaped
 
         /// <summary>Body temperature is Tarkov's own, shared with other mods.</summary>
         internal bool NativeTemperature => _nativeTemperature;
+
+        internal void CoolByDrink(string template, float degrees)
+        {
+            degrees *= Cans.Contains(template) ? CannedShare : 1f;
+            if (_nativeTemperature)
+            {
+                // Tarkov's own temperature belongs to another mod, which brings it back by itself.
+                WantedCooling += degrees;
+                return;
+            }
+
+            _drinkCooling = Mathf.Min(Mathf.Max(MostDrinkCooling, _drinkCooling), _drinkCooling + degrees);
+        }
+
+        internal void EatCold(string template, float sickness)
+        {
+            if (sickness > 0f && ColdMeals.Contains(template))
+            {
+                Nausea = Mathf.Clamp(Nausea + sickness, 0f, 100f);
+            }
+        }
+
+        /// <summary>The most oxygen you can hold with what covers your face.</summary>
+        /// <param name="most">Without it.</param>
+        /// <param name="tired">0 to 1, one with no stamina left.</param>
+        internal float MostOxygenMasked(float most, float tired)
+        {
+            float loss = _maskLoad * (MaskOxygenAtRest + MaskOxygenTired * tired);
+            return most - Mathf.Clamp(loss, 0f, Mathf.Max(0f, most - LeastOxygenByMask));
+        }
+
+        private float MaskShare(Player player)
+        {
+            string helmet = player.Equipment?.GetSlot(EquipmentSlot.Headwear)?.ContainedItem?.StringTemplateId;
+            float share = helmet != null && OtherBreathers.Contains(helmet) ? HalfMaskShare : 0f;
+            string face = player.Equipment?.GetSlot(EquipmentSlot.FaceCover)?.ContainedItem?.StringTemplateId;
+            if (face == null)
+            {
+                return share;
+            }
+
+            return Mathf.Max(share, CuEyeDebris.IsGasMask(face) ? 1f
+                : face == OpsCoreRespirator || face == Respirator || OtherBreathers.Contains(face) ? HalfMaskShare : ClothShare);
+        }
 
         internal void AddAdrenaline(float amount)
         {
@@ -299,7 +440,7 @@ namespace CasualtiesUnescaped
             _extraWater = 0f;
             _quietFood = 0f;
             _quietWater = 0f;
-            Fatigue = config.StartFatigue.Value;
+            Fatigue = Mathf.Max(LeastStartEnergy, config.Energy.Value);
             Wetness = config.StartWetness.Value;
             Infection = config.StartInfection.Value;
             Exertion = 0f;
@@ -321,12 +462,20 @@ namespace CasualtiesUnescaped
             Blood.Reset();
             Drugs.Reset();
             Exposure.Reset();
+            Climate.Reset();
+            _maskLoad = 0f;
+            _drinkCooling = 0f;
+            _airShift = 0f;
+            _heatstroke = false;
             EffortHeat = 0f;
             Clots.Reset();
             Vomit.Reset();
             Comfort.Reset();
             Alcohol.Reset();
             Regrowth.Reset();
+            Bones.Heal();
+            Arteries.Reset();
+            Skull.Reset();
             InternalBleeding = 0f;
             WantedStaminaLoss = 0f;
             WantedCooling = 0f;
@@ -353,6 +502,7 @@ namespace CasualtiesUnescaped
             UpdateStillness(player, deltaTime);
             UpdateWetness(player, deltaTime, config);
             UpdateExertion(player, deltaTime, config);
+            _maskLoad = MaskShare(player) * config.MaskBreathing.Value;
 
             if (useNativeTemperature)
             {
@@ -598,6 +748,8 @@ namespace CasualtiesUnescaped
             InternalBleeding *= 0.05f;
             Drugs.Ease();
             Clots.Reset();
+            Bones.Heal();
+            Skull.Reset();
             Vomit.Stop();
             Comfort.End();
             Alcohol.Ease();
@@ -614,6 +766,9 @@ namespace CasualtiesUnescaped
             }
 
             Temperature = 37f;
+            EffortHeat = 0f;
+            _airShift = 0f;
+            _heatstroke = false;
         }
 
         /// <summary>How much a native value went up since the last tick. Falling values count as zero.</summary>
@@ -641,8 +796,11 @@ namespace CasualtiesUnescaped
 
             // As in C:U all of these only raise it up to their own limit, and drying never stops.
             // Sweat alone makes you wet, never soaked.
-            Wet(Mathf.Min((Temperature - SweatFrom) * SweatPerDegree, config.SweatLimit.Value),
-                config.SweatPerSecond.Value * deltaTime);
+            if (!_heatstroke && Thirst > DryThirst)
+            {
+                Wet(Mathf.Min((Temperature - SweatFrom) * SweatPerDegree, config.SweatLimit.Value),
+                    config.SweatPerSecond.Value * deltaTime);
+            }
 
             // C:U: up to the strength of the rain. There always one a second, here heavy rain is also faster.
             float rain = Exposure.Rain;
@@ -666,9 +824,9 @@ namespace CasualtiesUnescaped
         /// <summary>
         /// C:U's balance: running adds 0.04 degrees a second, the air and wet skin take it away again. The hotter,
         /// the more sweat, so running alone levels off near 39. Returns degrees gained per second.
-        /// <paramref name="cold"/> is how many degrees too cold the air feels.
+        /// <paramref name="cold"/> and <paramref name="hot"/> are how many degrees too cold or hot the air feels.
         /// </summary>
-        private float UpdateEffortHeat(Player player, float insulation, float cold, float deltaTime, CuConfig config)
+        private float UpdateEffortHeat(Player player, float insulation, float cold, float hot, float deltaTime, CuConfig config)
         {
             float excitement = Mathf.Max(Mathf.Clamp01(Adrenaline * 0.01f),
                 Mathf.InverseLerp(FastHeart, RacingHeart, Blood.HeartRate));
@@ -676,14 +834,16 @@ namespace CasualtiesUnescaped
                          + excitement * config.AdrenalineHeatPerSecond.Value;
             gain = Mathf.Min(gain, Mathf.Max(MostHeatPerSecond, config.SprintHeatPerSecond.Value));
 
-            // In hot air there is less room: effort alone must not cook you.
-            float room = Mathf.Clamp(HottestByEffort - (Temperature - EffortHeat), 0f, config.EffortHeatLimit.Value);
+            // Effort alone must not cook you. Effort in the heat can.
+            float hottest = HottestByEffort + hot * EffortRoomPerHotDegree;
+            float room = Mathf.Clamp(hottest - (Temperature - EffortHeat), 0f, config.EffortHeatLimit.Value);
             if (EffortHeat < room)
             {
                 EffortHeat = Mathf.Min(room, EffortHeat + gain * deltaTime);
             }
 
-            float loss = EffortHeat * HeatLossShare / (1f + insulation) + Wetness * CoolingPerWetness
+            float evaporation = Mathf.Max(LeastEvaporation, 1f - hot / NoEvaporationAt);
+            float loss = EffortHeat * HeatLossShare / (1f + insulation) + Wetness * CoolingPerWetness * evaporation
                          + cold * ColdLossPerDegree;
             EffortHeat = Mathf.Max(0f, EffortHeat - loss * deltaTime);
             return gain;
@@ -715,36 +875,53 @@ namespace CasualtiesUnescaped
 
         /// <summary>
         /// Built-in model. The body holds its normal temperature while the air, as felt
-        /// through your gear, stays in the comfort range. Only what falls outside that range
-        /// pulls the body colder or warmer. Being wet weakens insulation, makes the air feel colder and cools you a bit.
-        /// Effort comes on top.
+        /// through your gear, stays in the comfort range. What falls outside that range builds up over many minutes.
+        /// Being wet weakens insulation, makes the air feel colder and cools you a bit. Effort comes on top, at once.
         /// </summary>
         private void UpdateSimulatedTemperature(Player player, float deltaTime, CuConfig config)
         {
-            float ambient = player.Environment == EnvironmentType.Indoor
-                ? config.IndoorTemperature.Value
-                : config.OutdoorTemperature.Value;
-
+            Climate.Look(player, Exposure, config);
             float insulation = GearInsulation(player) * (1f - Mathf.Clamp01(Wetness / 150f));
-            float felt = ambient + insulation * config.GearWarmthCelsius.Value + Weight * 0.05f
-                         - config.WetChillCelsius.Value * (Wetness / 100f);
+            float gear = insulation * config.GearWarmthCelsius.Value;
+            float felt = Climate.Feels + Weight * 0.05f - config.WetChillCelsius.Value * (Wetness / 100f);
+            float cold = Mathf.Max(0f, config.ComfortLowCelsius.Value - (felt + gear));
+            float hot = Mathf.Max(0f, felt + gear * GearShareInHeat - config.ComfortHighCelsius.Value);
+            UpdateAirShift(cold, hot, deltaTime, config);
 
-            float outside = 0f;
-            if (felt < config.ComfortLowCelsius.Value)
-            {
-                outside = felt - config.ComfortLowCelsius.Value;
-            }
-            else if (felt > config.ComfortHighCelsius.Value)
-            {
-                outside = felt - config.ComfortHighCelsius.Value;
-            }
-
-            float target = config.StartTemperature.Value + outside * config.BodyChangePerDegree.Value;
-            target -= config.WetnessCoolingCelsius.Value * (Wetness / 100f);
-            float gain = UpdateEffortHeat(player, insulation, Mathf.Max(0f, -outside), deltaTime, config);
+            _drinkCooling = Mathf.Max(0f, _drinkCooling - DrinkFadePerSecond * deltaTime);
+            float target = config.StartTemperature.Value + _airShift - _drinkCooling
+                           - config.WetnessCoolingCelsius.Value * (Wetness / 100f);
+            float gain = UpdateEffortHeat(player, insulation, cold, hot, deltaTime, config);
             target += EffortHeat;
-            float rate = config.TemperatureDriftPerSecond.Value + (target > Temperature ? gain : 0f);
+            float stim = Drugs.Stims.BodyHeat;
+            target += stim;
+            float rate = config.TemperatureDriftPerSecond.Value + (stim != 0f ? StimDriftPerSecond : 0f) + (target > Temperature ? gain : 0f);
             Temperature = Mathf.MoveTowards(Temperature, target, rate * deltaTime);
+        }
+
+        /// <summary>The slow part: how far cold or heat has got into you.</summary>
+        private void UpdateAirShift(float cold, float hot, float deltaTime, CuConfig config)
+        {
+            _heatstroke = Temperature >= HeatstrokeFrom || (_heatstroke && Temperature > HeatstrokeUntil);
+            float limit = hot * config.HeatPerDegree.Value - cold * config.ColdPerDegree.Value;
+            if (_heatstroke && hot > HeatstrokeAir)
+            {
+                limit += HeatstrokeHeat;
+            }
+
+            // Toward normal is quick. Away from it, the pace grows with how bad the air is, up to a limit.
+            bool worse = limit * _airShift >= 0f && Mathf.Abs(limit) > Mathf.Abs(_airShift);
+            float rate = AirRecoveryPerSecond;
+            if (worse)
+            {
+                float minutes = limit < 0f ? config.ColdBuildupMinutes.Value : config.HeatBuildupMinutes.Value;
+                float pace = Mathf.Lerp(AirBuildupLeast, 1f, Mathf.Max(cold, hot) / AirBuildupDegrees);
+                rate = Mathf.Abs(limit) * pace / (minutes * 60f);
+            }
+
+            // Never through zero in one step: the other side is slow again.
+            float goal = limit * _airShift < 0f ? 0f : limit;
+            _airShift = Mathf.MoveTowards(_airShift, goal, rate * deltaTime);
         }
 
         /// <summary>
@@ -759,7 +936,7 @@ namespace CasualtiesUnescaped
             // What effort added goes away again, but never below a normal temperature.
             float before = EffortHeat;
             float insulation = GearInsulation(player) * (1f - Mathf.Clamp01(Wetness / 150f));
-            UpdateEffortHeat(player, insulation, 0f, deltaTime, config);
+            UpdateEffortHeat(player, insulation, 0f, 0f, deltaTime, config);
             float change = EffortHeat - before;
             if (change < 0f)
             {
@@ -824,6 +1001,7 @@ namespace CasualtiesUnescaped
 
         private void UpdateWounds(IHealthController health, float deltaTime, CuConfig config)
         {
+            Arteries.Tick(health, this, config);
             BleedingTier = BleedingTierFor(health);
             InternalBleeding = Mathf.Max(0f, InternalBleeding - 0.045f * deltaTime);
             bool broken = AnyBroken(health, Extremities);
@@ -840,8 +1018,8 @@ namespace CasualtiesUnescaped
 
             // Tarkov gives strong drinks its own painkiller. Both together would count twice.
             _pain.Dulling = Drugs.Stims.Dulling * (EffectsManager.HasPainKiller(health) ? 1f : Alcohol.PainShare);
-            _pain.Update(health, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Thirst > 175f ? 50f : 0f),
-                Mathf.Max(ChestAche, Thirst < 30f ? 25f : 0f), deltaTime, AdrenalineRising, config);
+            _pain.Update(health, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Skull.HeadAche, Thirst > 175f ? 50f : 0f),
+                Mathf.Max(ChestAche, Bones.ChestAche, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, config);
             Pain = _pain.Felt;
 
             StomachDamage = DamagePercent(health, EBodyPart.Stomach);
@@ -864,6 +1042,14 @@ namespace CasualtiesUnescaped
                 ? config.InfectionPerBleedPerSecond.Value * bleeds
                 : -config.InfectionRecoveryPerSecond.Value;
             Infection = Mathf.Clamp(Infection + infectionDelta * deltaTime, 0f, 100f);
+
+            float poison = Infection >= SepticShockFrom ? SepticShockBrainPerSecond
+                : Infection >= SevereSepsisFrom ? SevereSepsisBrainPerSecond : 0f;
+            poison += Alcohol.IsPoisoned ? AlcoholBrainPerSecond : 0f;
+            if (poison > 0f)
+            {
+                Blood.HurtBrain(poison * config.PoisonedBrain.Value * deltaTime);
+            }
         }
 
         /// <summary>Adds a noise impulse (gunshot, explosion) to the hearing and mind state.</summary>
@@ -900,9 +1086,9 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>Blood lost per second through every open bleed. A treated one is gone from the list at once.</summary>
-        private static float BloodLossFor(IHealthController health)
+        private float BloodLossFor(IHealthController health)
         {
-            float loss = 0f;
+            float loss = Arteries.Count * (CuBlood.ArterialBleedPerSecond - CuBlood.HeavyBleedPerSecond);
             foreach (EBodyPart part in Limbs)
             {
                 if (EffectsManager.HasEffect<IHeavyBleeding>(health, part))
@@ -964,11 +1150,17 @@ namespace CasualtiesUnescaped
             return count;
         }
 
-        private static int BleedingTierFor(IHealthController health)
+        /// <summary>A torn artery has a moodle of its own.</summary>
+        private int BleedingTierFor(IHealthController health)
         {
             int score = 0;
             foreach (EBodyPart part in Limbs)
             {
+                if (Arteries.Torn(part))
+                {
+                    continue;
+                }
+
                 if (EffectsManager.HasEffect<IHeavyBleeding>(health, part))
                 {
                     // One heavy bleed already reads as "Heavy bleeding"; two are catastrophic.

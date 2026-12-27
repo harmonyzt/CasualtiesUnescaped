@@ -76,8 +76,10 @@ Material:
     - _Double: 0
     - _EyesClosed: 0
     - _Frost: 0
+    - _HalfBlind: 0
     - _Heat: 0
     - _Insanity: 0
+    - _LostSide: 1
     - _Pain: 0
     - _PainWarp: 0
     - _PainZoom: 16

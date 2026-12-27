@@ -32,6 +32,8 @@ Shader "Hidden/CuScreenFx"
         _DirtTex ("Lens dirt", 2D) = "black" {}
         _Dirt ("Lens dirt amount", Range(0, 1)) = 0
         _Double ("Double vision", Range(0, 1)) = 0
+        _LostSide ("Lost eye", Range(-1, 1)) = 1
+        _HalfBlind ("One eye gone", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -128,6 +130,22 @@ Shader "Hidden/CuScreenFx"
             float4 frag(v2f_img i) : SV_Target
             {
                 return float4(CuDoubled(i.uv), 1.0);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "HalfBlind"
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex vert_img
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            #include "CuHalfBlindCore.hlsl"
+
+            float4 frag(v2f_img i) : SV_Target
+            {
+                return float4(CuHalfBlind(i.uv), 1.0);
             }
             ENDHLSL
         }

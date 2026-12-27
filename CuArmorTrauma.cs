@@ -54,6 +54,9 @@ namespace CasualtiesUnescaped
         private const float WindedBreath = 45f;
         private const float WindedFade = 5f;
 
+        /// <summary>The worst tier. From here on every further blow to the chest can break ribs.</summary>
+        internal const float Battered = 65f;
+
         private const float CoughForce = 35f;
         private const float RingForce = 20f;
         private const float LongRingForce = 45f;
@@ -136,12 +139,13 @@ namespace CasualtiesUnescaped
                 : damage.Weapon?.TryCast<Weapon>()?.CurrentAmmoTemplate;
         }
 
-        internal void OnHit(HitInfo hit)
+        /// <returns>True when armour stopped this one.</returns>
+        internal bool OnHit(HitInfo hit)
         {
             if (!_noted || hit.BodyPart != _notedPart || _notedFrame != Time.frameCount)
             {
                 _noted = false;
-                return;
+                return false;
             }
 
             _noted = false;
@@ -167,6 +171,7 @@ namespace CasualtiesUnescaped
             blow.Through = Mathf.Max(blow.Through, through);
             blow.Blunt += blunt;
             _blows[hit.BodyPart] = blow;
+            return true;
         }
 
         /// <summary>In joules, where it hit you. The damage left tells how much speed the bullet had left.</summary>
@@ -267,6 +272,7 @@ namespace CasualtiesUnescaped
 
             if (body)
             {
+                _vitals.Bones.OnBlow(part, force, _body >= Battered, _vitals, _config);
                 _vitals.WantedStaminaLoss += Mathf.Min(MostStamina, force * StaminaShare);
                 _winded = Mathf.Max(_winded, Mathf.Min(MostWinded, force * WindedSecondsShare));
                 if (force >= CoughForce)
@@ -286,6 +292,7 @@ namespace CasualtiesUnescaped
         {
             // Every hit to the head already takes 1.6 times its damage, so only what is missing.
             _mind.Knock(force * DazeShare - blunt * 1.6f);
+            _vitals.Skull.Jolt(force, _config);
             float ears = CuHearing.HasHeadset(_player) ? 1f - _config.HeadsetProtection.Value * 0.5f : 1f;
             _vitals.AddNoise(force * HearingShare * ears, 0f);
             if (force >= RingForce && !HasConcussionMod())

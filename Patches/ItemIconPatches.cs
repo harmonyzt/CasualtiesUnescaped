@@ -1,5 +1,6 @@
 using EFT.UI;
 using EFT.UI.DragAndDrop;
+using EFT.UI.Health;
 using HarmonyLib;
 
 namespace CasualtiesUnescaped.Patches
@@ -21,6 +22,44 @@ namespace CasualtiesUnescaped.Patches
         private static void Postfix(ItemIconView __instance)
         {
             CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnShown(__instance);
+        }
+    }
+
+    /// <summary>The picture that follows the mouse while an item is dragged.</summary>
+    [HarmonyPatch(typeof(DraggedItemView), nameof(DraggedItemView.Construct))]
+    internal static class DraggedItemPatch
+    {
+        private static void Postfix(DraggedItemView __instance)
+        {
+            CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnShown(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(DraggedItemView), nameof(DraggedItemView.OnIconChanged))]
+    internal static class DraggedIconPatch
+    {
+        private static void Postfix(DraggedItemView __instance)
+        {
+            CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnShown(__instance);
+        }
+    }
+
+    /// <summary>The model in an item's window.</summary>
+    [HarmonyPatch(typeof(ItemSpecificationPanel), nameof(ItemSpecificationPanel.SetupItemPreview))]
+    internal static class ItemPreviewPatch
+    {
+        private static void Postfix(ItemSpecificationPanel __instance)
+        {
+            CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnShown(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(InventoryScreenHealthPanel), nameof(InventoryScreenHealthPanel.Show))]
+    internal static class HealthTabPatch
+    {
+        private static void Postfix()
+        {
+            CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnHealthTab();
         }
     }
 }

@@ -19,9 +19,15 @@ namespace CasualtiesUnescaped
         /// <summary>For this mod's own moodles; the game's bring a sprite.</summary>
         internal string IconFile;
         internal Sprite Icon;
+
+        /// <summary>The picture brings its own coloured square, as Tarkov's do.</summary>
+        internal bool FillsFrame;
         internal int Mood;
         internal int Count = 1;
         internal bool Critical;
+
+        /// <summary>The key that helps against it, or null.</summary>
+        internal string Hint;
     }
 
     /// <summary>
@@ -49,7 +55,7 @@ namespace CasualtiesUnescaped
         private static readonly Slot[] Main =
         {
             new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand),
-            new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2),
+            new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2), new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2),
             new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3), new Slot(CuGroups.LungFailure, 1),
             new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
             new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4),
@@ -58,7 +64,8 @@ namespace CasualtiesUnescaped
             new Slot(CuGroups.Obdolbos), new Slot(CuGroups.Hollow), new Slot(CuGroups.Sj12), new Slot(CuGroups.Sj6),
             new Slot(CuGroups.Concussion, 1), new Slot(CuGroups.Consciousness),
             new Slot(CuGroups.Asleep), new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3),
-            new Slot(CuGroups.Bleeding, 3), new Slot(CuGroups.Exertion, 4), new Slot(CuGroups.Fracture),
+            new Slot(CuGroups.Arterial, 1), new Slot(CuGroups.Bleeding, 3), new Slot(CuGroups.Exertion, 4),
+            new Slot(CuGroups.Spine), new Slot(CuGroups.Ribs), new Slot(CuGroups.Fracture),
             new Slot(CuGroups.ArmorTrauma),
             new Slot(CuGroups.Infection), new Slot(CuGroups.Sepsis, 3), new Slot(CuGroups.Fatigue, 4),
             new Slot(CuGroups.Hunger, 4), new Slot(CuGroups.Overfed), new Slot(CuGroups.Thirst, 4),
@@ -116,7 +123,10 @@ namespace CasualtiesUnescaped
             AddOwn(vitals, Main);
             foreach (CuMoodleEntry entry in _game)
             {
-                if (!Replaced.TryGetValue(entry.Key, out Type[] group) || vitals.ActiveTier(group) == 0)
+                bool said = Replaced.TryGetValue(entry.Key, out Type[] group)
+                            && (vitals.ActiveTier(group) != 0
+                                || (group == CuGroups.Bleeding && vitals.ActiveTier(CuGroups.Arterial) != 0));
+                if (!said)
                 {
                     _entries.Add(entry);
                 }
@@ -142,12 +152,16 @@ namespace CasualtiesUnescaped
                     continue;
                 }
 
+                string hint = slot.Group == CuGroups.Fatigue ? vitals.SleepHint : null;
                 _entries.Add(new CuMoodleEntry
                 {
+                    Hint = hint,
                     Key = type.Name,
                     Name = info.DisplayName,
-                    Text = info.Description + Extra(slot.Group, vitals),
+                    Text = info.Description + Extra(slot.Group, vitals) + (hint == null ? "" : $" Press {hint} to sleep."),
                     IconFile = info.IconFile,
+                    FillsFrame = info.IconFile == CuEffectCatalog.ArterialIcon,
+                    Count = slot.Group == CuGroups.Arterial ? vitals.Vitals.Arteries.Count : 1,
                     Mood = CuMoods.For(type.Name),
                     Critical = slot.CriticalFrom > 0 && tier >= slot.CriticalFrom && IsCritical(slot.Group, vitals.Vitals)
                 });
@@ -162,6 +176,22 @@ namespace CasualtiesUnescaped
             {
                 return (system.ArmorTrauma.HeadWorse ? " Mostly the head." : " Mostly the body.")
                        + (system.ArmorTrauma.Winded ? " The wind is knocked out of you." : "");
+            }
+
+            if (group == CuGroups.Ribs || group == CuGroups.Spine)
+            {
+                float left = group == CuGroups.Ribs ? vitals.Bones.RibsLeft : vitals.Bones.SpineLeft;
+                return $" ({TimeSpan.FromSeconds(left):mm\\:ss})";
+            }
+
+            if (group == CuGroups.BrainBleed && vitals.Skull.Clotted)
+            {
+                return " It has clotted and is easing off.";
+            }
+
+            if (group == CuGroups.Blind && !vitals.Regrowth.EyesGone)
+            {
+                return vitals.Regrowth.LostEye < 0 ? " It was the left one." : " It was the right one.";
             }
 
             if (group == CuGroups.NeuronSickness)

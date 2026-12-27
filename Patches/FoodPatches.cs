@@ -230,6 +230,10 @@ namespace CasualtiesUnescaped.Patches
                 if (share > 0.01f)
                 {
                     vitals.OnItemUsed(item.StringTemplateId, item.TryCast<Stimulator>() != null, share);
+                    if (item.TryCast<Drink>() != null)
+                    {
+                        vitals.OnDrink(item.StringTemplateId, share);
+                    }
                 }
             }
             catch (Exception exception)

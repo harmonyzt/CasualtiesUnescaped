@@ -59,6 +59,27 @@ namespace CasualtiesUnescaped.Patches
             }
         }
 
+        /// <summary>A broken spine carries you, barely, but it does not run, jump or climb.</summary>
+        internal static bool TooBroken(GamePlayerOwner owner, ECommand command)
+        {
+            if (command != ECommand.Jump && command != ECommand.ToggleSprinting && command != ECommand.PressSprinting
+                && command != ECommand.Vaulting)
+            {
+                return false;
+            }
+
+            try
+            {
+                CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
+                return system != null && system.SpineBroken && owner != null && system.IsLocal(owner.Player);
+            }
+            catch (Exception exception)
+            {
+                LogOnce(exception);
+                return false;
+            }
+        }
+
         internal static bool IsAllowed(ECommand command)
         {
             return Allowed.Contains(command);
@@ -105,7 +126,7 @@ namespace CasualtiesUnescaped.Patches
             bool frozen = (__0 == ECommand.Jump || __0 == ECommand.ToggleSprinting) && SleepInput.Fits(__instance)?.Frozen == true;
             bool sick = CuVomitView.Blocks(__0) && SleepInput.ViewDragged(__instance);
             bool weak = __0 == ECommand.ToggleAlternativeShooting && SleepInput.Fits(__instance)?.ArmsWeak == true;
-            if (!frozen && !sick && !weak && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
+            if (!frozen && !sick && !weak && !SleepInput.TooBroken(__instance, __0) && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
             {
                 return true;
             }

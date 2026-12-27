@@ -52,7 +52,7 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>Call once per finished use.</summary>
-        internal void Take(string template)
+        internal void Take(string template, CuHeadTrauma skull)
         {
             float change;
             switch (template)
@@ -60,6 +60,7 @@ namespace CasualtiesUnescaped
                 case CuDrugs.Zagustin:
                 case Ahf1M:
                     change = Procoagulant;
+                    skull.Clot();
                     break;
                 case CalokB:
                     change = WoundPowder;

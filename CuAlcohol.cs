@@ -4,9 +4,7 @@ using UnityEngine;
 namespace CasualtiesUnescaped
 {
     /// <summary>
-    /// Drunkenness and the hangover after it. C:U has neither: its alcohol only gives water, cools you and makes you
-    /// sick, and only that part follows it (2.5 degrees and 70 sickness a litre). Everything else is this mod's own.
-    /// Tarkov's effects of each drink stay as they are. Nothing here takes health.
+    /// Drunkenness and the hangover after it
     /// </summary>
     internal sealed class CuAlcohol
     {
@@ -112,6 +110,8 @@ namespace CasualtiesUnescaped
         internal float Hangover { get; private set; }
 
         internal bool HungOver => Hangover > 0f;
+
+        internal bool IsPoisoned => Tier >= Poisoned;
 
         /// <summary>Set for one step when you must drop now. The owner clears it.</summary>
         internal float WantedKnockOut;

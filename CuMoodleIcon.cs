@@ -36,6 +36,14 @@ namespace CasualtiesUnescaped
         private readonly Image _glow;
         private readonly TextMeshProUGUI _count;
 
+        // The key cap over the top right corner. It stays inside the gap to the next icon.
+        private const float CapHeight = 18f;
+        private const float CapOverhang = 5f;
+        private readonly Image _cap;
+        private readonly Image _capInside;
+        private readonly TextMeshProUGUI _key;
+        private string _shownHint;
+
         private Vector2 _place;
         private bool _placed;
         private float _lift = DropHeight;
@@ -79,6 +87,48 @@ namespace CasualtiesUnescaped
             _count.color = Color.white;
             _count.raycastTarget = false;
             _count.text = string.Empty;
+
+            _cap = NewImage("Key", _rect, new Vector2(CapHeight, CapHeight), null);
+            RectTransform cap = _cap.rectTransform;
+            cap.anchorMin = cap.anchorMax = cap.pivot = Vector2.one;
+            cap.anchoredPosition = new Vector2(CapOverhang, CapOverhang);
+            _capInside = NewImage("Inside", cap, Vector2.zero, null);
+            Fill(_capInside.rectTransform, 1.5f);
+            var label = new GameObject("Label");
+            RectTransform labelRect = label.AddComponent<RectTransform>();
+            labelRect.SetParent(cap, false);
+            Fill(labelRect, 0f);
+            _key = label.AddComponent<TextMeshProUGUI>();
+            _key.fontSize = 13f;
+            _key.alignment = TextAlignmentOptions.Center;
+            _key.textWrappingMode = TextWrappingModes.NoWrap;
+            _key.raycastTarget = false;
+            _cap.gameObject.SetActive(false);
+        }
+
+        private static void Fill(RectTransform rect, float border)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(border, border);
+            rect.offsetMax = new Vector2(-border, -border);
+        }
+
+        private void ShowHint(string hint)
+        {
+            if (hint == _shownHint)
+            {
+                return;
+            }
+
+            _shownHint = hint;
+            _cap.gameObject.SetActive(hint != null);
+            if (hint != null)
+            {
+                _key.text = hint;
+                float width = Mathf.Max(CapHeight, Mathf.Ceil(_key.GetPreferredValues(hint).x) + 8f);
+                _cap.rectTransform.sizeDelta = new Vector2(width, CapHeight);
+            }
         }
 
         internal void Show(CuMoodleEntry entry, Sprite background, Sprite icon)
@@ -88,9 +138,10 @@ namespace CasualtiesUnescaped
             _glyph.sprite = icon;
 
             // Tarkov's pictures bring their own coloured square, which fills the frame.
-            _own = entry.Icon == null;
+            _own = entry.Icon == null && !entry.FillsFrame;
             _glyph.preserveAspect = _own;
             FitGlyph();
+            ShowHint(entry.Hint);
             if (_shownCount != entry.Count)
             {
                 _shownCount = entry.Count;
@@ -116,6 +167,9 @@ namespace CasualtiesUnescaped
             _frame.color = new Color(FrameColor.r, FrameColor.g, FrameColor.b, color.a);
             _glyph.enabled = _glyph.sprite != null;
             _glyph.color = color;
+            _cap.color = new Color(0.8f, 0.8f, 0.8f, color.a);
+            _capInside.color = new Color(0.08f, 0.08f, 0.09f, color.a);
+            _key.color = color;
 
             _glow.enabled = critical;
             if (critical)

@@ -31,7 +31,7 @@ namespace CasualtiesUnescaped
         /// <summary>Tarkov's own strength of the rain, 0 to 1, roof or not.</summary>
         internal float Weather { get; private set; }
 
-        /// <summary>Share of the sky that is open above you, 0 to 1. Only looked at while it rains.</summary>
+        /// <summary>Share of the sky that is open above you, 0 to 1.</summary>
         internal float OpenSky { get; private set; }
 
         /// <summary>Metres of water you stand in.</summary>
@@ -64,7 +64,7 @@ namespace CasualtiesUnescaped
             {
                 WaterDepth = DepthAt(player.Position);
                 Weather = RainNow();
-                OpenSky = Weather > 0f ? SkyAbove(player) : 0f;
+                OpenSky = SkyAbove(player);
             }
             catch (Exception exception)
             {
@@ -97,27 +97,34 @@ namespace CasualtiesUnescaped
             return sky != null && sky.IsDay;
         }
 
-        private static float RainNow()
+        /// <summary>Null on maps without weather.</summary>
+        internal static IWeatherCurve WeatherNow()
         {
             IWeatherController found = WeatherController.Instance;
             WeatherController controller = found?.TryCast<WeatherController>();
 
             // Maps without weather can still hold the destroyed one of the raid before.
-            if (controller == null)
-            {
-                return 0f;
-            }
+            return controller == null ? null : found.WeatherCurve;
+        }
 
-            IWeatherCurve curve = found.WeatherCurve;
+        /// <summary>The season this raid runs in. Plain SPT 5.0 always has autumn.</summary>
+        internal static ESeason SeasonNow()
+        {
+            GameWorld world = Singleton<GameWorld>.Instance;
+            ISeasonsController seasons = world == null ? null : world.SeasonsController;
+            return seasons == null ? ESeason.Autumn : seasons.Season;
+        }
+
+        private static float RainNow()
+        {
+            IWeatherCurve curve = WeatherNow();
             float rain = curve == null ? 0f : Mathf.Clamp01(curve.Rain);
             if (rain < LeastRain)
             {
                 return 0f;
             }
 
-            GameWorld world = Singleton<GameWorld>.Instance;
-            ISeasonsController seasons = world == null ? null : world.SeasonsController;
-            return seasons != null && seasons.Season == ESeason.Winter ? rain * SnowShare : rain;
+            return SeasonNow() == ESeason.Winter ? rain * SnowShare : rain;
         }
 
         /// <summary>Whatever stops a bullet also stops rain. Three rays, so that the edge of a roof counts in part.</summary>

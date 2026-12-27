@@ -17,7 +17,7 @@ namespace CasualtiesUnescaped
     {
         internal const string PluginGuid = "com.harmonyzt.casualtiesunescaped";
         internal const string PluginName = "Casualties Unescaped";
-        internal const string PluginVersion = "1.0.0";
+        internal const string PluginVersion = "1.1.0";
 
         private const string EffectManagerGuid = "com.eft.effectmanager";
 
@@ -74,7 +74,8 @@ namespace CasualtiesUnescaped
                     CuEffectCatalog.OptionsFor);
 
                 _vitals = new CuVitalsSystem(_config, registrations, Log,
-                    () => InstallPatch(typeof(ItemViewIconPatch)) & InstallPatch(typeof(PlainIconPatch)));
+                    () => InstallPatch(typeof(ItemViewIconPatch)) & InstallPatch(typeof(PlainIconPatch))
+                          & InstallPatch(typeof(DraggedItemPatch)) & InstallPatch(typeof(DraggedIconPatch)) & InstallPatch(typeof(ItemPreviewPatch)) & InstallPatch(typeof(HealthTabPatch)));
                 EffectsManager.OnHit += _vitals.OnHit;
 
                 if (!ClassInjector.IsTypeRegisteredInIl2Cpp<CuRunner>())

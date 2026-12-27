@@ -16,6 +16,11 @@ namespace CasualtiesUnescaped.Patches
                 // Only the HUD uses stacked icons; the inventory shares this method
                 if (__instance?.TryCast<StackedEffectIcon>() == null)
                 {
+                    if (__instance != null)
+                    {
+                        CasualtiesUnescapedPlugin.Vitals?.Hollow.Icons.OnShown(__instance);
+                    }
+
                     return;
                 }
 

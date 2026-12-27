@@ -72,8 +72,7 @@ namespace CasualtiesUnescaped
             int level = 0;
             if (!_failed && vitals != null && vitals.IsTracking && _config.Enabled.Value)
             {
-                level = vitals.Hollow.Active ? Everything
-                    : _config.ScrambleGameText.Value ? LevelOf(vitals.Vitals.Blood.Brain) : 0;
+                level = Mathf.Max(LevelOf(vitals.Hollow), _config.ScrambleGameText.Value ? LevelOf(vitals.Vitals.Blood.Brain) : 0);
             }
 
             if (level != _level && (level == 0 || level == Everything || Time.unscaledTime >= _nextRefresh))
@@ -91,6 +90,11 @@ namespace CasualtiesUnescaped
         internal static int LevelOf(float brain)
         {
             return Mathf.Clamp(Mathf.RoundToInt(95f - brain), 0, 95) / 5;
+        }
+
+        internal static int LevelOf(CuMindwipe hollow)
+        {
+            return Mathf.CeilToInt(hollow.Strength * Everything);
         }
 
         /// <summary>From the hook: this label's characters were just built.</summary>

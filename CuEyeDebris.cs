@@ -44,6 +44,11 @@ namespace CasualtiesUnescaped
             "5b432c305acfc40019478128", "60363c0c92ec1c31037959f5", "689b880fff8b4adc420f5b56", "6a83168651cfbe231b091a0f"
         };
 
+        internal static bool IsGasMask(string template)
+        {
+            return Array.IndexOf(GasMasks, template) >= 0;
+        }
+
         private const string WeldingGoggles = "61c18d83b00456371a66814b";
 
         // Bottle of water, Aquamari, emergency ration, purified water, YMXC water.
@@ -146,7 +151,8 @@ namespace CasualtiesUnescaped
             }
         }
 
-        private float GearLeaves(Player player)
+        /// <summary>Share of what flies at your face that still gets to the eyes. 1 is bare.</summary>
+        internal float GearLeaves(Player player)
         {
             float leaves = 1f;
             try
@@ -154,7 +160,7 @@ namespace CasualtiesUnescaped
                 InventoryEquipment equipment = player.Equipment;
                 Item glasses = equipment.GetSlot(EquipmentSlot.Eyewear)?.ContainedItem;
                 Item face = equipment.GetSlot(EquipmentSlot.FaceCover)?.ContainedItem;
-                if (face != null && Array.IndexOf(GasMasks, face.StringTemplateId) >= 0)
+                if (face != null && IsGasMask(face.StringTemplateId))
                 {
                     return SealedLeaves;
                 }

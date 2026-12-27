@@ -18,6 +18,54 @@ namespace CasualtiesUnescaped.Effects
     {
     }
 
+    public interface ICuBrokenRibs : IHealthEffect
+    {
+    }
+
+    public sealed class CuBrokenRibs : CuEffect, ICuBrokenRibs, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuBrokenSpine : IHealthEffect
+    {
+    }
+
+    public sealed class CuBrokenSpine : CuEffect, ICuBrokenSpine, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuHalfBlind : IHealthEffect
+    {
+    }
+
+    public sealed class CuHalfBlind : CuEffect, ICuHalfBlind, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuArterialBleeding : IHealthEffect
+    {
+    }
+
+    public sealed class CuArterialBleeding : CuEffect, ICuArterialBleeding, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuSplittingHeadache : IHealthEffect
+    {
+    }
+
+    public sealed class CuSplittingHeadache : CuEffect, ICuSplittingHeadache, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuBrainBleed : IHealthEffect
+    {
+    }
+
+    public sealed class CuBrainBleed : CuEffect, ICuBrainBleed, IEffectTriggersUIPanel
+    {
+    }
+
     public interface ICuConcussed : IHealthEffect
     {
     }

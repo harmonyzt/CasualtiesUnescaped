@@ -6,13 +6,14 @@ namespace CasualtiesUnescaped
     /// What single drugs do on top of <see cref="CuDrugs"/>: adrenaline that hides pain and gives it back,
     /// Obdolbos' roll of the dice, SJ12's comedown, Zagustin clots, SJ6 addiction and ibuprofen's stomach.
     /// C:U has a twin only for the clot (its stroke) and for epinephrine; the other numbers are this mod's own.
-    /// Nothing here kills by itself: every loss stops at a floor.
+    /// The hollow roll stands in for Tarkov's instant death. Nothing here kills by itself: every loss stops at a floor.
     /// </summary>
     internal sealed class CuStims
     {
         internal const string Adrenaline = "5c10c8fd86f7743d7d706df3";
         internal const string Obdolbos = "5ed5166ad380ab312177c100";
         internal const string Sj12 = "637b612fb7afa97bfc3d7005";
+        internal const string Sj9 = "5fca13ca637ee0341a484f46";
         internal const string Sj6 = "5c0e531d86f7747fa23f4d42";
         internal const string Ibuprofen = "5af0548586f7743a532b7e99";
 
@@ -39,11 +40,15 @@ namespace CasualtiesUnescaped
         private const float BoostSeconds = 180f;
         private const float BadSeconds = 90f;
 
-        // Tarkov's own SJ12 cools for 600 seconds and warms after 606.
+        // The times are Tarkov's: SJ9 cools for 300 seconds, SJ12 for 600 and then warms for 300. The degrees are its -7, -4
+        // and +6, scaled down to a body that is freezing at 28.
+        private const float Sj9Seconds = 300f;
+        private const float Sj9Degrees = -2.8f;
         private const float Sj12Seconds = 600f;
-        private const float ComedownSeconds = 180f;
+        private const float Sj12Degrees = -1.6f;
+        private const float ComedownSeconds = 300f;
+        private const float ComedownDegrees = 2.4f;
         private const float DegreesPerSecond = 0.05f;
-        private const float ChillFloor = 33.5f;
         private const float FeverLimit = 40.2f;
 
         private const float ThickAbove = 60f;
@@ -71,7 +76,7 @@ namespace CasualtiesUnescaped
         private bool _badFever;
         private float _sj12In;
         private float _comedown;
-        private bool _chills;
+        private float _sj9;
         private bool _thick;
         private float _stroke;
         private bool _struck;
@@ -98,7 +103,11 @@ namespace CasualtiesUnescaped
         internal int ObdolbosTier => _bad > 0f ? 2 : _boost > 0f || _bliss > 0f ? 1 : 0;
 
         /// <summary>0 nothing, 1 chills, 2 overheating.</summary>
-        internal int Sj12Tier => _comedown <= 0f ? 0 : _chills ? 1 : 2;
+        internal int Sj12Tier => _comedown > 0f ? 2 : _sj12In > 0f ? 1 : 0;
+
+        /// <summary>Degrees the running SJ stims move the body by. With shared temperature Tarkov does it itself.</summary>
+        internal float BodyHeat => (_sj9 > 0f ? Sj9Degrees : 0f) + (_sj12In > 0f ? Sj12Degrees : 0f)
+                                   + (_comedown > 0f ? ComedownDegrees : 0f);
 
         /// <summary>0 nothing, 1 thick blood, 2 stroke.</summary>
         internal int ClotTier => _stroke > 0f ? 2 : _thick ? 1 : 0;
@@ -122,7 +131,7 @@ namespace CasualtiesUnescaped
         /// <summary>For a last stand: everything bad that is running stops.</summary>
         internal void Ease()
         {
-            _crash = _rollIn = _boost = _bliss = _bad = _sj12In = _comedown = _stroke = 0f;
+            _crash = _rollIn = _boost = _bliss = _bad = _sj12In = _comedown = _sj9 = _stroke = 0f;
             _thick = _struck = false;
             _badFever = false;
             _habit = Mathf.Min(_habit, 1);
@@ -142,6 +151,9 @@ namespace CasualtiesUnescaped
                 case Sj12:
                     _comedown = 0f;
                     _sj12In = Sj12Seconds;
+                    break;
+                case Sj9:
+                    _sj9 = Sj9Seconds;
                     break;
                 case Sj6:
                     _habit = Mathf.Min(MostHabit, _habit + 1);
@@ -200,7 +212,7 @@ namespace CasualtiesUnescaped
             }
 
             StepObdolbos(v, ref shake);
-            StepSj12(v, ref shake);
+            StepSj12(v);
             StepClot(v, knock, ref shake);
             StepSj6(v, ref shake);
         }
@@ -295,17 +307,16 @@ namespace CasualtiesUnescaped
             }
         }
 
-        private void StepSj12(CuVitals v, ref float shake)
+        private void StepSj12(CuVitals v)
         {
+            _sj9 = Mathf.Max(0f, _sj9 - 1f);
             if (_sj12In > 0f)
             {
                 _sj12In -= 1f;
                 if (_sj12In <= 0f)
                 {
-                    // With shared temperature Tarkov's own SJ12 already overheats you now.
                     _sj12In = 0f;
                     _comedown = ComedownSeconds;
-                    _chills = !v.NativeTemperature && UnityEngine.Random.value < 0.5f;
                 }
             }
 
@@ -315,22 +326,7 @@ namespace CasualtiesUnescaped
             }
 
             _comedown = Mathf.Max(0f, _comedown - 1f);
-            if (_chills)
-            {
-                shake = Mathf.Max(shake, 0.4f);
-                if (v.Temperature > ChillFloor)
-                {
-                    v.WantedCooling += DegreesPerSecond;
-                }
-
-                return;
-            }
-
             v.Wetness = Mathf.Max(v.Wetness, Mathf.Min(40f, v.Wetness + 0.5f));
-            if (!v.NativeTemperature)
-            {
-                Warm(v, FeverLimit);
-            }
         }
 
         private void StepClot(CuVitals v, System.Action<float> knock, ref float shake)

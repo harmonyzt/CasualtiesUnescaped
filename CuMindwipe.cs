@@ -9,7 +9,7 @@ namespace CasualtiesUnescaped
     /// <summary>
     /// C:U's Hollow, left behind by its mindwipe: nothing moves you any more, you do not speak, there is no music and
     /// the world is grey, for good. The mixed up item pictures and the unreadable text are this mod's own. Unlike in
-    /// C:U your brain health, energy and hearing stay as they are.
+    /// C:U your energy and hearing stay as they are.
     /// </summary>
     internal sealed class CuMindwipe
     {
@@ -18,10 +18,19 @@ namespace CasualtiesUnescaped
         private const float FadePerSecond = 0.4f;
         private const float MostDark = 0.75f;
 
+        // You come back bit by bit over this share of the time.
+        private const float ReturnShare = 0.3f;
+        private const float IconsBackAt = 0.5f;
+
+        /// <summary>Brain health it burns away, and where it stops.</summary>
+        internal const float BrainLoss = 30f;
+        internal const float BrainFloor = 50f;
+
         private readonly ManualLogSource _log;
         private float _fallIn;
         private bool _out;
         private float _left;
+        private float _length;
         private float _alpha;
         private GameObject _root;
         private RawImage _image;
@@ -36,6 +45,9 @@ namespace CasualtiesUnescaped
         internal CuIconShuffle Icons { get; }
 
         internal bool Active { get; private set; }
+
+        /// <summary>1 while nothing is left of you, falling to 0 as you come back.</summary>
+        internal float Strength => !Active ? 0f : _length <= 0f ? 1f : Mathf.Clamp01(_left / (_length * ReturnShare));
 
         /// <summary>You drop in two seconds and wake up hollow.</summary>
         internal void Begin()
@@ -77,11 +89,20 @@ namespace CasualtiesUnescaped
                 }
             }
 
-            Icons.Tick();
-            if (_image != null && _alpha < 1f)
+            float strength = Strength;
+            if (strength > IconsBackAt)
+            {
+                Icons.Tick();
+            }
+            else
+            {
+                Icons.End();
+            }
+
+            if (_image != null)
             {
                 _alpha = Mathf.Min(1f, _alpha + Time.deltaTime * FadePerSecond);
-                _image.color = new Color(1f, 1f, 1f, _alpha * MostDark);
+                _image.color = new Color(1f, 1f, 1f, _alpha * strength * MostDark);
             }
 
             return false;
@@ -100,9 +121,11 @@ namespace CasualtiesUnescaped
 
         private void Start(float seconds)
         {
-            _left = Mathf.Max(0f, seconds);
+            _left = _length = Mathf.Max(0f, seconds);
             if (Active)
             {
+                // Another dose on the way back.
+                Icons.Begin();
                 return;
             }
 

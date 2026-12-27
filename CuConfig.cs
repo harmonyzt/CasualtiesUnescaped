@@ -40,12 +40,21 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<CuSeverityMode> SeverityAnimations;
 
         internal readonly ConfigEntry<float> StartTemperature;
-        internal readonly ConfigEntry<float> OutdoorTemperature;
+        internal readonly ConfigEntry<float> SummerTemperature;
+        internal readonly ConfigEntry<float> AutumnTemperature;
+        internal readonly ConfigEntry<float> LateAutumnTemperature;
+        internal readonly ConfigEntry<float> WinterTemperature;
+        internal readonly ConfigEntry<float> EarlySpringTemperature;
+        internal readonly ConfigEntry<float> SpringTemperature;
+        internal readonly ConfigEntry<float> WeatherTemperature;
         internal readonly ConfigEntry<float> IndoorTemperature;
         internal readonly ConfigEntry<float> GearWarmthCelsius;
         internal readonly ConfigEntry<float> ComfortLowCelsius;
         internal readonly ConfigEntry<float> ComfortHighCelsius;
-        internal readonly ConfigEntry<float> BodyChangePerDegree;
+        internal readonly ConfigEntry<float> ColdPerDegree;
+        internal readonly ConfigEntry<float> HeatPerDegree;
+        internal readonly ConfigEntry<float> ColdBuildupMinutes;
+        internal readonly ConfigEntry<float> HeatBuildupMinutes;
         internal readonly ConfigEntry<float> TemperatureDriftPerSecond;
         internal readonly ConfigEntry<string> TemperatureSource;
         internal readonly ConfigEntry<float> SweatPerSecond;
@@ -55,9 +64,10 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> EffortHeatLimit;
         internal readonly ConfigEntry<float> WetChillCelsius;
         internal readonly ConfigEntry<float> WetnessCoolingCelsius;
+        internal readonly ConfigEntry<float> DrinkCooling;
         internal readonly ConfigEntry<float> NativeEvaporationCoolingPerSecond;
 
-        internal readonly ConfigEntry<float> StartFatigue;
+        internal readonly ConfigEntry<float> Energy;
         internal readonly ConfigEntry<float> StartWetness;
         internal readonly ConfigEntry<float> WetnessDryPerSecond;
         internal readonly ConfigEntry<float> RainPerSecond;
@@ -81,6 +91,8 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> BodySightRange;
         internal readonly ConfigEntry<bool> AlmostHome;
         internal readonly ConfigEntry<float> ComfortFood;
+        internal readonly ConfigEntry<float> CannedFoodSickness;
+        internal readonly ConfigEntry<float> MaskBreathing;
         internal readonly ConfigEntry<bool> Drunkenness;
         internal readonly ConfigEntry<float> BodyMoodLoss;
         internal readonly ConfigEntry<float> BodyNausea;
@@ -119,6 +131,12 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> ArmorTrauma;
         internal readonly ConfigEntry<bool> WireEnabled;
         internal readonly ConfigEntry<float> WireChance;
+        internal readonly ConfigEntry<float> EyeLossChance;
+        internal readonly ConfigEntry<float> ArterialChance;
+        internal readonly ConfigEntry<float> RibsChance;
+        internal readonly ConfigEntry<float> SpineChance;
+        internal readonly ConfigEntry<float> PoisonedBrain;
+        internal readonly ConfigEntry<float> BrainBleedChance;
         internal readonly ConfigEntry<float> HollowChance;
         internal readonly ConfigEntry<float> HollowMinutes;
         internal readonly ConfigEntry<float> LensDirt;
@@ -165,20 +183,40 @@ namespace CasualtiesUnescaped
 
             StartTemperature = BindFloat(config, TemperatureSection, "Start Temperature", 36.8f,
                 "Body temperature in Celsius when a raid starts.", 20f, 45f);
-            OutdoorTemperature = BindFloat(config, TemperatureSection, "Outdoor Temperature", 12f,
-                "Ambient outdoor temperature in Celsius. Maps are all treated the same for now.", -40f, 60f);
+            SummerTemperature = BindFloat(config, TemperatureSection, "Summer Temperature", 25f,
+                "Average outdoor temperature of a summer day in Celsius. Afternoons are up to 7 degrees warmer, nights colder. "
+                + "Plain SPT 5.0 always has autumn, Seasons Restored brings the others back.", -40f, 60f);
+            AutumnTemperature = BindFloat(config, TemperatureSection, "Autumn Temperature", 12f,
+                "The same for autumn.", -40f, 60f);
+            LateAutumnTemperature = BindFloat(config, TemperatureSection, "Late Autumn Temperature", 5f,
+                "The same for late autumn.", -40f, 60f);
+            WinterTemperature = BindFloat(config, TemperatureSection, "Winter Temperature", -8f,
+                "The same for winter.", -40f, 60f);
+            EarlySpringTemperature = BindFloat(config, TemperatureSection, "Early Spring Temperature", 5f,
+                "The same for early spring.", -40f, 60f);
+            SpringTemperature = BindFloat(config, TemperatureSection, "Spring Temperature", 14f,
+                "The same for spring.", -40f, 60f);
+            WeatherTemperature = BindFloat(config, TemperatureSection, "Weather Strength", 1f,
+                "How much sun, clouds, rain, fog, wind and snowstorms change the temperature. 0: only season and hour count.", 0f, 3f);
             IndoorTemperature = BindFloat(config, TemperatureSection, "Indoor Temperature", 20f,
-                "Ambient indoor temperature in Celsius.", -40f, 60f);
+                "Room temperature in Celsius. A third of the cold or heat outside still gets in.", -40f, 60f);
             GearWarmthCelsius = BindFloat(config, TemperatureSection, "Gear Warmth Celsius", 12f,
-                "How much warmer the air feels in full, dry gear.", 0f, 40f);
+                "How much warmer the air feels in full, dry gear. Half of it once the air is too hot.", 0f, 40f);
             ComfortLowCelsius = BindFloat(config, TemperatureSection, "Comfort Low Celsius", 10f,
                 "Air that feels colder than this starts to cool your body.", -40f, 60f);
             ComfortHighCelsius = BindFloat(config, TemperatureSection, "Comfort High Celsius", 28f,
                 "Air that feels warmer than this starts to heat your body.", -40f, 60f);
-            BodyChangePerDegree = BindFloat(config, TemperatureSection, "Body Change Per Degree", 0.15f,
-                "Body temperature change for each degree the air feels outside the comfort range.", 0f, 1f);
+            ColdPerDegree = BindFloat(config, TemperatureSection, "Cold Per Degree", 0.3f,
+                "Body temperature you lose in the end for each degree the air feels too cold.", 0f, 1f);
+            HeatPerDegree = BindFloat(config, TemperatureSection, "Heat Per Degree", 0.4f,
+                "Body temperature you gain in the end for each degree the air feels too hot.", 0f, 1f);
+            ColdBuildupMinutes = BindFloat(config, TemperatureSection, "Cold Buildup Minutes", 40f,
+                "Minutes until air that feels 18 degrees too cold has fully got to you. Milder cold is slower.",
+                1f, 240f);
+            HeatBuildupMinutes = BindFloat(config, TemperatureSection, "Heat Buildup Minutes", 15f,
+                "The same for heat.", 1f, 240f);
             TemperatureDriftPerSecond = BindFloat(config, TemperatureSection, "Drift Per Second", 0.02f,
-                "How fast body temperature moves toward its target, in Celsius per second.", 0.001f, 1f);
+                "How fast body temperature follows effort, wetness and drugs, in Celsius per second. Air has its own, slow buildup.", 0.001f, 1f);
             TemperatureSource = config.Bind(TemperatureSection, "Temperature Source", "Auto",
                 new ConfigDescription(
                     "Auto shares EFT's native body temperature when Winter Outbreak is installed, and uses the built-in "
@@ -199,11 +237,15 @@ namespace CasualtiesUnescaped
                 "How much colder the air feels when fully soaked, in the built-in model.", 0f, 40f);
             WetnessCoolingCelsius = BindFloat(config, TemperatureSection, "Wetness Cooling Celsius", 1.2f,
                 "How much the built-in temperature target drops when fully soaked.", 0f, 10f);
+            DrinkCooling = BindFloat(config, TemperatureSection, "Drink Cooling Celsius", 0.3f,
+                "How much a whole drink cools your body, wearing off over about 5 minutes. Cans cool 1.7 times as much. 0 turns it off.",
+                0f, 2f);
             NativeEvaporationCoolingPerSecond = BindFloat(config, TemperatureSection, "Native Evaporation Cooling Per Second",
                 0.004f, "Body temperature removed per second while soaked when using shared temperature.", 0f, 1f);
 
-            StartFatigue = BindFloat(config, SurvivalSection, "Start Fatigue", 100f,
-                "Rest at raid start. 100 = rested, 0 = exhausted.", 0f, 100f);
+            Energy = BindFloat(config, SleepSection, "Energy", 100f,
+                "How rested you are, kept between raids. 100 = rested, below 35 you can sleep, at 0 you drop. "
+                + "A raid never starts below 10, so that you can still find a place to sleep.", 0f, 100f);
             StartWetness = BindFloat(config, SurvivalSection, "Start Wetness", 0f,
                 "Wetness at raid start. 0 = dry, 100 = drenched.", 0f, 100f);
             WetnessDryPerSecond = BindFloat(config, SurvivalSection, "Skin Drying Per Second", 0.2f,
@@ -248,6 +290,11 @@ namespace CasualtiesUnescaped
                 "Coming close to an extract that you can use lifts your mood, once per raid.");
             ComfortFood = BindFloat(config, MindSection, "Comfort Food", 1f,
                 "How much sweets, juice, soda, iced tea and milk lift your mood, on top of what all food does. 0 turns it off.", 0f, 3f);
+            CannedFoodSickness = BindFloat(config, SurvivalSection, "Canned Food Sickness", 16f,
+                "Sickness from a whole can of cold meat or fish. You feel queasy from 10 and nauseous from 30. 0 turns it off.", 0f, 50f);
+            MaskBreathing = BindFloat(config, SurvivalSection, "Mask Breathing", 1f,
+                "How much gas masks and respirators lower your oxygen, most when out of breath. Other face covers barely count. "
+                + "0 turns it off.", 0f, 2f);
             Drunkenness = config.Bind(MindSection, "Drunkenness", true,
                 "Beer, whiskey, vodka and moonshine make you drunk, and strong drinks leave you with a hangover. "
                 + "Off: they only do what they do in plain Tarkov.");
@@ -315,6 +362,12 @@ namespace CasualtiesUnescaped
                 + "or hitting the ground next to you. Does no damage.");
             BrainVision = BindFloat(config, BrainSection, "Vision", 1f,
                 "Strength of the lasting double vision, wrong colours and moving stains of a damaged brain. 1: as in C:U. 0: none.", 0f, 1f);
+            PoisonedBrain = BindFloat(config, BrainSection, "Sepsis And Alcohol Damage", 1f,
+                "Multiplies the brain health lost to sepsis and alcohol poisoning. 1: per minute, about 1 in severe sepsis, 4 in septic shock "
+                + "and 2.5 with alcohol poisoning. 0 turns it off.", 0f, 5f);
+            BrainBleedChance = BindFloat(config, BrainSection, "Brain Bleed Chance", 1f,
+                "Multiplies the chance that a hard blow to the head starts a bleed in the skull, which shows a minute or more later. "
+                + "1: about 10% for a rifle round on the helmet. Zagustin or AHF1-M stop it. 0 turns it off.", 0f, 5f);
             ScrambleGameText = config.Bind(BrainSection, "Scramble Game Text", true,
                 "In a raid, garbles Tarkov's own tooltips, item names, labels and menus, more the worse your brain is. "
                 + "Settings, the console, error messages and what you type stay readable.");
@@ -350,7 +403,7 @@ namespace CasualtiesUnescaped
                 "Multiplies the health lost in a limp fall. 1: C:U's share of each part. 0: no damage, wounds or knockout.", 0f, 5f);
 
             MusicEnabled = config.Bind(MusicSection, "Enabled", true,
-                "Plays C:U's tracks for pain, despair, dying, exhaustion and tiredness, and its small cues.");
+                "Plays C:U's tracks for pain, despair, dying and running out of breath, and its small cues.");
             MusicVolume = BindFloat(config, MusicSection, "Volume", 0.5f,
                 "Volume of all of this mod's sounds.", 0f, 1f);
             DespairMood = BindFloat(config, MusicSection, "Despair Mood", -81.5f,
@@ -364,19 +417,31 @@ namespace CasualtiesUnescaped
                 "Multiplies the chance of a cut. 1: about 45% for bare skin at a brisk walk through a broken window. Armour keeps most of it away.",
                 0f, 3f);
             WireEnabled = config.Bind(WoundsSection, "Barbed Wire", true,
-                "Moving through barbed wire hurts and can make you bleed, on top of Tarkov's own small damage and slowdown.");
+                "Moving through barbed wire hurts, can make you bleed and can tear a light bleed on an arm or leg into a heavy one, on top of Tarkov's own small damage and slowdown.");
             WireChance = BindFloat(config, WoundsSection, "Barbed Wire Chance", 1f,
                 "Multiplies the chance of a bleed. 1: up to 42% for each second and a half of moving inside it, less when slow. "
                 + "Armour keeps most of it away.", 0f, 3f);
+            EyeLossChance = BindFloat(config, WoundsSection, "Eye Loss Chance", 1f,
+                "Multiplies the chance that broken glass which cuts your head also takes an eye, until the raid ends. "
+                + "1: 20% of those cuts with nothing over your eyes, much less with glasses, goggles or a visor. 0 turns it off.", 0f, 5f);
+            ArterialChance = BindFloat(config, WoundsSection, "Arterial Bleed Chance", 1f,
+                "Multiplies the chance that a new heavy bleed on an arm or leg is a torn artery, which drains half as much again. "
+                + "1: 10 to 35% from bullets, fragments and blades, 8% from anything else. 0 turns it off.", 0f, 5f);
+            RibsChance = BindFloat(config, WoundsSection, "Broken Ribs Chance", 1f,
+                "Multiplies the chance to break ribs: hard hits to the chest, bad falls, and armour hits while blunt trauma is at its "
+                + "worst (30% each at 1). 0 turns it off.", 0f, 3f);
+            SpineChance = BindFloat(config, WoundsSection, "Broken Spine Chance", 1f,
+                "Multiplies the chance to break your spine: mostly bad falls, rarely heavy hits and blasts to the body. "
+                + "0 turns it off.", 0f, 3f);
             // The key keeps its old name so saved values survive; players see "Blunt Trauma" in the settings window.
             ArmorTrauma = BindFloat(config, WoundsSection, "Armor Trauma", 1f,
                 "How hard a bullet still hits you when your armour or helmet stops it: pain, lost breath, bruises, ringing ears. "
                 + "It never takes health. 0 turns it off.", 0f, 3f, new ConfigurationManagerAttributes { DispName = "Blunt Trauma" });
-            HollowChance = BindFloat(config, WoundsSection, "Obdolbos Hollow Chance", 0.08f,
-                "Chance that Obdolbos wipes your mind: you pass out and wake up hollow, with all item icons swapped and all text "
-                + "unreadable. Taken from the other bad outcomes. 0 turns it off.", 0f, 0.5f);
-            HollowMinutes = BindFloat(config, WoundsSection, "Hollow Minutes", 0f,
-                "How long you stay hollow. 0: until the raid ends, since C:U never takes it away.", 0f, 60f);
+            HollowChance = BindFloat(config, WoundsSection, "Obdolbos Mindwipe Chance", 0.33f,
+                "Chance that Obdolbos wipes your mind. It replaces Tarkov's instant death: you pass out and wake up hollow and "
+                + "brain damaged, with item icons swapped and text unreadable. 0 turns it off, without bringing the death back.", 0f, 0.5f);
+            HollowMinutes = BindFloat(config, WoundsSection, "Mindwipe Duration Minutes", 0f,
+                "How long you stay hollow. 0: until the raid ends, as in C:U. With a time, you come back slowly near its end.", 0f, 60f);
             ConcussionSeconds = BindFloat(config, WoundsSection, "Concussion Knockout Seconds", 30f,
                 "How long you are out when your head gets so badly hurt that you are concussed (80% damage or more). Happens once, "
                 + "and again after the head was healed and hurt anew, or with another solid hit to it once you were awake for a minute. "

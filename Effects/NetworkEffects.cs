@@ -633,4 +633,28 @@ namespace CasualtiesUnescaped.NetworkEffects
     public sealed class CuHangover : CuNetworkEffect, ICuHangover, IEffectTriggersUIPanel
     {
     }
+
+    public sealed class CuBrokenRibs : CuNetworkEffect, ICuBrokenRibs, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuBrokenSpine : CuNetworkEffect, ICuBrokenSpine, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuHalfBlind : CuNetworkEffect, ICuHalfBlind, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuArterialBleeding : CuNetworkEffect, ICuArterialBleeding, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuSplittingHeadache : CuNetworkEffect, ICuSplittingHeadache, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuBrainBleed : CuNetworkEffect, ICuBrainBleed, IEffectTriggersUIPanel
+    {
+    }
 }

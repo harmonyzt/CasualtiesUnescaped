@@ -57,8 +57,8 @@ namespace CasualtiesUnescaped.Coop
     /// </summary>
     internal sealed class CuMessage
     {
-        /// <summary>Raise with every change to what is written below.</summary>
-        internal const ushort Protocol = 1;
+        /// <summary>Raise with every change to what is written below, and to the order of <see cref="CuSounds.Shared"/>.</summary>
+        internal const ushort Protocol = 2;
 
         internal const int MaxBones = 40;
 

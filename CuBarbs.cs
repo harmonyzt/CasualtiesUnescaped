@@ -1,4 +1,5 @@
 using EFT;
+using EFT.HealthSystem;
 using EFTEffectManager;
 using UnityEngine;
 
@@ -11,6 +12,9 @@ namespace CasualtiesUnescaped
     {
         private const float Chance = 0.3f;
         private const float HeavyShare = 0.15f;
+
+        /// <summary>For an arm or leg with a light bleed: the barbs tear it open into a heavy one.</summary>
+        private const float WorsenChance = 0.22f;
         private const float ContactSeconds = 1.5f;
         private const float WoundPause = 12f;
         private const float StandingStill = 0.25f;
@@ -54,23 +58,49 @@ namespace CasualtiesUnescaped
             float gear = _gear.GearLeaves(player, part);
             _vitals.HurtPart(part, ScratchPain * gear, ScratchLimit);
 
-            // A part that already bleeds
+            // A part that already bleeds gets no second bleed, but a light one on a limb can become heavy.
+            ActiveHealthController health = player.ActiveHealthController;
+            bool bleeding = EffectsManager.IsBleeding(health, part);
             float pace = Mathf.Lerp(0.6f, 1.4f, Mathf.InverseLerp(0.5f, 4f, speed));
-            float chance = Mathf.Clamp01(Chance * pace * gear * _config.WireChance.Value);
-            if (now < _nextWound || UnityEngine.Random.value >= chance
-                || EffectsManager.IsBleeding(player.ActiveHealthController, part))
+            float chance = Mathf.Clamp01((bleeding ? WorsenChance : Chance) * pace * gear * _config.WireChance.Value);
+            if (now < _nextWound || UnityEngine.Random.value >= chance)
             {
                 return;
             }
 
+            if (bleeding)
+            {
+                if (EffectsManager.IsLimb(part) && Worsen(health, part))
+                {
+                    _nextWound = now + WoundPause;
+                    _vitals.HurtPart(part, HeavyPain, WoundLimit);
+                }
+
+                return;
+            }
+
             bool heavy = UnityEngine.Random.value < HeavyShare;
-            if (!EffectsManager.ApplyBleed(player.ActiveHealthController, part, heavy))
+            if (!EffectsManager.ApplyBleed(health, part, heavy))
             {
                 return;
             }
 
             _nextWound = now + WoundPause;
             _vitals.HurtPart(part, heavy ? HeavyPain : LightPain, WoundLimit);
+        }
+
+        /// <summary>Turns a light bleed into a heavy one. False when there is no light bleed or already a heavy one.</summary>
+        internal static bool Worsen(ActiveHealthController health, EBodyPart part)
+        {
+            if (EffectsManager.HasEffect<IHeavyBleeding>(health, part) || !EffectsManager.HasEffect<ILightBleeding>(health, part)
+                || !EffectsManager.ApplyBleed(health, part, true) || !EffectsManager.HasEffect<IHeavyBleeding>(health, part))
+            {
+                return false;
+            }
+
+            IHealthEffect light = EffectsManager.FindEffect<ILightBleeding>(health, part);
+            (light as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)?.TryCast<ActiveHealthController.Effect>()?.ForceRemove();
+            return true;
         }
     }
 }

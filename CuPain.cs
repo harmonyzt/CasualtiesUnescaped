@@ -128,7 +128,7 @@ namespace CasualtiesUnescaped
         }
 
         internal void Update(IHealthController health, float infection, bool moving, float headache, float chestPain,
-            float deltaTime, bool adrenalineRising, CuConfig config)
+            float backPain, float deltaTime, bool adrenalineRising, CuConfig config)
         {
             bool numbed = EffectsManager.HasPainKiller(health);
             float worst = 0f;
@@ -156,6 +156,10 @@ namespace CasualtiesUnescaped
                 else if (part == EBodyPart.Chest)
                 {
                     resting = Mathf.Max(resting, chestPain);
+                }
+                else if (part == EBodyPart.Stomach)
+                {
+                    resting = Mathf.Max(resting, backPain);
                 }
 
                 if (!_primed)

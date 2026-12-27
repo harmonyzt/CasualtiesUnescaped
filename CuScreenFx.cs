@@ -43,6 +43,8 @@ namespace CasualtiesUnescaped
         private static readonly int LensId = Shader.PropertyToID("_CuLens");
         private static readonly int DirtId = Shader.PropertyToID("_Dirt");
         private static readonly int DoubleId = Shader.PropertyToID("_Double");
+        private static readonly int LostSideId = Shader.PropertyToID("_LostSide");
+        private static readonly int HalfBlindId = Shader.PropertyToID("_HalfBlind");
 
         // The passes of the shader. Without a number Unity would draw all of them.
         private const int MainPass = 0;
@@ -51,6 +53,7 @@ namespace CasualtiesUnescaped
         private const int BlindPass = 3;
         private const int DirtPass = 4;
         private const int DoublePass = 5;
+        private const int HalfBlindPass = 6;
 
         // C:U's saturation on hard stimulants, and how fast it comes and goes.
         private const float LoudColours = 4f;
@@ -92,6 +95,8 @@ namespace CasualtiesUnescaped
         internal float LowMoodStart = -40f;
         /// <summary>Both eyes gone: only what is close can be made out.</summary>
         internal bool Blind;
+        /// <summary>One eye gone: -1 the left, 1 the right, 0 none.</summary>
+        internal int LostEye;
         /// <summary>Metres until it is black for the blind.</summary>
         internal float BlindRange = 15f;
         /// <summary>0 to 1, dirt thrown onto the lens by a blast. Whoever sets it also fades it.</summary>
@@ -111,8 +116,10 @@ namespace CasualtiesUnescaped
         private bool _hasBlindPass;
         private bool _hasDirtPass;
         private bool _hasDoublePass;
-        private bool _drawDamaged, _drawDrugged, _drawBlind, _drawDirt, _drawDouble;
+        private bool _hasHalfBlindPass;
+        private bool _drawDamaged, _drawDrugged, _drawBlind, _drawDirt, _drawDouble, _drawHalfBlind;
         private float _blind;
+        private float _halfBlind;
         private float _opioid;
         private float _saturation = 1f;
         private bool _movesFailed;
@@ -150,7 +157,8 @@ namespace CasualtiesUnescaped
                 _hasBlindPass = material.passCount >= 4;
                 _hasDirtPass = material.passCount >= 5;
                 _hasDoublePass = material.passCount >= 6;
-                if (!_hasDoublePass) _log.LogWarning("Screen effects: the shader file is old, some effects are off.");
+                _hasHalfBlindPass = material.passCount >= 7;
+                if (!_hasHalfBlindPass) _log.LogWarning("Screen effects: the shader file is old, some effects are off.");
                 _material = material;
             }
             catch (Exception e)
@@ -243,6 +251,12 @@ namespace CasualtiesUnescaped
             _stepsChanged |= twice > 0.002f != _drawDouble;
             _drawDouble = twice > 0.002f;
             _material.SetFloat(DoubleId, twice);
+            _halfBlind = inRaid ? Mathf.MoveTowards(_halfBlind, LostEye != 0 ? 1f : 0f, dt * 2f) : 0f;
+            bool half = _hasHalfBlindPass && _halfBlind * _strength > 0f;
+            _stepsChanged |= half != _drawHalfBlind;
+            _drawHalfBlind = half;
+            _material.SetFloat(HalfBlindId, _halfBlind * _strength);
+            if (LostEye != 0) _material.SetFloat(LostSideId, LostEye);
 
             _shakeLeft = inRaid ? Mathf.Max(0f, _shakeLeft - Time.unscaledDeltaTime) : 0f;
             bool mirror = Mirror && inRaid && !_movesFailed;
@@ -256,7 +270,7 @@ namespace CasualtiesUnescaped
 
             bool visible = moves || _strength > 0f
                 && (_pain > 0f || insanity > 0f || _frost > 0f || _heat > 0f || _sickness > 0f || _blur > 0f
-                    || _black > 0f || _eyesClosed > 0f || _drawDamaged || _drawDrugged || _drawBlind || _drawDirt || _drawDouble);
+                    || _black > 0f || _eyesClosed > 0f || _drawDamaged || _drawDrugged || _drawBlind || _drawDirt || _drawDouble || _drawHalfBlind);
             Attach(visible ? RaidCamera() : null);
             if (_camera == null) return;
             if (moves || !_recordedPlain || _stepsChanged)
@@ -387,6 +401,7 @@ namespace CasualtiesUnescaped
             if (_drawDouble) Draw(screen, temp, DoublePass);
             if (_drawDirt) Draw(screen, temp, DirtPass);
             if (_drawBlind) Draw(screen, temp, BlindPass);
+            if (_drawHalfBlind) Draw(screen, temp, HalfBlindPass);
             Draw(screen, temp, MainPass);
             if (_drawDrugged) Draw(screen, temp, DruggedPass);
             bool copy = _copyTo != null && _copyFrame < 0;

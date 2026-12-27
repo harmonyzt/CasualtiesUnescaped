@@ -41,7 +41,6 @@ namespace CasualtiesUnescaped
         private readonly DroneTrack _pain;
         private readonly DroneTrack _despair;
         private readonly DroneTrack _exhausted;
-        private readonly DroneTrack _tired;
         private readonly DroneTrack _dying;
         private readonly DroneTrack _criticalOut;
         private readonly DroneTrack _hearing;
@@ -68,16 +67,15 @@ namespace CasualtiesUnescaped
             _log = log;
 
             // The gains bring every file to about the same loudness (-26 LUFS). As shipped,
-            // despair.ogg is 14 dB louder than tired.ogg.
+            // they are up to 14 dB apart.
             _pain = new DroneTrack("PainDrone.ogg", 0.50f, 10f, 8f);
             _despair = new DroneTrack("despair.ogg", 0.17f, 14f, 10f);
             _exhausted = new DroneTrack("exhausted.ogg", 0.37f, 1.5f, 5f);
-            _tired = new DroneTrack("tired.ogg", 0.87f, 14f, 10f);
             _dying = new DroneTrack("isthistheend.ogg", 0.36f, 14f, 10f);
             _criticalOut = new DroneTrack("criticalloop-unconscious.ogg", 0.50f, 2f, 2f);
             _hearing = new DroneTrack("brownian.ogg", 1f, 1f, 1f);
             _lastBreath = new DroneTrack("DrawYourLastBreath1.ogg", 0.20f, 0.3f, 0.3f);
-            _tracks = new[] { _pain, _despair, _exhausted, _tired, _dying, _criticalOut, _hearing, _lastBreath };
+            _tracks = new[] { _pain, _despair, _exhausted, _dying, _criticalOut, _hearing, _lastBreath };
         }
 
         /// <summary>Call every frame. Uses real time, so fades keep running while the game is paused.</summary>
@@ -104,12 +102,11 @@ namespace CasualtiesUnescaped
             float brainNoise = play && system.Fits.Enabled ? 1f - vitals.Blood.Brain * 0.01f : 0f;
             _hearing.Target = play ? Mathf.Max(vitals.HearingDamage * 0.01f, brainNoise) * _config.HearingNoise.Value : 0f;
             TickExhausted(play ? vitals.Stamina : 1f);
-            _tired.Target = play ? Mathf.Clamp01((25f - vitals.Fatigue) / 25f) : 0f;
 
             // C:U: no music for the hollow. Bad ears and lungs still make their noise.
             if (play && system.Hollow.Active)
             {
-                _pain.Target = _despair.Target = _dying.Target = _tired.Target = 0f;
+                _pain.Target = _despair.Target = _dying.Target = 0f;
             }
 
             // While the ring drains there is only one sound, and in a last stand only its own.

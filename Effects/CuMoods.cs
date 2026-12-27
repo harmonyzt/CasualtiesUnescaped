@@ -65,6 +65,14 @@ namespace CasualtiesUnescaped.Effects
             Own[nameof(CuVomiting)] = 2;
             Own[nameof(CuNeuronSickness)] = 0;
             Own[nameof(CuBlind)] = 3;
+            Own[nameof(CuHalfBlind)] = 2;
+            Own[nameof(CuBrokenRibs)] = 2;
+            Own[nameof(CuBrokenSpine)] = 3;
+            Own[nameof(CuSplittingHeadache)] = 2;
+            Own[nameof(CuBrainBleed)] = 3;
+
+            // Its picture has a background of its own.
+            Own[nameof(CuArterialBleeding)] = -1;
             Own[nameof(CuLastStand)] = 8;
             Own[nameof(CuConfused)] = 0;
             Own[nameof(CuVeryConfused)] = 1;

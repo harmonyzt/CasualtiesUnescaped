@@ -12,6 +12,9 @@ namespace CasualtiesUnescaped
         internal const float LightBleedPerSecond = 0.1f;
         internal const float HeavyBleedPerSecond = 0.4f;
 
+        /// <summary>In all, not on top of the heavy bleed it belongs to. Half as much again.</summary>
+        internal const float ArterialBleedPerSecond = 0.6f;
+
         private const float RegenPerSecond = 0.035f;
         private const float BrainRegenPerSecond = 0.003f;
         private const float BrainDyingPerSecond = 1.5f;
@@ -96,6 +99,8 @@ namespace CasualtiesUnescaped
             // Thick blood carries less.
             float thick = v.Clots.Thickness;
             float most = 100f - Mathf.Max(0f, thick - 40f) * 0.4f;
+            most = Mathf.Min(most, v.Bones.MostOxygen(tired * 0.01f));
+            most = v.MostOxygenMasked(most, tired * 0.01f);
             if (Oxygen > most)
             {
                 Oxygen = Mathf.MoveTowards(Oxygen, most, 0.75f * dt);
@@ -104,7 +109,7 @@ namespace CasualtiesUnescaped
             Oxygen = Mathf.Clamp(Oxygen, 0f, 100f);
 
             float breath = Pressure < 20f ? 0f : 100f + tired * 0.4f + v.Adrenaline * 0.2f + v.Pain * 0.25f;
-            breath -= Fibrillation * 0.35f + v.Drugs.BreathLoss + v.Alcohol.BreathLoss + v.BlowBreathLoss;
+            breath -= Fibrillation * 0.35f + v.Drugs.BreathLoss + v.Alcohol.BreathLoss + v.BlowBreathLoss + v.Bones.BreathLoss;
             _respiration = Mathf.Clamp(Mathf.MoveTowards(_respiration, breath, (breathing ? 8f : 1f) * dt), 0f, 100f);
             if (v.Clots.LungsFailed)
             {

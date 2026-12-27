@@ -18,7 +18,7 @@ public static class BuildCuScreenFx
 
         var shader = AssetDatabase.LoadAssetAtPath<Shader>(Dir + "CuScreen.shader");
         if (shader == null) throw new Exception("CuScreen.shader did not import");
-        if (ShaderUtil.ShaderHasError(shader) || shader.passCount != 6) throw new Exception("CuScreen.shader has compile errors");
+        if (ShaderUtil.ShaderHasError(shader) || shader.passCount != 7) throw new Exception("CuScreen.shader has compile errors");
 
         var mat = new Material(shader);
         // Wrap modes match the originals in C:U.

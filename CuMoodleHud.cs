@@ -103,7 +103,7 @@ namespace CasualtiesUnescaped
             if (visible)
             {
                 Arrange(inventory);
-                TickTooltip(vitals.Hollow.Active ? CuTextScramble.Everything : CuTextScramble.LevelOf(vitals.Vitals.Blood.Brain));
+                TickTooltip(Mathf.Max(CuTextScramble.LevelOf(vitals.Hollow), CuTextScramble.LevelOf(vitals.Vitals.Blood.Brain)));
             }
         }
 
