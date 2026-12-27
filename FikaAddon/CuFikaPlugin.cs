@@ -17,11 +17,7 @@ using HarmonyLib;
 
 namespace CasualtiesUnescaped.Fika
 {
-    /// <summary>
-    /// Connects Casualties Unescaped to Fika: carries its messages and watches what Fika does in its own way.
-    /// What the messages mean is up to the mod itself.
-    /// </summary>
-    [BepInPlugin(PluginGuid, "Casualties Unescaped Fika Sync", "0.24.0")]
+    [BepInPlugin(PluginGuid, "Casualties Unescaped Fika Sync", "1.0.0")]
     [BepInDependency("com.harmonyzt.casualtiesunescaped")]
     [BepInDependency("com.fika.core")]
     public sealed class CuFikaPlugin : BasePlugin, ICuNetwork
