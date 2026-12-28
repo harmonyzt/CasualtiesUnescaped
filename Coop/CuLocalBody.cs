@@ -16,6 +16,7 @@ namespace CasualtiesUnescaped.Coop
         private byte _number;
         private ushort _step;
         private bool _silent;
+        private bool _truce;
         private float _next;
         private float _movedAt;
         private bool _rested;
@@ -28,10 +29,17 @@ namespace CasualtiesUnescaped.Coop
             _bones = null;
             _limp = false;
             _silent = false;
+            _truce = false;
         }
 
-        internal void Tick(int id, Player player, bool limp, bool silent)
+        internal void Tick(int id, Player player, bool limp, bool silent, bool truce)
         {
+            if (truce != _truce)
+            {
+                _truce = truce;
+                CuCoop.Share(new CuMessage { Kind = CuMessageKind.Truce, Player = id, Flag = truce });
+            }
+
             if (silent != _silent)
             {
                 _silent = silent;

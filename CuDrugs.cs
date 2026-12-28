@@ -95,6 +95,14 @@ namespace CasualtiesUnescaped
         private const float PillBrainLimit = 110f;
 
         private const float PillsWearOffPerSecond = 0.08f;
+
+        // One syringe out of a medkit: a quarter of the morphine item, so a few in a row are felt and one is not a problem.
+        private const float KitOpioid = 10f;
+
+        // One pill out of a medkit. Tarkov gives no painkiller effect for these, so the relief is ours.
+        private const float KitPill = 10f;
+        private const float KitPillSeconds = 40f;
+        private const float KitPillReliefPerSecond = 1f;
         private const float ComedownSeconds = 30f;
 
         // C:U's naltrexone eases sickness slowly too. The numbers are this mod's own.
@@ -108,6 +116,7 @@ namespace CasualtiesUnescaped
         private float _epinephrine;
         private float _medicine;
         private float _pills;
+        private float _pillRelief;
         private float _strongPeak;
         private float _stimulantPeak;
         private float _caffeine;
@@ -148,7 +157,7 @@ namespace CasualtiesUnescaped
 
         internal void Reset()
         {
-            _opioid = _tolerance = _stimulant = _strong = _epinephrine = _medicine = _pills = 0f;
+            _opioid = _tolerance = _stimulant = _strong = _epinephrine = _medicine = _pills = _pillRelief = 0f;
             _strongPeak = _stimulantPeak = _caffeine = _antidoteRelief = _stepTimer = _overdoseTime = 0f;
             _epinephrineDoses = 0;
             Stims.Reset();
@@ -234,6 +243,20 @@ namespace CasualtiesUnescaped
             Stims.Take(template, v);
         }
 
+        /// <summary>One injection or pill that a medkit's animation shows.</summary>
+        internal void TakeFromKit(bool pill, float strength)
+        {
+            if (pill)
+            {
+                _pills += KitPill * strength;
+                _pillRelief += KitPillSeconds * strength;
+            }
+            else
+            {
+                _opioid += KitOpioid * strength;
+            }
+        }
+
         /// <summary>
         /// Opioids are left alone. An overdose this ends is forgotten, so the comedown is the mild one.
         /// </summary>
@@ -271,6 +294,11 @@ namespace CasualtiesUnescaped
             _caffeine = Mathf.Max(0f, _caffeine - dt);
             _pills = Mathf.Max(0f, _pills - PillsWearOffPerSecond * dt);
             _overdoseTime = Mathf.Max(0f, _overdoseTime - dt);
+            if (_pillRelief > 0f)
+            {
+                _pillRelief = Mathf.Max(0f, _pillRelief - dt);
+                v.EasePain(KitPillReliefPerSecond * dt);
+            }
 
             // C:U runs its drugs in steps of one second, with a chance per step for the nasty surprises.
             _stepTimer += dt;

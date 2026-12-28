@@ -144,6 +144,7 @@ namespace CasualtiesUnescaped.Coop
             LastPose.Clear();
             Silent.Clear();
             Puddles.Clear();
+            CuTruce.ClearRemote();
             Local.Reset();
             _asked = false;
         }
@@ -161,6 +162,12 @@ namespace CasualtiesUnescaped.Coop
         {
             CuDying dying = CasualtiesUnescapedPlugin.Vitals?.Dying;
             return dying != null && dying.OnRaidEnding();
+        }
+
+        /// <summary>Null when there is no such player here, or no connection.</summary>
+        internal static Player FindPlayer(int id)
+        {
+            return _network?.Find(id);
         }
 
         internal static bool IsRemote(Player player, out CuRemoteBody body)
@@ -604,6 +611,17 @@ namespace CasualtiesUnescaped.Coop
 
         private static void Apply(CuMessage message)
         {
+            // Also for a host without a screen: that is where the bots are.
+            if (message.Kind == CuMessageKind.Truce)
+            {
+                if (_network.IsHost)
+                {
+                    CuTruce.SetRemote(message.Player, message.Flag);
+                }
+
+                return;
+            }
+
             bool visuals = !_network.IsHeadless;
             bool body = message.Kind == CuMessageKind.Pose || message.Kind == CuMessageKind.BodyEnd;
             if (!body && !visuals)
@@ -688,7 +706,7 @@ namespace CasualtiesUnescaped.Coop
                 int id = player == null ? -1 : _network.IdOf(player);
                 if (id >= 0)
                 {
-                    Local.Tick(id, player, vitals.IsBodyLimp, vitals.IsVoiceSilent);
+                    Local.Tick(id, player, vitals.IsBodyLimp, vitals.IsVoiceSilent, vitals.Dying.BotsIgnore);
                 }
 
                 bool visuals = !_network.IsHeadless;

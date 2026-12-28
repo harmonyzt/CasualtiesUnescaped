@@ -140,6 +140,9 @@ namespace CasualtiesUnescaped
         internal const float EnergyDrainPerSecond = 3.8f / 60f;
         internal const float HydrationDrainPerSecond = 3.2f / 60f;
 
+        /// <summary>C:U's BaseHungerRate: one point of hunger every 23 seconds.</summary>
+        private const float CuSecondsPerHunger = 23f;
+
         // The game's own bars are the truth. Only what goes past full is kept here.
         private ActiveHealthController _health;
         private float _energy = 100f;
@@ -171,6 +174,9 @@ namespace CasualtiesUnescaped
 
         // Food and drink since the last tick, uncut. Negative when something makes you thirsty.
         private float _eaten;
+
+        // Energy the body itself used since the last tick, in Tarkov's points.
+        private float _used;
 
         // Energy and hydration from anything that is not food: stims, buffs, other mods.
         private float _restoredEnergy;
@@ -227,6 +233,7 @@ namespace CasualtiesUnescaped
         // Derived from the health controller each tick.
         internal float Pain;
         internal int BleedingTier;
+        internal bool HeavyBleeding;
         internal float StomachDamage;
         internal float ChestDamage;
         internal float HeadDamage;
@@ -287,6 +294,8 @@ namespace CasualtiesUnescaped
         internal float WantedWarming;
 
         internal float WantedStaminaGain;
+
+        internal readonly CuFreshWounds FreshWounds = new CuFreshWounds(Limbs);
 
         /// <summary>Seconds a balm still fights the infection.</summary>
         internal float Disinfected;
@@ -400,8 +409,9 @@ namespace CasualtiesUnescaped
 
         private bool _nativeTemperature;
 
-        /// <summary>C:U's isDying: left alone, this will kill you. Any heavy bleed counts.</summary>
-        internal bool Dying => BleedSpeed > 0.134f
+        /// <summary>C:U's isDying: left alone, this will kill you. C:U counts any loss above 0.134, which internal
+        /// bleeding or two light bleeds reach too. Here only a heavy or arterial bleed counts, until blood runs low.</summary>
+        internal bool Dying => (HeavyBleeding && BleedSpeed > 0.02f)
                                || (BleedSpeed > 0.02f && Blood.Volume < 40f)
                                || LungFailure
                                || Clots.Embolism
@@ -431,6 +441,7 @@ namespace CasualtiesUnescaped
             Mood = Happiness;
             Weight = config.Weight.Value;
             _eaten = 0f;
+            _used = 0f;
             _restoredEnergy = 0f;
             Trauma = 0f;
             _health = null;
@@ -451,6 +462,7 @@ namespace CasualtiesUnescaped
             _pain.Reset();
             Pain = 0f;
             BleedingTier = 0;
+            HeavyBleeding = false;
             StomachDamage = 0f;
             ChestDamage = 0f;
             HeadDamage = 0f;
@@ -475,6 +487,7 @@ namespace CasualtiesUnescaped
             Regrowth.Reset();
             Bones.Heal();
             Arteries.Reset();
+            FreshWounds.Reset();
             Skull.Reset();
             InternalBleeding = 0f;
             WantedStaminaLoss = 0f;
@@ -637,6 +650,7 @@ namespace CasualtiesUnescaped
             if (energy)
             {
                 _quietFood += loss;
+                _used += Mathf.Max(0f, Mathf.Min(points, current));
             }
             else
             {
@@ -720,8 +734,25 @@ namespace CasualtiesUnescaped
                 _extraWater = Mathf.Max(0f, _extraWater - HydrationDrainPerSecond * faster * deltaTime);
             }
 
-            float burn = (1f - Hunger * 0.01f) * 0.015f + 0.003f;
-            Weight = Mathf.Clamp(Weight - burn * config.WeightRate.Value * deltaTime, -80f, 100f);
+            // Weight follows the energy used, not the clock: a broken stomach uses up food five times as fast, and by
+            // the clock two meals that were long gone again still made you fatter. With nothing left to use, or
+            // nothing to read it from, the normal drain counts.
+            float used = _used;
+            _used = 0f;
+            if (Hunger <= 0f || !FoodHook.Working)
+            {
+                used = EnergyDrainPerSecond * config.NativeDrain.Value * deltaTime;
+            }
+
+            // C:U's burn per second, over the hunger that C:U uses per second.
+            float burn = ((1f - Hunger * 0.01f) * 0.015f + 0.003f) * CuSecondsPerHunger;
+            Weight = Mathf.Clamp(Weight - burn * config.WeightBurn.Value * used, -80f, 100f);
+        }
+
+        /// <summary>Energy the body used outside Tarkov's own hunger, such as the extra while asleep.</summary>
+        internal void Spend(float percent)
+        {
+            _used += Mathf.Max(0f, percent) * (_health == null ? 1f : _health.Energy.Maximum * 0.01f);
         }
 
         /// <summary>Energy from food and drink. May be negative: a cancelled item given back.</summary>
@@ -745,6 +776,7 @@ namespace CasualtiesUnescaped
             Weight = Mathf.Lerp(Weight, 0f, 0.15f);
             Nausea *= 0.7f;
             Infection *= 0.05f;
+            FreshWounds.Clean();
             InternalBleeding *= 0.05f;
             Drugs.Ease();
             Clots.Reset();
@@ -1038,8 +1070,10 @@ namespace CasualtiesUnescaped
             int bleeds = CountBleedingLimbs(health);
             Disinfected = Mathf.Max(0f, Disinfected - deltaTime);
             Antibiotic = Mathf.Max(0f, Antibiotic - deltaTime);
-            float infectionDelta = Antibiotic > 0f ? -AntibioticPerSecond : Disinfected > 0f ? -DisinfectPerSecond : bleeds > 0
-                ? config.InfectionPerBleedPerSecond.Value * bleeds
+            FreshWounds.Tick(health, Antibiotic > 0f || Disinfected > 0f, config.FreshWoundInfectionChance.Value);
+            float sources = bleeds + FreshWounds.Infected * CuFreshWounds.InfectionShare;
+            float infectionDelta = Antibiotic > 0f ? -AntibioticPerSecond : Disinfected > 0f ? -DisinfectPerSecond : sources > 0f
+                ? config.InfectionPerBleedPerSecond.Value * sources
                 : -config.InfectionRecoveryPerSecond.Value;
             Infection = Mathf.Clamp(Infection + infectionDelta * deltaTime, 0f, 100f);
 
@@ -1066,8 +1100,8 @@ namespace CasualtiesUnescaped
             }
         }
 
-        /// <summary>First sight of a body: mood drops and the stomach turns, a little less each time.</summary>
-        internal void SeeBody(CuConfig config)
+        /// <summary>A close kill sinks in: mood drops and the stomach turns, a little less each time.</summary>
+        internal void FeelKill(CuConfig config)
         {
             Happiness = Mathf.Clamp(Happiness - config.BodyMoodLoss.Value * Sensitivity, -100f, 100f);
             Nausea = Mathf.Clamp(Nausea + config.BodyNausea.Value * Sensitivity, 0f, 100f);
@@ -1088,12 +1122,14 @@ namespace CasualtiesUnescaped
         /// <summary>Blood lost per second through every open bleed. A treated one is gone from the list at once.</summary>
         private float BloodLossFor(IHealthController health)
         {
+            HeavyBleeding = Arteries.Count > 0;
             float loss = Arteries.Count * (CuBlood.ArterialBleedPerSecond - CuBlood.HeavyBleedPerSecond);
             foreach (EBodyPart part in Limbs)
             {
                 if (EffectsManager.HasEffect<IHeavyBleeding>(health, part))
                 {
                     loss += CuBlood.HeavyBleedPerSecond;
+                    HeavyBleeding = true;
                 }
 
                 if (EffectsManager.HasEffect<ILightBleeding>(health, part))

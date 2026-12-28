@@ -42,6 +42,10 @@ namespace CasualtiesUnescaped.Patches
                                && (effect.StateTime >= MinSeconds || effect.HealthController.IsBodyPartDestroyed(effect.BodyPart));
                     _share = 0f;
                     _kit = _surgery ? effect.MedItem?.StringTemplateId : null;
+                    if (_surgery)
+                    {
+                        vitals.OnSurgeryStarted(effect.BodyPart, effect.StateTime);
+                    }
                 }
 
                 _time = time;
@@ -82,7 +86,7 @@ namespace CasualtiesUnescaped.Patches
                         vitals?.OnSurgery(_kit, effect.BodyPart, 1f - _share);
                     }
 
-                    vitals?.OnSurgeryEnded();
+                    vitals?.OnSurgeryEnded(effect.BodyPart, !effect._wasInterrupted);
                 }
             }
             catch (Exception exception)

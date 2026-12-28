@@ -9,6 +9,7 @@ using Comfort.Common;
 using EFT;
 using EFT.Ballistics;
 using EFT.HealthSystem;
+using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFTEffectManager;
 using TMPro;
@@ -119,6 +120,11 @@ namespace CasualtiesUnescaped
             ["5d02797c86f774203f38e30a"] = new SurgeryKit(45f, 50f, 0.31f) // Surv12
         };
 
+        // What the worst possible sewing leaves behind, and the chance that even a slightly bad seam bleeds.
+        private const float MessInfection = 20f;
+        private const float MessBleedChance = 0.25f;
+
+        private readonly CuSurgery _surgery;
         private readonly CuConsciousness _consciousness = new CuConsciousness();
         private readonly CuLimpBody _limp;
         private readonly CuDying _dying;
@@ -146,7 +152,7 @@ namespace CasualtiesUnescaped
         private float _shakeTimer;
         private bool _useNativeTemperature;
 
-        private readonly CuBodyWatcher _bodies = new CuBodyWatcher();
+        private readonly CuCloseKills _closeKills = new CuCloseKills();
         private readonly CuSeverity _severity = new CuSeverity();
 
         /// <summary>Tarkov's body figure must not hide itself now.</summary>
@@ -162,6 +168,8 @@ namespace CasualtiesUnescaped
         internal CuBrainFits Fits => _fits;
 
         internal CuFall Fall => _fall;
+
+        internal CuSurgery Surgery => _surgery;
 
         internal CuEyeDebris EyeDebris => _eyes;
 
@@ -225,6 +233,7 @@ namespace CasualtiesUnescaped
             _config = config;
             _log = log;
             _limp = new CuLimpBody(log);
+            _surgery = new CuSurgery(config, log);
             _dying = new CuDying(config, log, _vitals, _consciousness);
             _fits = new CuBrainFits(config, log, _vitals);
             _voice = new CuSpeakerBlock(log);
@@ -254,6 +263,8 @@ namespace CasualtiesUnescaped
             {
                 return;
             }
+
+            _surgery.Jolt();
 
             // Barbed wire tears the skin, nothing deeper.
             if (hit.DamageType == EDamageType.Barbed)
@@ -314,8 +325,9 @@ namespace CasualtiesUnescaped
                 return;
             }
 
+            _surgery.Report();
             SurgeryKit used = KitOf(kit);
-            _vitals.HurtPart(part, used.Pain * share, used.PainLimit);
+            _vitals.HurtPart(part, used.Pain * _surgery.PainFactor * share, used.PainLimit);
             _consciousness.Operate(used.Shock, share, EffectsManager.HasPainKiller(_player.ActiveHealthController));
         }
 
@@ -324,9 +336,32 @@ namespace CasualtiesUnescaped
             return template != null && SurgeryKits.TryGetValue(template, out SurgeryKit kit) ? kit : OtherKit;
         }
 
-        internal void OnSurgeryEnded()
+        internal void OnSurgeryStarted(EBodyPart part, float seconds)
         {
-            _consciousness.EndOperation();
+            _consciousness.BeginOperation();
+            if (_config.Enabled.Value && IsTracking && !_dying.IsDying && !_dying.IsLastStand)
+            {
+                _surgery.Begin(part, seconds);
+            }
+        }
+
+        /// <param name="completed">False when it was cancelled: the part is still gone, and nothing was sewn into it.</param>
+        internal void OnSurgeryEnded(EBodyPart part, bool completed)
+        {
+            _consciousness.EndOperation(_surgery.ShockFactor);
+            float mess = _surgery.End();
+            if (!completed || mess <= 0f || _player == null)
+            {
+                return;
+            }
+
+            _vitals.Infection = Mathf.Min(100f, _vitals.Infection + mess * MessInfection);
+
+            // The part has one point of health now. A bleed that takes health would destroy it again at once.
+            if (SimulatesBlood && _config.BleedingDamage.Value <= 0f && UnityEngine.Random.value < MessBleedChance + mess)
+            {
+                EffectsManager.ApplyBleed(_player.ActiveHealthController, part);
+            }
         }
 
         /// <summary>Called right before the game's own death code.</summary>
@@ -441,7 +476,7 @@ namespace CasualtiesUnescaped
                 JustStarted = true;
                 _wasAlive = true;
                 _deathPlayed = false;
-                _bodies.Reset();
+                _closeKills.Reset();
                 _glass.Reset();
                 _barbs.Reset();
                 _fall.Reset();
@@ -460,7 +495,7 @@ namespace CasualtiesUnescaped
 
             FollowRevival(player);
             _vitals.ReadBars(player.ActiveHealthController);
-            WatchBodies(player);
+            FeelCloseKills(player);
             TickConsciousness(player);
             KeepTicking(player);
             _lensDirt.Tick(Time.deltaTime);
@@ -619,6 +654,7 @@ namespace CasualtiesUnescaped
             {
                 _voice.Release(false);
                 _fits.Clear();
+                _surgery.Drop();
                 EndVomit();
                 _limp.Release(true);
                 _fall.Reset();
@@ -655,6 +691,9 @@ namespace CasualtiesUnescaped
             TickVomitView(player, conscious);
             _sway.Tick(player, _vitals.Alcohol.Sway, !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging
                                                      && !_dying.IsDying && !_dying.IsLastStand);
+
+            bool able = conscious && !_limp.IsDown && !_dying.IsDying && !_dying.IsLastStand && !_vitals.Regrowth.EyesGone;
+            _surgery.Tick(player, able, _vitals.Pain, _consciousness.Level * 0.01f);
 
             // Silent until the body is up again.
             _silent = !conscious || _dying.IsDying || _dying.IsLastStand || Hollow.Active
@@ -1066,6 +1105,12 @@ namespace CasualtiesUnescaped
             }
         }
 
+        /// <summary>Called when a medkit's animation shows the local player an injection or a pill.</summary>
+        internal void OnMedkitDrug(bool pill)
+        {
+            _vitals.Drugs.TakeFromKit(pill, _config.MedkitPainkillers.Value);
+        }
+
         /// <summary>Any drink cools you a little, whatever is in it.</summary>
         internal void OnDrink(string template, float share)
         {
@@ -1177,6 +1222,7 @@ namespace CasualtiesUnescaped
             _dying.Abandon();
             _voice.Release(false);
             _fits.Clear();
+            _surgery.Drop();
             EndVomit();
             if (_limp.IsDown || !_consciousness.Conscious)
             {
@@ -1194,6 +1240,7 @@ namespace CasualtiesUnescaped
             _voice.Release(false);
             _silent = false;
             _fits.Clear();
+            _surgery.Drop();
             EndVomit();
             _limp.Release(true);
             _fall.Reset();
@@ -1227,22 +1274,32 @@ namespace CasualtiesUnescaped
             }
         }
 
-        private void WatchBodies(Player player)
+        /// <summary>Called right before the game's own death code, for everyone who dies.</summary>
+        internal void OnSomeoneDying(Player victim)
+        {
+            if (victim == null || !IsTracking || IsLocal(victim))
+            {
+                return;
+            }
+
+            IPlayer killer = victim.LastAggressor;
+            if (killer != null && killer.IsYourPlayer)
+            {
+                _closeKills.OnKill(_player.Position, victim.Position, _config.CloseKillRange.Value, _config.CloseKillDelay.Value);
+            }
+        }
+
+        private void FeelCloseKills(Player player)
         {
             if (!player.ActiveHealthController.IsAlive)
             {
                 return;
             }
 
-            int found = _bodies.Tick(Time.deltaTime, _config.BodySightRange.Value);
-            if (found == 0)
+            int due = _closeKills.Tick(Time.deltaTime);
+            for (int i = 0; i < due; i++)
             {
-                return;
-            }
-
-            for (int i = 0; i < found; i++)
-            {
-                _vitals.SeeBody(_config);
+                _vitals.FeelKill(_config);
             }
         }
 

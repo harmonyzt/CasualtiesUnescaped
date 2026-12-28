@@ -17,7 +17,7 @@ namespace CasualtiesUnescaped
     {
         internal const string PluginGuid = "com.harmonyzt.casualtiesunescaped";
         internal const string PluginName = "Casualties Unescaped";
-        internal const string PluginVersion = "1.1.0";
+        internal const string PluginVersion = "1.1.1";
 
         private const string EffectManagerGuid = "com.eft.effectmanager";
 
@@ -126,6 +126,7 @@ namespace CasualtiesUnescaped
             bool foodProgress = InstallPatch(typeof(FoodProgressPatch));
             bool foodEnd = InstallPatch(typeof(FoodEndPatch));
             FoodHook.Start(foodProgress && foodEnd);
+            InstallPatch(typeof(MedkitDrugPatch));
             InstallPatch(typeof(IconBackgroundPatch));
             InstallPatch(typeof(HealthPanelCriticalPatch));
             InstallPatch(typeof(OverfillPatch));
@@ -137,6 +138,7 @@ namespace CasualtiesUnescaped
             InstallPatch(typeof(SleepLocalDeathPatch));
             InstallPatch(typeof(SleepDeathPatch));
             InstallPatch(typeof(BleedDamagePatch));
+            InstallPatch(typeof(TrucePatch));
 
             CuFall.HookReady = InstallPatch(typeof(FallDamagePatch));
 

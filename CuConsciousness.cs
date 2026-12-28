@@ -47,6 +47,7 @@ namespace CasualtiesUnescaped
 
         private float _painShock;
         private float _surgeryShock;
+        private float _thisOperation;
         private float _operating;
         private float _badSleep;
         private float _goodSleep;
@@ -79,7 +80,7 @@ namespace CasualtiesUnescaped
         {
             Level = 100f;
             Sleeping = false;
-            _painShock = _surgeryShock = _operating = _badSleep = _goodSleep = _limpHold = _knockedOut = 0f;
+            _painShock = _surgeryShock = _thisOperation = _operating = _badSleep = _goodSleep = _limpHold = _knockedOut = 0f;
             Held = false;
         }
 
@@ -113,13 +114,25 @@ namespace CasualtiesUnescaped
         /// <param name="numbed">On painkillers.</param>
         internal void Operate(float shock, float share, bool numbed)
         {
-            _surgeryShock += shock * share * (numbed ? SurgeryNumbedShare : 1f);
+            float added = shock * share * (numbed ? SurgeryNumbedShare : 1f);
+            _surgeryShock += added;
+            _thisOperation += added;
             _operating = OperatingTimeout;
         }
 
-        internal void EndOperation()
+        internal void BeginOperation()
+        {
+            _thisOperation = 0f;
+        }
+
+        /// <param name="factor">What the sewing makes of this operation's shock: below 1 for clean work.</param>
+        internal void EndOperation(float factor)
         {
             _operating = 0f;
+            _surgeryShock = Mathf.Max(0f, _surgeryShock + _thisOperation * (factor - 1f));
+            _thisOperation = 0f;
+            CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: surgery over, shock {PainShock:0.00} of {ShockLimit:0.00} "
+                + $"(sewing made this one count {factor:0.00} times).");
         }
 
         internal void ForceOut()
@@ -237,7 +250,9 @@ namespace CasualtiesUnescaped
                 _sleepDrain += dt;
                 if (_sleepDrain >= SleepDrainStep)
                 {
+                    float before = v.Hunger;
                     v.ChangeHunger(-CuVitals.EnergyDrainPerSecond * hurry * _sleepDrain, SleepHungerFloor);
+                    v.Spend(before - v.Hunger);
                     v.ChangeThirst(-CuVitals.HydrationDrainPerSecond * hurry * _sleepDrain, SleepThirstFloor);
                     _sleepDrain = 0f;
                 }

@@ -109,6 +109,7 @@ namespace CasualtiesUnescaped
         private float _emptyTime;
         private float _moodTimer;
         private float _lastStandTime;
+        private float _ignoredUntil;
 
         private bool _covered;
         private float _savedCoeff = 1f;
@@ -135,6 +136,9 @@ namespace CasualtiesUnescaped
 
         internal bool IsLastStand => _phase == Phase.LastStand;
 
+        /// <summary>Bots leave the player alone: while dying, during a last stand, and for a few seconds once they are up.</summary>
+        internal bool BotsIgnore => _config.LastStandTruce.Value > 0f && (IsDying || IsLastStand || Time.unscaledTime < _ignoredUntil);
+
         /// <summary>True for five minutes after a last stand.</summary>
         internal bool LastStandActive => _lastStandTime > 0f;
 
@@ -159,6 +163,7 @@ namespace CasualtiesUnescaped
             _stoppedDeath = false;
             _hitAgain = false;
             _lastStandTime = 0f;
+            _ignoredUntil = 0f;
             _moodTimer = 0f;
             _lastTick = Time.unscaledTime;
             _mind.Held = false;
@@ -727,6 +732,11 @@ namespace CasualtiesUnescaped
 
         private void EndProtection()
         {
+            if (_phase == Phase.LastStand || _phase == Phase.Dying)
+            {
+                _ignoredUntil = Time.unscaledTime + _config.LastStandTruce.Value;
+            }
+
             _phase = Phase.None;
             _stoppedDeath = false;
             _mind.Held = false;

@@ -26,7 +26,10 @@ namespace CasualtiesUnescaped.Coop
         Vomit,
         VomitStop,
         Puddle,
-        Sound
+        Sound,
+
+        /// <summary>For the host, which runs the bots: they leave this player alone, or no longer.</summary>
+        Truce
     }
 
     internal struct CuVector
@@ -58,7 +61,7 @@ namespace CasualtiesUnescaped.Coop
     internal sealed class CuMessage
     {
         /// <summary>Raise with every change to what is written below, and to the order of <see cref="CuSounds.Shared"/>.</summary>
-        internal const ushort Protocol = 2;
+        internal const ushort Protocol = 3;
 
         internal const int MaxBones = 40;
 
@@ -73,7 +76,7 @@ namespace CasualtiesUnescaped.Coop
         internal uint Effects;
 
         /// <summary>
-        /// Hello: send me what is going on. Welcome: effects are shared. Voice: silent. Pose: the body lies still.
+        /// Hello: send me what is going on. Welcome: effects are shared. Voice: silent. Truce: begins. Pose: the body lies still.
         /// </summary>
         internal bool Flag;
 
@@ -140,6 +143,7 @@ namespace CasualtiesUnescaped.Coop
                         writer.Write(Limp);
                         break;
                     case CuMessageKind.Voice:
+                    case CuMessageKind.Truce:
                         writer.Write(Flag);
                         break;
                     case CuMessageKind.VomitSoon:
@@ -221,6 +225,7 @@ namespace CasualtiesUnescaped.Coop
                     Limp = reader.ReadByte();
                     break;
                 case CuMessageKind.Voice:
+                case CuMessageKind.Truce:
                     Flag = reader.ReadBoolean();
                     break;
                 case CuMessageKind.VomitSoon:

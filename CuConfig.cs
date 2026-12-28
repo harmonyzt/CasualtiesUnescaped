@@ -84,12 +84,14 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> MoodleHudScale;
         internal readonly ConfigEntry<float> NativeDrain;
         internal readonly ConfigEntry<float> WeightPerFood;
-        internal readonly ConfigEntry<float> WeightRate;
+        internal readonly ConfigEntry<float> WeightBurn;
         internal readonly ConfigEntry<float> Weight;
         internal readonly ConfigEntry<float> DespairMood;
         internal readonly ConfigEntry<float> HearingNoise;
-        internal readonly ConfigEntry<float> BodySightRange;
+        internal readonly ConfigEntry<float> CloseKillRange;
+        internal readonly ConfigEntry<float> CloseKillDelay;
         internal readonly ConfigEntry<bool> AlmostHome;
+        internal readonly ConfigEntry<float> MedkitPainkillers;
         internal readonly ConfigEntry<float> ComfortFood;
         internal readonly ConfigEntry<float> CannedFoodSickness;
         internal readonly ConfigEntry<float> MaskBreathing;
@@ -112,6 +114,7 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> BleedingDamage;
 
         internal readonly ConfigEntry<bool> DyingEnabled;
+        internal readonly ConfigEntry<float> LastStandTruce;
         internal readonly ConfigEntry<float> HeadshotSurvival;
 
         internal readonly ConfigEntry<bool> BrainFits;
@@ -126,6 +129,9 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> VomitPause;
         internal readonly ConfigEntry<bool> VisibleVomit;
 
+        internal readonly ConfigEntry<bool> SurgeryMinigame;
+        internal readonly ConfigEntry<float> SurgeryHandShake;
+        internal readonly ConfigEntry<float> SurgeryMouseSpeed;
         internal readonly ConfigEntry<bool> GlassEnabled;
         internal readonly ConfigEntry<float> GlassChance;
         internal readonly ConfigEntry<float> ArmorTrauma;
@@ -160,6 +166,7 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> StartInfection;
         internal readonly ConfigEntry<float> PainFadePerSecond;
         internal readonly ConfigEntry<float> InfectionPerBleedPerSecond;
+        internal readonly ConfigEntry<float> FreshWoundInfectionChance;
         internal readonly ConfigEntry<float> InfectionRecoveryPerSecond;
 
         internal readonly ConfigEntry<float> HearingRecoveryPerSecond;
@@ -282,8 +289,10 @@ namespace CasualtiesUnescaped
                 + "100 points. Food, stims, injuries and the extra costs of moodles are not changed.", 0.1f, 1.5f);
             WeightPerFood = BindFloat(config, SurvivalSection, "Weight Per Food", 0.1f,
                 "Weight gained per point of food eaten. C:U's meals are around 0.1.", 0f, 5f);
-            WeightRate = BindFloat(config, SurvivalSection, "Weight Rate", 0.15f,
-                "How fast weight burns off, faster when hungry. C:U uses 1, but there you eat far more often.", 0f, 20f);
+            // Was "Weight Rate", which burned by the clock. A new name, so that its saved 0.15 is not kept.
+            WeightBurn = BindFloat(config, SurvivalSection, "Weight Burn", 0.3f,
+                "Weight lost for the energy your body uses, more when hungry. C:U uses 1, but here every raid can start "
+                + "with a full stomach that added no weight.", 0f, 5f);
             Weight = BindFloat(config, SurvivalSection, "Weight", 0f,
                 "Your weight, kept between raids. 0 is normal, above 15 is chubby, below -15 is slim.", -80f, 100f);
             AlmostHome = config.Bind(MindSection, "Almost Home", true,
@@ -298,14 +307,19 @@ namespace CasualtiesUnescaped
             Drunkenness = config.Bind(MindSection, "Drunkenness", true,
                 "Beer, whiskey, vodka and moonshine make you drunk, and strong drinks leave you with a hangover. "
                 + "Off: they only do what they do in plain Tarkov.");
-            BodySightRange = BindFloat(config, MindSection, "Body Sight Range", 10f,
-                "Seeing a body within this many metres affects your mood, once per body. 0 turns it off.", 0f, 50f);
+            MedkitPainkillers = BindFloat(config, MindSection, "Medkit Painkillers", 1f,
+                "How strong the injections and pills are that you see while healing with the AI-2, IFAK, Salewa, Grizzly and "
+                + "car first aid kit. They ease pain and add up to an overdose. 0 turns them off.", 0f, 3f);
+            CloseKillRange = BindFloat(config, MindSection, "Close Kill Range", 10f,
+                "Killing someone within this many metres affects your mood, for the first 3 in a raid. 0 turns it off.", 0f, 50f);
+            CloseKillDelay = BindFloat(config, MindSection, "Close Kill Delay", 8f,
+                "Seconds until a close kill sinks in.", 0f, 120f);
             BodyMoodLoss = BindFloat(config, MindSection, "First Body Mood Drop", 3.5f,
-                "Mood lost at the first body you see. 3.5 = as in C:U.", 0f, 100f);
+                "Mood lost at the first close kill. 3.5 = as in C:U.", 0f, 100f);
             BodyNausea = BindFloat(config, MindSection, "First Body Sickness", 6f,
-                "Sickness added at the first body you see. Feeds the sickness chain.", 0f, 50f);
+                "Sickness added at the first close kill. Feeds the sickness chain.", 0f, 50f);
             BodySensitivityMultiplier = BindFloat(config, MindSection, "Body Sensitivity Multiplier", 0.9f,
-                "Each body affects you this much compared to the one before. 0.9 = 10% less every time.", 0f, 1f);
+                "Each close kill affects you this much compared to the one before. 0.9 = 10% less every time.", 0f, 1f);
             NauseaRecoveryPerSecond = BindFloat(config, MindSection, "Sickness Recovery Per Second", 0.06f,
                 "Sickness lost per second.", 0f, 5f);
 
@@ -344,6 +358,9 @@ namespace CasualtiesUnescaped
                 "Chance that the wound of a deadly head hit lets you wake up again. On top of it a bullet takes 10 to 85 brain "
                 + "health, and you need more than 30 left. Together about 42% for the first one in a raid. "
                 + "Otherwise you are dying. 0: always dying.", 0f, 1f);
+            LastStandTruce = BindFloat(config, DyingSection, "Last Stand Truce", 4f,
+                "Bots ignore you while you are dying, during a last stand, and for this many seconds after you are back on your feet. "
+                + "0: they never do.", 0f, 30f);
 
             BrainFits = config.Bind(BrainSection, "Enabled", true,
                 "A damaged brain makes you do and see things: flashes, a mirrored view with reversed walking, legs that stop, "
@@ -411,6 +428,14 @@ namespace CasualtiesUnescaped
             HearingNoise = BindFloat(config, MusicSection, "Hearing Noise", 1f,
                 "Volume of the rushing noise while your hearing is damaged. 0 turns it off.", 0f, 1f);
 
+            SurgeryMinigame = config.Bind(WoundsSection, "Surgery Minigame", false,
+                "Off by default. Sew the wound yourself while a surgery kit is in use: hold the left mouse button and follow the dots. Clean work "
+                + "hurts less, torn stitches can bleed and get infected. The right mouse button closes it, and the operation goes on "
+                + "as usual. You can walk meanwhile, but not look around.");
+            SurgeryHandShake = BindFloat(config, WoundsSection, "Surgery Hand Shake", 1f,
+                "How much pain shakes your hand in the surgery minigame. 0 is a steady hand.", 0f, 3f);
+            SurgeryMouseSpeed = BindFloat(config, WoundsSection, "Surgery Mouse Speed", 1f,
+                "How far your hand moves with the mouse in the surgery minigame.", 0.1f, 5f);
             GlassEnabled = config.Bind(WoundsSection, "Broken Glass", true,
                 "Broken glass can cut you: pieces left in a window frame you go through, and shards you lie on, crawl over or fall onto.");
             GlassChance = BindFloat(config, WoundsSection, "Broken Glass Chance", 1f,
@@ -452,8 +477,12 @@ namespace CasualtiesUnescaped
                 "How fast fresh pain fades toward what your open wounds still cause. C:U uses 1.", 0.01f, 10f);
             InfectionPerBleedPerSecond = BindFloat(config, WoundsSection, "Infection Per Bleed Per Second", 0.03f,
                 "Infection gained per second for each untreated bleed.", 0f, 1f);
+            FreshWoundInfectionChance = BindFloat(config, WoundsSection, "Fresh Wound Infection Chance", 0.35f,
+                "Chance that a fresh wound, left by a treated heavy bleed, gets infected. The infection then grows until the wound "
+                + "closes, 2.5 times as fast as from an open bleed, unless you use Vaseline, Golden Star or Augmentin. 0 turns it off.",
+                0f, 1f);
             InfectionRecoveryPerSecond = BindFloat(config, WoundsSection, "Infection Recovery Per Second", 0.01f,
-                "Infection lost per second when there are no open bleeds.", 0f, 1f);
+                "Infection lost per second when there are no open bleeds or infected fresh wounds.", 0f, 1f);
 
             HearingRecoveryPerSecond = BindFloat(config, SensesSection, "Hearing Recovery Per Second", 0.15f,
                 "Hearing damage lost per second. 0.15 clears a full bar in roughly eleven minutes.", 0f, 5f);

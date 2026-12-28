@@ -17,7 +17,7 @@ using HarmonyLib;
 
 namespace CasualtiesUnescaped.Fika
 {
-    [BepInPlugin(PluginGuid, "Casualties Unescaped Fika Sync", "1.1.0")]
+    [BepInPlugin(PluginGuid, "Casualties Unescaped Fika Sync", "1.1.1")]
     [BepInDependency("com.harmonyzt.casualtiesunescaped")]
     [BepInDependency("com.fika.core")]
     public sealed class CuFikaPlugin : BasePlugin, ICuNetwork

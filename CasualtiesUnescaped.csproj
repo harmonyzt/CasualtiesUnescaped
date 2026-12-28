@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>CasualtiesUnescaped</AssemblyName>
     <RootNamespace>CasualtiesUnescaped</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>none</DebugType>
     <!-- SPT 5.0 root. This project lives in <GameRoot>\dev\CasualtiesUnescaped. -->
@@ -26,6 +26,7 @@
     <Reference Include="Assembly-CSharp-firstpass" HintPath="$(Interop)\Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="Comfort" HintPath="$(Interop)\Comfort.dll" Private="false" />
     <Reference Include="CoreServices" HintPath="$(Interop)\CoreServices.dll" Private="false" />
+    <Reference Include="DissonanceVoip" HintPath="$(Interop)\DissonanceVoip.dll" Private="false" />
     <Reference Include="Diz.Binding" HintPath="$(Interop)\Diz.Binding.dll" Private="false" />
     <Reference Include="Il2Cppmscorlib" HintPath="$(Interop)\Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="PlayerEnums" HintPath="$(Interop)\PlayerEnums.dll" Private="false" />

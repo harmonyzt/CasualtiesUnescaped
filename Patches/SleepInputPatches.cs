@@ -80,6 +80,36 @@ namespace CasualtiesUnescaped.Patches
             }
         }
 
+        /// <summary>True while the mouse belongs to a minigame.</summary>
+        internal static bool HandsBusy(GamePlayerOwner owner)
+        {
+            try
+            {
+                CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
+                return system != null && system.Surgery.Open && owner != null && system.IsLocal(owner.Player);
+            }
+            catch (Exception exception)
+            {
+                LogOnce(exception);
+                return false;
+            }
+        }
+
+        /// <summary>The mouse buttons belong to the minigame. In Tarkov they could end the treatment.</summary>
+        internal static bool TakenByHands(GamePlayerOwner owner, ECommand command)
+        {
+            try
+            {
+                CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
+                return system != null && system.Surgery.Blocks(command) && owner != null && system.IsLocal(owner.Player);
+            }
+            catch (Exception exception)
+            {
+                LogOnce(exception);
+                return false;
+            }
+        }
+
         internal static bool IsAllowed(ECommand command)
         {
             return Allowed.Contains(command);
@@ -126,7 +156,8 @@ namespace CasualtiesUnescaped.Patches
             bool frozen = (__0 == ECommand.Jump || __0 == ECommand.ToggleSprinting) && SleepInput.Fits(__instance)?.Frozen == true;
             bool sick = CuVomitView.Blocks(__0) && SleepInput.ViewDragged(__instance);
             bool weak = __0 == ECommand.ToggleAlternativeShooting && SleepInput.Fits(__instance)?.ArmsWeak == true;
-            if (!frozen && !sick && !weak && !SleepInput.TooBroken(__instance, __0) && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
+            if (!frozen && !sick && !weak && !SleepInput.TakenByHands(__instance, __0)
+                && !SleepInput.TooBroken(__instance, __0) && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
             {
                 return true;
             }
@@ -145,9 +176,13 @@ namespace CasualtiesUnescaped.Patches
             if (!SleepInput.Blocked(__instance))
             {
                 ApplyFit(SleepInput.Fits(__instance), __0);
-                if (SleepInput.ViewDragged(__instance))
+                if (SleepInput.HandsBusy(__instance))
                 {
-                    SlowLook(__0);
+                    SlowLook(__0, 0f);
+                }
+                else if (SleepInput.ViewDragged(__instance))
+                {
+                    SlowLook(__0, CuVomitView.MouseShare);
                 }
 
                 return;
@@ -175,13 +210,13 @@ namespace CasualtiesUnescaped.Patches
         /// The game's EAxis order: 2 and 3 turn the player, 4 and 5 are the free look. An inverted mouse only
         /// flips the sign further on. The game fills the array anew for every frame.
         /// </summary>
-        private static void SlowLook(Il2CppStructArray<float> axes)
+        private static void SlowLook(Il2CppStructArray<float> axes, float share)
         {
             try
             {
                 for (int i = (int)EAxis.TurnX; axes != null && i <= (int)EAxis.LookY && i < axes.Length; i++)
                 {
-                    axes[i] *= CuVomitView.MouseShare;
+                    axes[i] *= share;
                 }
             }
             catch (Exception exception)
@@ -230,9 +265,30 @@ namespace CasualtiesUnescaped.Patches
     [HarmonyPatch(typeof(Player), nameof(Player.OnDead))]
     internal static class SleepDeathPatch
     {
+        private static bool _killFailed;
+
         private static void Prefix(Player __instance)
         {
             Release(__instance);
+            NoteKill(__instance);
+        }
+
+        private static void NoteKill(Player victim)
+        {
+            if (_killFailed)
+            {
+                return;
+            }
+
+            try
+            {
+                CasualtiesUnescapedPlugin.Vitals?.OnSomeoneDying(victim);
+            }
+            catch (Exception exception)
+            {
+                _killFailed = true;
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: reading a kill failed: {exception}");
+            }
         }
 
         internal static void Release(Player player)
