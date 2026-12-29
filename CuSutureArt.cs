@@ -25,8 +25,7 @@ namespace CasualtiesUnescaped
                     int edge = Math.Min(Math.Min(x, y), Math.Min(Size - 1 - x, Size - 1 - y));
                     float px = x - Middle;
                     float skin = Math.Abs(y - Middle) - Outline(px, y > Middle, wide);
-                    Back[y * Size + x] = edge < 4 ? Panel(x, y)
-                        : skin > 1f ? Paper : skin > 0f ? White : Skin;
+                    Back[y * Size + x] = edge < 4 ? Panel(x, y) : skin > 1f ? Paper : skin > 0f ? White : Skin;
                 }
             }
 

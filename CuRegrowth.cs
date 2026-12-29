@@ -1,4 +1,3 @@
-using EFT;
 using UnityEngine;
 
 namespace CasualtiesUnescaped
@@ -31,6 +30,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>C:U takes 35 for one eye. Glass in it is worse than a clean cut.</summary>
         private const float OneEyeTrauma = 45f;
+
         private const float OneEyeMood = 15f;
         private const float OneEyeAdrenaline = 20f;
 

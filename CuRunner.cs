@@ -124,8 +124,8 @@ namespace CasualtiesUnescaped
             CuBlood blood = system?.Vitals.Blood;
 
             // C:U's own screen shows no text; these are the names of its two moodles, and its dying mark.
-            CasualtiesUnescapedPlugin.SleepHud?.Tick(inRaid && !lastStand, inRaid && mind.Out,
-                !inRaid ? 0f : dying ? blood.Brain : system.Vitals.Fatigue, inRaid ? system.Dying.ShownHeartRate : 70f,
+            CasualtiesUnescapedPlugin.SleepHud?.Tick(inRaid && !lastStand, inRaid && mind.Out, !inRaid ? 0f : dying ? blood.Brain : system.Vitals.Fatigue,
+                inRaid ? system.Dying.ShownHeartRate : 70f,
                 dying ? (CuKillCheck.GodMode ? "! (god mode is on, you cannot die)" : "!") : inRaid && mind.Sleeping ? "Sleeping" : "Unconscious", dying);
             float ears = inRaid && system.Fits.Enabled && !dying && !lastStand ? blood.Brain : 100f;
             CasualtiesUnescapedPlugin.Muffle?.Tick(inRaid ? mind.Level : 100f,
@@ -167,8 +167,7 @@ namespace CasualtiesUnescaped
             screenFx.Dirt = inRaid ? system.LensDirt * CasualtiesUnescapedPlugin.Settings.LensDirt.Value : 0f;
             screenFx.LowMoodStart = CasualtiesUnescapedPlugin.Settings.LowMoodStart.Value;
             screenFx.BrainVision = CasualtiesUnescapedPlugin.Settings.BrainVision.Value;
-            screenFx.Tick(inRaid, inRaid ? system.Vitals.Pain : 0f, mood,
-                CasualtiesUnescapedPlugin.Settings.ScreenEffectStrength.Value);
+            screenFx.Tick(inRaid, inRaid ? system.Vitals.Pain : 0f, mood, CasualtiesUnescapedPlugin.Settings.ScreenEffectStrength.Value);
         }
 
         private void LogError(string what, Exception exception)

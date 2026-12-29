@@ -98,9 +98,9 @@ namespace CasualtiesUnescaped
 
             _tornFor = Mathf.Max(0f, _tornFor - deltaTime);
             _art.Paint(_suture, _suture.Sewing ? _pinchedHand : _openHand, pain, Time.time);
-            return _suture.Finished ? _suture.Mess > 0f ? "That will leave a mess" : _suture.Average > 0.8f ? "Clean work" : "It will hold"
-                : _tornFor > 0f ? "<color=#FF5040>The thread tore out</color>"
-                : "Hold <b>LMB</b> on the ring and follow the dots\n<color=#8A8A8A><b>RMB</b> let the kit do the rest</color>";
+            return _suture.Finished ? _suture.Mess > 0f ? "That will leave a mess" : _suture.Average > 0.8f ? "Clean work" : "It will hold" :
+                _tornFor > 0f ? "<color=#FF5040>The thread tore out</color>" :
+                "Hold <b>LMB</b> on the ring and follow the dots\n<color=#8A8A8A><b>RMB</b> let the kit do the rest</color>";
         }
     }
 }

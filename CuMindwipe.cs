@@ -24,6 +24,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Brain health it burns away, and where it stops.</summary>
         internal const float BrainLoss = 30f;
+
         internal const float BrainFloor = 50f;
 
         private readonly ManualLogSource _log;
@@ -144,8 +145,7 @@ namespace CasualtiesUnescaped
 
         private void Build()
         {
-            string path = Path.Combine(Path.GetDirectoryName(typeof(CuMindwipe).Assembly.Location) ?? string.Empty,
-                "Resources", "Hud", "hollowvignette.png");
+            string path = Path.Combine(Path.GetDirectoryName(typeof(CuMindwipe).Assembly.Location) ?? string.Empty, "Resources", "Hud", "hollowvignette.png");
             _texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             _texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
             if (!_texture.LoadImage(File.ReadAllBytes(path)))

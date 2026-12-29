@@ -48,8 +48,7 @@ namespace CasualtiesUnescaped
             _run++;
             _start = Time.unscaledTime;
             _hold = UnityEngine.Random.Range(HoldMin, HoldMax);
-            _tint = new Color(UnityEngine.Random.Range(0.5f, 1f), UnityEngine.Random.Range(0.5f, 1f),
-                UnityEngine.Random.Range(0.5f, 1f), 1f);
+            _tint = new Color(UnityEngine.Random.Range(0.5f, 1f), UnityEngine.Random.Range(0.5f, 1f), UnityEngine.Random.Range(0.5f, 1f), 1f);
             CasualtiesUnescapedPlugin.Soundtrack?.PlayOwn(Sound, 0.65f, true);
 
             CuRunner runner = CuRunner.Instance;
@@ -102,8 +101,7 @@ namespace CasualtiesUnescaped
             Texture2D plain = null;
             try
             {
-                if (QualitySettings.activeColorSpace != ColorSpace.Linear || !shot.isDataSRGB
-                    || shot.format != TextureFormat.RGBA32 || shot.mipmapCount != 1)
+                if (QualitySettings.activeColorSpace != ColorSpace.Linear || !shot.isDataSRGB || shot.format != TextureFormat.RGBA32 || shot.mipmapCount != 1)
                 {
                     return shot;
                 }

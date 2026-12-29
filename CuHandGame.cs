@@ -72,8 +72,7 @@ namespace CasualtiesUnescaped
 
         internal bool Blocks(ECommand command)
         {
-            return (command == ECommand.ToggleShooting || command == ECommand.ToggleAlternativeShooting
-                    || command == ECommand.PressAlternativeShooting)
+            return (command == ECommand.ToggleShooting || command == ECommand.ToggleAlternativeShooting || command == ECommand.PressAlternativeShooting)
                    && (Open || Time.unscaledTime < _guardUntil);
         }
 
@@ -313,16 +312,13 @@ namespace CasualtiesUnescaped
         /// <summary>The drawings can be replaced, but they must keep their size and where the hand holds things.</summary>
         protected static uint[] LoadHand(string file)
         {
-            string path = Path.Combine(Path.GetDirectoryName(typeof(CuHandGame).Assembly.Location) ?? string.Empty,
-                "Resources", "Surgery", file);
+            string path = Path.Combine(Path.GetDirectoryName(typeof(CuHandGame).Assembly.Location) ?? string.Empty, "Resources", "Surgery", file);
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             try
             {
-                if (!ImageConversion.LoadImage(texture, File.ReadAllBytes(path)) || texture.width != CuPixelArt.HandWidth
-                    || texture.height != CuPixelArt.HandHeight)
+                if (!ImageConversion.LoadImage(texture, File.ReadAllBytes(path)) || texture.width != CuPixelArt.HandWidth || texture.height != CuPixelArt.HandHeight)
                 {
-                    throw new InvalidDataException(
-                        $"'{path}' is not a PNG of {CuPixelArt.HandWidth} by {CuPixelArt.HandHeight} pixels");
+                    throw new InvalidDataException($"'{path}' is not a PNG of {CuPixelArt.HandWidth} by {CuPixelArt.HandHeight} pixels");
                 }
 
                 Color32[] colours = texture.GetPixels32();

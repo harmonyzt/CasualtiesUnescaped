@@ -35,7 +35,9 @@ namespace CasualtiesUnescaped
         private static readonly float[] HeatThresholds = { 38.0f, 39.0f, 40.25f, 41.5f };
         private static readonly float[] TraumaThresholds = { 10f, 25f, 45f, 80f };
         private static readonly float[] DepressionThresholds = { -10f, -30f, -50f, -75f };
+
         private static readonly float[] HappinessThresholds = { 10f, 30f, 50f, 75f };
+
         // On the number the player sees. Later than C:U's 80, 60, 40, 17.5 and 75, 60, 40, 20.
         private static readonly float[] HungerThresholds = { 75f, 55f, 35f, 15f };
         private static readonly float[] ThirstThresholds = { 70f, 55f, 37.5f, 17.5f };
@@ -81,6 +83,7 @@ namespace CasualtiesUnescaped
 
         // C:U's antiseptic injection: 10 at once, then 400 seconds of disinfection.
         private const float BalmAmount = 10f;
+
         private static readonly Dictionary<string, float> Balms = new Dictionary<string, float>
         {
             ["5755383e24597772cb798966"] = 400f, // Vaseline
@@ -114,6 +117,7 @@ namespace CasualtiesUnescaped
 
         // The second CMS in a row knocks you out, but only the third Surv12.
         private static readonly SurgeryKit OtherKit = new SurgeryKit(60f, 62f, 0.4f);
+
         private static readonly Dictionary<string, SurgeryKit> SurgeryKits = new Dictionary<string, SurgeryKit>
         {
             ["5d02778e86f774203e7dedbe"] = new SurgeryKit(95f, 73f, 0.5f), // CMS
@@ -157,6 +161,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Tarkov's body figure must not hide itself now.</summary>
         internal bool HoldsHealthPanel => _severity.HoldsPanel;
+
         private readonly Dictionary<Type[], int> _levels = new Dictionary<Type[], int>();
 
         internal CuVitals Vitals => _vitals;
@@ -189,8 +194,7 @@ namespace CasualtiesUnescaped
         internal Player LocalPlayer => _player;
 
         /// <summary>True while the player is awake and allowed to make a sound.</summary>
-        internal bool CanSpeak => IsTracking && !_silent && !_voice.Active && _consciousness.Conscious
-                                  && !_dying.IsDying && !_dying.IsLastStand;
+        internal bool CanSpeak => IsTracking && !_silent && !_voice.Active && _consciousness.Conscious && !_dying.IsDying && !_dying.IsLastStand;
 
         /// <summary>False when bleeding must hurt the way it does in the plain game.</summary>
         internal bool SimulatesBlood => _config.Enabled.Value && _config.BloodLossSpeed.Value > 0f && IsTracking;
@@ -226,8 +230,7 @@ namespace CasualtiesUnescaped
         }
 
         /// <param name="installIcons">Puts the item icon hooks in place, the first time they are needed.</param>
-        internal CuVitalsSystem(CuConfig config, IEnumerable<EffectRegistration> registrations, ManualLogSource log,
-            Func<bool> installIcons)
+        internal CuVitalsSystem(CuConfig config, IEnumerable<EffectRegistration> registrations, ManualLogSource log, Func<bool> installIcons)
         {
             Hollow = new CuMindwipe(log, installIcons);
             _config = config;
@@ -246,6 +249,7 @@ namespace CasualtiesUnescaped
             _fall = new CuFall(config, log, _vitals, _consciousness, _concussion, _glass, _limp);
             _homeward = new CuHomeward(log, _vitals);
             _lethalStim = new CuLethalStim(log);
+            _plainDrinks = new CuPlainDrinks(log);
             _armor = new CuArmorTrauma(config, _vitals, _consciousness, _fall);
 
             foreach (EffectRegistration registration in registrations)
@@ -300,8 +304,7 @@ namespace CasualtiesUnescaped
             }
 
             // C:U: a hard hit to the body bleeds inside two times out of three.
-            if (hit.Damage > 0f && UnityEngine.Random.value < 0.66f
-                && (hit.BodyPart == EBodyPart.Chest || hit.BodyPart == EBodyPart.Stomach))
+            if (hit.Damage > 0f && UnityEngine.Random.value < 0.66f && (hit.BodyPart == EBodyPart.Chest || hit.BodyPart == EBodyPart.Stomach))
             {
                 _vitals.HurtInside(hit.Damage * InsideShareOfHit);
             }
@@ -414,7 +417,10 @@ namespace CasualtiesUnescaped
             if (Time.time < _vomitUntil)
             {
                 _vomitUntil = 0f;
-                CuCoop.ShareOwn(new CuMessage { Kind = CuMessageKind.VomitStop });
+                CuCoop.ShareOwn(new CuMessage
+                {
+                    Kind = CuMessageKind.VomitStop
+                });
             }
         }
 
@@ -500,8 +506,7 @@ namespace CasualtiesUnescaped
             KeepTicking(player);
             _lensDirt.Tick(Time.deltaTime);
             _eyes.Tick(Time.deltaTime);
-            _homeward.Tick(player, _config.AlmostHome.Value && !JustStarted && player.ActiveHealthController.IsAlive
-                                   && !_dying.IsDying && !_dying.IsLastStand);
+            _homeward.Tick(player, _config.AlmostHome.Value && !JustStarted && player.ActiveHealthController.IsAlive && !_dying.IsDying && !_dying.IsLastStand);
             if (player.ActiveHealthController.IsAlive && !_dying.IsDying && !_dying.IsLastStand)
             {
                 _glass.Tick(player, _limp.IsDown);
@@ -517,6 +522,7 @@ namespace CasualtiesUnescaped
             _accumulator = 0f;
 
             _lethalStim.Disarm();
+            _plainDrinks.Tick(_config.PlainFoodAndDrink.Value);
             _vitals.Update(player, player.ActiveHealthController, step, _config, _useNativeTemperature);
             TickConcussion(player, step);
             ApplyTiers(player.ActiveHealthController);
@@ -532,6 +538,7 @@ namespace CasualtiesUnescaped
         }
 
         private readonly CuLethalStim _lethalStim;
+        private readonly CuPlainDrinks _plainDrinks;
         private Player _checkedPlayer;
         private GameWorld _checkedWorld;
         private bool _visiting;
@@ -556,8 +563,8 @@ namespace CasualtiesUnescaped
             _checkedPlayer = player;
             _checkedWorld = world;
             _visiting = player.TryCast<HideoutPlayer>() != null || player.TryCast<NarratePlayer>() != null
-                        || (world != null && (world.TryCast<HideoutGameWorld>() != null || world.TryCast<NarrateGameWorld>() != null))
-                        || string.Equals(player.Location, "hideout", StringComparison.OrdinalIgnoreCase);
+                                                                || (world != null && (world.TryCast<HideoutGameWorld>() != null || world.TryCast<NarrateGameWorld>() != null))
+                                                                || string.Equals(player.Location, "hideout", StringComparison.OrdinalIgnoreCase);
             if (_visiting)
             {
                 _log.LogInfo("Casualties Unescaped: this is the hideout or a trader, not a raid. Staying off.");
@@ -578,6 +585,7 @@ namespace CasualtiesUnescaped
             {
                 _vitals.Blood.Revive(Mathf.Max(_vitals.Blood.Brain, RevivedBrain));
                 _vitals.InternalBleeding *= 0.3f;
+                _vitals.EaseLungs();
                 _vitals.Drugs.Ease();
                 _vitals.Clots.Reset();
                 _vitals.Skull.Reset();
@@ -689,15 +697,13 @@ namespace CasualtiesUnescaped
             _limp.Tick(player, _consciousness.Down || _fall.Active, _config.LimpBody.Value);
             _dying.LimpFromFall = _limp.IsFalling;
             TickVomitView(player, conscious);
-            _sway.Tick(player, _vitals.Alcohol.Sway, !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging
-                                                     && !_dying.IsDying && !_dying.IsLastStand);
+            _sway.Tick(player, _vitals.Alcohol.Sway, !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging && !_dying.IsDying && !_dying.IsLastStand);
 
             bool able = conscious && !_limp.IsDown && !_dying.IsDying && !_dying.IsLastStand && !_vitals.Regrowth.EyesGone;
             _surgery.Tick(player, able, _vitals.Pain, _consciousness.Level * 0.01f);
 
             // Silent until the body is up again.
-            _silent = !conscious || _dying.IsDying || _dying.IsLastStand || Hollow.Active
-                      || (_silent && _limp.IsDown);
+            _silent = !conscious || _dying.IsDying || _dying.IsLastStand || Hollow.Active || (_silent && _limp.IsDown);
             _voice.Tick(player, _silent);
             _dark = _consciousness.Out || _limp.IsSettling || _fall.Blinking || (_dark && _limp.IsDown);
         }
@@ -934,7 +940,12 @@ namespace CasualtiesUnescaped
                 _vomitView.End();
                 bool visible = _config.VisibleVomit.Value;
                 _vomitUntil = Time.time + 1f;
-                CuCoop.ShareOwn(new CuMessage { Kind = CuMessageKind.Vomit, Blood = _vitals.Vomit.IsBlood, OwnPuddle = !visible });
+                CuCoop.ShareOwn(new CuMessage
+                {
+                    Kind = CuMessageKind.Vomit,
+                    Blood = _vitals.Vomit.IsBlood,
+                    OwnPuddle = !visible
+                });
                 if (visible)
                 {
                     _vomitFx.Begin(_vitals.Vomit.IsBlood, true, CuCoop.SharePuddle);
@@ -953,8 +964,8 @@ namespace CasualtiesUnescaped
                 return;
             }
 
-            alcohol.Tick(_vitals, _consciousness.Conscious && !_limp.IsDown, _consciousness.Sleeping && !_consciousness.Conscious,
-                alcohol.HungOver && Daylight(player), Time.deltaTime);
+            alcohol.Tick(_vitals, _consciousness.Conscious && !_limp.IsDown, _consciousness.Sleeping && !_consciousness.Conscious, alcohol.HungOver && Daylight(player),
+                Time.deltaTime);
             if (alcohol.WantedKnockOut > 0f)
             {
                 _consciousness.KnockOut(alcohol.WantedKnockOut);
@@ -999,8 +1010,11 @@ namespace CasualtiesUnescaped
                 clots.WantedChestLoss = 0f;
                 if (points > 0f && !health.IsBodyPartDestroyed(EBodyPart.Chest))
                 {
-                    health.ChangeHealth(EBodyPart.Chest, -points,
-                        new DamageInfo { DamageType = EDamageType.Stimulator, Damage = points });
+                    health.ChangeHealth(EBodyPart.Chest, -points, new DamageInfo
+                    {
+                        DamageType = EDamageType.Stimulator,
+                        Damage = points
+                    });
                 }
             }
         }
@@ -1046,7 +1060,11 @@ namespace CasualtiesUnescaped
             CuCoop.PlayBodySound(file, volume);
             if (_vitals.Vomit.BuildingUp)
             {
-                CuCoop.ShareOwn(new CuMessage { Kind = CuMessageKind.VomitSoon, Blood = _vitals.Vomit.IsBlood });
+                CuCoop.ShareOwn(new CuMessage
+                {
+                    Kind = CuMessageKind.VomitSoon,
+                    Blood = _vitals.Vomit.IsBlood
+                });
             }
         }
 
@@ -1154,15 +1172,12 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>The key that puts you to sleep right now, or null while it would do nothing.</summary>
-        internal string SleepHint => _config.SleepKey.Value != KeyCode.None && !_dying.IsDying && _consciousness.CanNap(_vitals)
-            ? KeyName(_config.SleepKey.Value)
-            : null;
+        internal string SleepHint => _config.SleepKey.Value != KeyCode.None && !_dying.IsDying && _consciousness.CanNap(_vitals) ? KeyName(_config.SleepKey.Value) : null;
 
         /// <summary>Short enough for a key cap: "Alpha1" is the 1 above the letters.</summary>
         private static string KeyName(KeyCode key)
         {
-            return key.ToString().Replace("Alpha", "").Replace("Keypad", "Num ").Replace("Left", "L").Replace("Right", "R")
-                .Replace("Control", "Ctrl");
+            return key.ToString().Replace("Alpha", "").Replace("Keypad", "Num ").Replace("Left", "L").Replace("Right", "R").Replace("Control", "Ctrl");
         }
 
         private void ReadKeys()
@@ -1179,9 +1194,8 @@ namespace CasualtiesUnescaped
 
             if (!_consciousness.CanNap(_vitals))
             {
-                _log.LogInfo("Casualties Unescaped: cannot sleep now. "
-                             + $"Energy {_vitals.Fatigue:0.0} (must be below 35), pain {_vitals.Pain:0.0} (below 31), "
-                             + $"sickness {_vitals.Sickness:0.0} (below 80).");
+                _log.LogInfo("Casualties Unescaped: cannot sleep now. " + $"Energy {_vitals.Fatigue:0.0} (must be below 35), pain {_vitals.Pain:0.0} (below 31), "
+                                                                        + $"sickness {_vitals.Sickness:0.0} (below 80).");
                 return;
             }
 
@@ -1236,6 +1250,7 @@ namespace CasualtiesUnescaped
         {
             CasualtiesUnescapedPlugin.Soundtrack?.StopOwn(DoseSound);
             _lethalStim.Restore();
+            _plainDrinks.Restore();
             EndHollow();
             _voice.Release(false);
             _silent = false;
@@ -1375,8 +1390,7 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.LastStand, _dying.LastStandActive ? 1 : 0, health);
 
             bool asleep = _consciousness.Sleeping && _consciousness.Level <= 20f;
-            SetGroup(CuGroups.Consciousness,
-                asleep ? 0 : LevelBelow(_consciousness.Level, ConsciousnessThresholds), health);
+            SetGroup(CuGroups.Consciousness, asleep ? 0 : LevelBelow(_consciousness.Level, ConsciousnessThresholds), health);
             SetGroup(CuGroups.Asleep, asleep ? 1 : 0, health);
             SetGroup(CuGroups.BadSleep, _consciousness.BadSleep ? 1 : 0, health);
         }
@@ -1444,19 +1458,16 @@ namespace CasualtiesUnescaped
 
             bool self = shooter == local;
             float radius = _config.GunshotHearingRadius.Value;
-            float distance = self
-                ? 0f
-                : Vector3.Distance(local.Position, shooter.Position);
+            float distance = self ? 0f : Vector3.Distance(local.Position, shooter.Position);
             if (distance > radius)
             {
                 return;
             }
 
             float falloff = radius <= 0f ? 1f : 1f - Mathf.Clamp01(distance / radius);
-            _vitals.AddNoise(CuHearing.Shot(_config.GunshotHearingDamage.Value, falloff,
-                local.Environment == EnvironmentType.Indoor, _config.IndoorNoiseMultiplier.Value,
-                CuHearing.HasHeadset(local), _config.HeadsetProtection.Value, suppressed, ammo,
-                _vitals.HearingDamage), 0f);
+            _vitals.AddNoise(
+                CuHearing.Shot(_config.GunshotHearingDamage.Value, falloff, local.Environment == EnvironmentType.Indoor, _config.IndoorNoiseMultiplier.Value,
+                    CuHearing.HasHeadset(local), _config.HeadsetProtection.Value, suppressed, ammo, _vitals.HearingDamage), 0f);
         }
 
         /// <summary>Called by the grenade patch for every non-smoke explosion.</summary>
@@ -1490,8 +1501,7 @@ namespace CasualtiesUnescaped
             float loudness = falloff * falloff;
             _vitals.HurtInside(InsideFromBlast * loudness);
             float ears = CuHearing.HasHeadset(local) ? 1f - _config.HeadsetProtection.Value : 1f;
-            _vitals.AddNoise(_config.ExplosionHearingDamage.Value * loudness * ears,
-                _config.ExplosionTrauma.Value * loudness);
+            _vitals.AddNoise(_config.ExplosionHearingDamage.Value * loudness * ears, _config.ExplosionTrauma.Value * loudness);
             _consciousness.Knock(BlastKnock * loudness);
             if (IsTracking && !JustStarted && !_dying.IsDying && !_dying.IsLastStand)
             {
@@ -1551,8 +1561,8 @@ namespace CasualtiesUnescaped
                     continue;
                 }
 
-                _severity.Announce(group[i], registration.Find(health, EffectPart), level > previousLevel,
-                    _config.SeverityAnimations.Value, _player != null && _player.IsInventoryOpened);
+                _severity.Announce(group[i], registration.Find(health, EffectPart), level > previousLevel, _config.SeverityAnimations.Value,
+                    _player != null && _player.IsInventoryOpened);
             }
         }
 
@@ -1575,8 +1585,7 @@ namespace CasualtiesUnescaped
                 if (want && !has && registration.Add(health, part))
                 {
                     has = true;
-                    _severity.Announce(type, registration.Find(health, part), true, _config.SeverityAnimations.Value,
-                        _player != null && _player.IsInventoryOpened);
+                    _severity.Announce(type, registration.Find(health, part), true, _config.SeverityAnimations.Value, _player != null && _player.IsInventoryOpened);
                 }
                 else if (!want && has)
                 {

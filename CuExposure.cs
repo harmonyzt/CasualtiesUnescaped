@@ -72,8 +72,7 @@ namespace CasualtiesUnescaped
                 if (!_failed)
                 {
                     _failed = true;
-                    CasualtiesUnescapedPlugin.LogSource?.LogError(
-                        $"Casualties Unescaped: reading rain or water failed: {exception}");
+                    CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: reading rain or water failed: {exception}");
                 }
             }
         }
@@ -143,15 +142,13 @@ namespace CasualtiesUnescaped
 
         private static bool IsOpen(Vector3 from)
         {
-            return !Physics.Raycast(from, Vector3.up, RoofReach, LayersMaskController.HighPolyWithTerrainMask,
-                QueryTriggerInteraction.Ignore);
+            return !Physics.Raycast(from, Vector3.up, RoofReach, LayersMaskController.HighPolyWithTerrainMask, QueryTriggerInteraction.Ignore);
         }
 
         private static float DepthAt(Vector3 feet)
         {
             int water = 1 << LayersMaskController.WaterLayer;
-            return Physics.Raycast(feet + Vector3.up * WaterProbe, Vector3.down, out RaycastHit hit, WaterProbe, water,
-                QueryTriggerInteraction.Collide)
+            return Physics.Raycast(feet + Vector3.up * WaterProbe, Vector3.down, out RaycastHit hit, WaterProbe, water, QueryTriggerInteraction.Collide)
                 ? Mathf.Max(0f, hit.point.y - feet.y)
                 : 0f;
         }

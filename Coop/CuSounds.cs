@@ -9,10 +9,8 @@ namespace CasualtiesUnescaped.Coop
     {
         internal static readonly string[] Shared =
         {
-            "vomit1.ogg", "vomit2.ogg",
-            "bodyFall1.ogg", "bodyFall2.ogg", "bodyFall3.ogg", "bodyFall4.ogg", "bodyFall5.ogg",
-            "BoneBreak1.ogg", "BoneBreak2.ogg", "BoneBreak3.ogg", "dislocation.ogg",
-            "glass.ogg", "glassshard.ogg", "stretch.ogg"
+            "vomit1.ogg", "vomit2.ogg", "bodyFall1.ogg", "bodyFall2.ogg", "bodyFall3.ogg", "bodyFall4.ogg", "bodyFall5.ogg", "BoneBreak1.ogg", "BoneBreak2.ogg",
+            "BoneBreak3.ogg", "dislocation.ogg", "glass.ogg", "glassshard.ogg", "stretch.ogg"
         };
 
         internal static int IndexOf(string file)

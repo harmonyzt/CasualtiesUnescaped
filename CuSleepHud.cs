@@ -28,18 +28,9 @@ namespace CasualtiesUnescaped
         /// <summary>C:U's heartCurveNormal: time, value, slope in, slope out.</summary>
         private static readonly float[,] HeartKeys =
         {
-            { -0.1f, 0f, 0f, 1.2354f },
-            { -0.0059f, 0.1162f, -0.0158f, -0.3782f },
-            { 0.164f, -0.2316f, -0.0574f, 28.8334f },
-            { 0.2854f, 0.9988f, -0.3685f, -0.1441f },
-            { 0.372f, -0.6999f, 0.3191f, -0.2658f },
-            { 0.4413f, -0.2915f, 7.3257f, 2.5289f },
-            { 0.5197f, -0.2318f, 0.715f, 1.1037f },
-            { 0.5627f, 0.0882f, 13.4437f, 7.3852f },
-            { 0.6199f, 0.2699f, 0.9852f, 0.3543f },
-            { 0.7046f, 0.1489f, -2.3697f, -1.8848f },
-            { 0.8602f, -0.0407f, -0.1901f, 0f },
-            { 1f, 0f, 0.291f, 0f }
+            { -0.1f, 0f, 0f, 1.2354f }, { -0.0059f, 0.1162f, -0.0158f, -0.3782f }, { 0.164f, -0.2316f, -0.0574f, 28.8334f }, { 0.2854f, 0.9988f, -0.3685f, -0.1441f },
+            { 0.372f, -0.6999f, 0.3191f, -0.2658f }, { 0.4413f, -0.2915f, 7.3257f, 2.5289f }, { 0.5197f, -0.2318f, 0.715f, 1.1037f }, { 0.5627f, 0.0882f, 13.4437f, 7.3852f },
+            { 0.6199f, 0.2699f, 0.9852f, 0.3543f }, { 0.7046f, 0.1489f, -2.3697f, -1.8848f }, { 0.8602f, -0.0407f, -0.1901f, 0f }, { 1f, 0f, 0.291f, 0f }
         };
 
         private static readonly Color DyingColor = new Color(1f, 0.08f, 0.08f, 1f);
@@ -185,8 +176,7 @@ namespace CasualtiesUnescaped
             _group.interactable = false;
             _group.blocksRaycasts = false;
 
-            string path = Path.Combine(Path.GetDirectoryName(typeof(CuSleepHud).Assembly.Location) ?? string.Empty,
-                "Resources", "Hud", "sleepcircle.png");
+            string path = Path.Combine(Path.GetDirectoryName(typeof(CuSleepHud).Assembly.Location) ?? string.Empty, "Resources", "Hud", "sleepcircle.png");
             _ringTexture = NewTexture(2, 2);
             if (!_ringTexture.LoadImage(File.ReadAllBytes(path)))
             {
@@ -194,8 +184,7 @@ namespace CasualtiesUnescaped
             }
 
             _ringTexture.filterMode = FilterMode.Point;
-            _ringSprite = Sprite.Create(_ringTexture, new Rect(0f, 0f, _ringTexture.width, _ringTexture.height),
-                new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
+            _ringSprite = Sprite.Create(_ringTexture, new Rect(0f, 0f, _ringTexture.width, _ringTexture.height), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
             _ringSprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
             _ring = NewChild("Ring", RingSize, RingSize, 0f).AddComponent<Image>();
@@ -329,9 +318,7 @@ namespace CasualtiesUnescaped
             float t = Mathf.Clamp01((time - HeartKeys[i, 0]) / width);
             float t2 = t * t;
             float t3 = t2 * t;
-            return (2f * t3 - 3f * t2 + 1f) * HeartKeys[i, 1]
-                   + (t3 - 2f * t2 + t) * width * HeartKeys[i, 3]
-                   + (3f * t2 - 2f * t3) * HeartKeys[i + 1, 1]
+            return (2f * t3 - 3f * t2 + 1f) * HeartKeys[i, 1] + (t3 - 2f * t2 + t) * width * HeartKeys[i, 3] + (3f * t2 - 2f * t3) * HeartKeys[i + 1, 1]
                    + (t3 - t2) * width * HeartKeys[i + 1, 2];
         }
     }

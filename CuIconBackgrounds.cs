@@ -142,8 +142,7 @@ namespace CasualtiesUnescaped
             }
 
             texture.Apply(false);
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, InsideSize, InsideSize), new Vector2(0.5f, 0.5f),
-                100f, 0u, SpriteMeshType.FullRect);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, InsideSize, InsideSize), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
         }
@@ -156,8 +155,7 @@ namespace CasualtiesUnescaped
             }
 
             _loaded = true;
-            string folder = Path.Combine(
-                Path.GetDirectoryName(typeof(CuIconBackgrounds).Assembly.Location) ?? string.Empty, "Resources", "Moods");
+            string folder = Path.Combine(Path.GetDirectoryName(typeof(CuIconBackgrounds).Assembly.Location) ?? string.Empty, "Resources", "Moods");
             for (int i = 0; i < Count; i++)
             {
                 string path = Path.Combine(folder, $"mood{i + 1}.png");
@@ -172,8 +170,7 @@ namespace CasualtiesUnescaped
                     texture.filterMode = FilterMode.Point;
                     texture.wrapMode = TextureWrapMode.Clamp;
                     texture.hideFlags = HideFlags.HideAndDontSave;
-                    Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                        new Vector2(0.5f, 0.5f), 100f);
+                    Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
                     sprite.hideFlags = HideFlags.HideAndDontSave;
                     _sprites[i] = sprite;
 

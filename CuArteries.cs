@@ -12,15 +12,11 @@ namespace CasualtiesUnescaped
     /// </summary>
     internal sealed class CuArteries
     {
-        internal static readonly EBodyPart[] Limbs =
-        {
-            EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
-        };
+        internal static readonly EBodyPart[] Limbs = { EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg };
 
-        private const EDamageType Sharp = EDamageType.Bullet | EDamageType.Sniper | EDamageType.SniperBlackDivision
-                                          | EDamageType.MachineGunner | EDamageType.Btr | EDamageType.GrenadeFragment
-                                          | EDamageType.Explosion | EDamageType.Landmine | EDamageType.Artillery
-                                          | EDamageType.ThermobaricExplosion | EDamageType.Melee;
+        private const EDamageType Sharp = EDamageType.Bullet | EDamageType.Sniper | EDamageType.SniperBlackDivision | EDamageType.MachineGunner | EDamageType.Btr
+                                          | EDamageType.GrenadeFragment | EDamageType.Explosion | EDamageType.Landmine | EDamageType.Artillery | EDamageType.ThermobaricExplosion
+                                          | EDamageType.Melee;
 
         // Chances, given a heavy bleed.
         private const float SharpChance = 0.1f;
@@ -30,6 +26,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Another hit into a limb that already bleeds heavily.</summary>
         private const float AgainShare = 0.5f;
+
         private const float AgainDamage = 15f;
 
         /// <summary>The bleed may start a little before or after the damage.</summary>

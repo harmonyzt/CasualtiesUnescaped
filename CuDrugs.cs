@@ -42,46 +42,45 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>By template id. An injector that is not listed counts as a stimulant.</summary>
-        private static readonly Dictionary<string, (Kind Kind, float Amount)> Items =
-            new Dictionary<string, (Kind, float)>
-            {
-                ["544fb3f34bdc2d03748b456a"] = (Kind.Opioid, 40f), // Morphine
-                ["637b620db7afa97bfc3d7009"] = (Kind.Opioid, 28f), // Trimadol
+        private static readonly Dictionary<string, (Kind Kind, float Amount)> Items = new Dictionary<string, (Kind, float)>
+        {
+            ["544fb3f34bdc2d03748b456a"] = (Kind.Opioid, 40f), // Morphine
+            ["637b620db7afa97bfc3d7009"] = (Kind.Opioid, 28f), // Trimadol
 
-                ["544fb37f4bdc2dee738b4567"] = (Kind.Pills, 25f), // Analgin
-                [CuStims.Ibuprofen] = (Kind.Pills, 30f), // Ibuprofen
+            ["544fb37f4bdc2dee738b4567"] = (Kind.Pills, 25f), // Analgin
+            [CuStims.Ibuprofen] = (Kind.Pills, 30f), // Ibuprofen
 
-                [CuStims.Adrenaline] = (Kind.Epinephrine, 120f), // Adrenaline
+            [CuStims.Adrenaline] = (Kind.Epinephrine, 120f), // Adrenaline
 
-                [CuStims.Obdolbos] = (Kind.StrongStimulant, 240f), // Obdolbos
-                ["637b60c3b7afa97bfc3d7001"] = (Kind.StrongStimulant, 240f), // Obdolbos 2
+            [CuStims.Obdolbos] = (Kind.StrongStimulant, 240f), // Obdolbos
+            ["637b60c3b7afa97bfc3d7001"] = (Kind.StrongStimulant, 240f), // Obdolbos 2
 
-                ["5c0e531286f7747fa54205c2"] = (Kind.Stimulant, 180f), // SJ1
-                [CuStims.Sj6] = (Kind.Stimulant, 180f), // SJ6
-                ["5fca13ca637ee0341a484f46"] = (Kind.Stimulant, 180f), // SJ9
-                [CuStims.Sj12] = (Kind.Stimulant, 180f), // SJ12
-                ["5ed5160a87bb8443d10680b5"] = (Kind.Stimulant, 180f), // Meldonin
-                ["5ed51652f6c34d2cc26336a1"] = (Kind.Stimulant, 180f), // M.U.L.E.
-                ["637b6179104668754b72f8f5"] = (Kind.Stimulant, 180f), // PNB
-                ["66507eabf5ddb0818b085b68"] = (Kind.Stimulant, 180f), // 2A2-(b-TG)
-                ["5ed515c8d380ab312177c0fa"] = (Kind.Stimulant, 180f), // 3-(b-TG)
-                ["5ed515e03a40a50460332579"] = (Kind.Stimulant, 180f), // L1
+            ["5c0e531286f7747fa54205c2"] = (Kind.Stimulant, 180f), // SJ1
+            [CuStims.Sj6] = (Kind.Stimulant, 180f), // SJ6
+            ["5fca13ca637ee0341a484f46"] = (Kind.Stimulant, 180f), // SJ9
+            [CuStims.Sj12] = (Kind.Stimulant, 180f), // SJ12
+            ["5ed5160a87bb8443d10680b5"] = (Kind.Stimulant, 180f), // Meldonin
+            ["5ed51652f6c34d2cc26336a1"] = (Kind.Stimulant, 180f), // M.U.L.E.
+            ["637b6179104668754b72f8f5"] = (Kind.Stimulant, 180f), // PNB
+            ["66507eabf5ddb0818b085b68"] = (Kind.Stimulant, 180f), // 2A2-(b-TG)
+            ["5ed515c8d380ab312177c0fa"] = (Kind.Stimulant, 180f), // 3-(b-TG)
+            ["5ed515e03a40a50460332579"] = (Kind.Stimulant, 180f), // L1
 
-                ["5c0e530286f7747fa1419862"] = (Kind.Medicine, 120f), // Propital
-                ["5c0e534186f7747fa1419867"] = (Kind.Medicine, 120f), // eTG-change
-                [Zagustin] = (Kind.Medicine, 120f),
-                [CuClots.Ahf1M] = (Kind.Medicine, 120f), // AHF1-M
-                [CuClots.Perfotoran] = (Kind.Medicine, 120f), // Perfotoran
-                ["5fca138c2a7b221b2852a5c6"] = (Kind.Antidote, 25f), // xTG-12
-                ["5ed515ece452db0eb56fc028"] = (Kind.Medicine, 120f), // P22
+            ["5c0e530286f7747fa1419862"] = (Kind.Medicine, 120f), // Propital
+            ["5c0e534186f7747fa1419867"] = (Kind.Medicine, 120f), // eTG-change
+            [Zagustin] = (Kind.Medicine, 120f),
+            [CuClots.Ahf1M] = (Kind.Medicine, 120f), // AHF1-M
+            [CuClots.Perfotoran] = (Kind.Medicine, 120f), // Perfotoran
+            ["5fca138c2a7b221b2852a5c6"] = (Kind.Antidote, 25f), // xTG-12
+            ["5ed515ece452db0eb56fc028"] = (Kind.Medicine, 120f), // P22
 
-                ["5751496424597720a27126da"] = (Kind.Caffeine, 900f), // Hot Rod
-                ["5751435d24597720a27126d1"] = (Kind.Caffeine, 900f), // Max Energy
-                ["60b0f93284c20f0feb453da7"] = (Kind.Caffeine, 600f), // RatCola
-                ["57514643245977207f2c2d09"] = (Kind.Caffeine, 300f), // TarCola
+            ["5751496424597720a27126da"] = (Kind.Caffeine, 900f), // Hot Rod
+            ["5751435d24597720a27126d1"] = (Kind.Caffeine, 900f), // Max Energy
+            ["60b0f93284c20f0feb453da7"] = (Kind.Caffeine, 600f), // RatCola
+            ["57514643245977207f2c2d09"] = (Kind.Caffeine, 300f), // TarCola
 
-                ["575146b724597720a27126d5"] = (Kind.Milk, 180f) // Pack of milk
-            };
+            ["575146b724597720a27126d5"] = (Kind.Milk, 180f) // Pack of milk
+        };
 
         /// <summary>The one item in Tarkov that stops bleeding from the inside.</summary>
         internal const string Zagustin = "5c0e533786f7747fa23f4d47";

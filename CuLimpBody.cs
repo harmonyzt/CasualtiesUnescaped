@@ -184,8 +184,7 @@ namespace CasualtiesUnescaped
             Vector3 from = _pelvis != null ? Vector3.Lerp(_pelvis.position, _head.position, 0.6f) : _head.position;
             Vector3 way = eyes - from;
             float length = way.magnitude;
-            if (length > 0.01f && Physics.SphereCast(from, CameraRadius, way / length, out RaycastHit hit, length,
-                    _solidMask, QueryTriggerInteraction.Ignore))
+            if (length > 0.01f && Physics.SphereCast(from, CameraRadius, way / length, out RaycastHit hit, length, _solidMask, QueryTriggerInteraction.Ignore))
             {
                 eyes = from + way / length * hit.distance;
             }
@@ -335,9 +334,8 @@ namespace CasualtiesUnescaped
             _lastHeadHeight = height;
 
             EPlayerState state = player.CurrentStateName;
-            bool posed = state != EPlayerState.Transit2Prone
-                         && (!movement.IsInPronePose || state == EPlayerState.ProneIdle || state == EPlayerState.ProneMove)
-                         && !player.BodyAnimatorCommon.IsInTransition(movement.PlayerAnimator.BaseLayer);
+            bool posed = state != EPlayerState.Transit2Prone && (!movement.IsInPronePose || state == EPlayerState.ProneIdle || state == EPlayerState.ProneMove)
+                                                             && !player.BodyAnimatorCommon.IsInTransition(movement.PlayerAnimator.BaseLayer);
             _calm = posed && moved <= CalmHeadSpeed * Time.deltaTime ? _calm + Time.deltaTime : 0f;
             return _calm >= SettleCalm;
         }
@@ -585,9 +583,7 @@ namespace CasualtiesUnescaped
             }
 
             string state = player.CurrentStateName.ToString();
-            return state.StartsWith("Climb", StringComparison.Ordinal) || state.StartsWith("Vaulting", StringComparison.Ordinal)
-                ? "climbing"
-                : null;
+            return state.StartsWith("Climb", StringComparison.Ordinal) || state.StartsWith("Vaulting", StringComparison.Ordinal) ? "climbing" : null;
         }
 
         private static bool HandsEmpty(Player player)
@@ -616,8 +612,7 @@ namespace CasualtiesUnescaped
             IAnimator body = player.BodyAnimatorCommon;
             if (movement.IsInPronePose)
             {
-                if (movement.States.TryGetValue(EPlayerState.ProneIdle, out BaseMovementState prone)
-                    && prone != null && prone.AnimatorStateHash != 0)
+                if (movement.States.TryGetValue(EPlayerState.ProneIdle, out BaseMovementState prone) && prone != null && prone.AnimatorStateHash != 0)
                 {
                     body.Play(prone.AnimatorStateHash, movement.PlayerAnimator.BaseLayer, 0f);
                 }
@@ -638,8 +633,7 @@ namespace CasualtiesUnescaped
         {
             Player player = _player;
             PlayerPoolObject pool = player.GetComponent<PlayerPoolObject>();
-            if (pool == null || pool.RigidbodySpawners == null || pool.JointSpawners == null
-                || pool.RigidbodySpawners.Length == 0)
+            if (pool == null || pool.RigidbodySpawners == null || pool.JointSpawners == null || pool.RigidbodySpawners.Length == 0)
             {
                 throw new InvalidOperationException("the player has no ragdoll parts");
             }
@@ -667,10 +661,9 @@ namespace CasualtiesUnescaped
             _nothing ??= (Il2CppSystem.Action)new Action(() => { });
 
             // Not put to sleep: that coroutine would end the simulation and never tell us.
-            _ragdoll = new CorpseRagdoll(pool.RigidbodySpawners, pool.JointSpawners, pool.PlayerRigidbodySleepHierarchy,
-                velocity, EFTHardSettings.Instance.CorpseMaxDepenetrationVelocity,
-                falling.HasValue ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.Discrete,
-                player, _neverStill, player.PlayerBody, _alwaysVisible, _nothing, true, false);
+            _ragdoll = new CorpseRagdoll(pool.RigidbodySpawners, pool.JointSpawners, pool.PlayerRigidbodySleepHierarchy, velocity,
+                EFTHardSettings.Instance.CorpseMaxDepenetrationVelocity, falling.HasValue ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.Discrete, player,
+                _neverStill, player.PlayerBody, _alwaysVisible, _nothing, true, false);
 
             _pelvis = pelvis;
             if (falling.HasValue)
@@ -831,8 +824,7 @@ namespace CasualtiesUnescaped
         {
             if (!FindPlace(out Vector3 ground))
             {
-                if (UnityEngine.AI.NavMesh.SamplePosition(_pelvis.position, out UnityEngine.AI.NavMeshHit near, NavMeshReach,
-                        UnityEngine.AI.NavMesh.AllAreas))
+                if (UnityEngine.AI.NavMesh.SamplePosition(_pelvis.position, out UnityEngine.AI.NavMeshHit near, NavMeshReach, UnityEngine.AI.NavMesh.AllAreas))
                 {
                     ground = near.position + Vector3.up * 0.03f;
                 }
@@ -864,8 +856,7 @@ namespace CasualtiesUnescaped
                     for (int i = 0; i < ways; i++)
                     {
                         Vector3 near = pelvis + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * distance;
-                        if ((distance <= 0f || !Physics.Linecast(pelvis, near, _solidMask, QueryTriggerInteraction.Ignore))
-                            && TryStand(near, pelvis, height, out ground))
+                        if ((distance <= 0f || !Physics.Linecast(pelvis, near, _solidMask, QueryTriggerInteraction.Ignore)) && TryStand(near, pelvis, height, out ground))
                         {
                             return true;
                         }
@@ -1029,8 +1020,7 @@ namespace CasualtiesUnescaped
 
                 foreach (Collider collider in boneObject.GetComponents<Collider>())
                 {
-                    if (capsule == null || collider == null || collider == capsule
-                        || Physics.GetIgnoreCollision(collider, capsule))
+                    if (capsule == null || collider == null || collider == capsule || Physics.GetIgnoreCollision(collider, capsule))
                     {
                         continue;
                     }
@@ -1139,9 +1129,8 @@ namespace CasualtiesUnescaped
 
         private static bool CollidesWithWorld(int layer)
         {
-            return layer >= 0
-                   && !Physics.GetIgnoreLayerCollision(layer, LayerMask.NameToLayer("Terrain"))
-                   && !Physics.GetIgnoreLayerCollision(layer, LayerMask.NameToLayer("LowPolyCollider"));
+            return layer >= 0 && !Physics.GetIgnoreLayerCollision(layer, LayerMask.NameToLayer("Terrain"))
+                              && !Physics.GetIgnoreLayerCollision(layer, LayerMask.NameToLayer("LowPolyCollider"));
         }
 
         /// <summary>Stands the player where the body lies, or as near to it as there is room.</summary>
@@ -1171,8 +1160,7 @@ namespace CasualtiesUnescaped
         private bool TryStand(Vector3 near, Vector3 from, float height, out Vector3 ground)
         {
             ground = near;
-            if (!Physics.Raycast(near + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 2f, _solidMask,
-                    QueryTriggerInteraction.Ignore) || hit.normal.y < 0.6f)
+            if (!Physics.Raycast(near + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 2f, _solidMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.6f)
             {
                 return false;
             }
@@ -1193,8 +1181,7 @@ namespace CasualtiesUnescaped
                 {
                     if (pose.Bone != null)
                     {
-                        poses.Add(new KeyValuePair<Transform, Pose>(pose.Bone,
-                            new Pose(pose.Bone.position, pose.Bone.rotation)));
+                        poses.Add(new KeyValuePair<Transform, Pose>(pose.Bone, new Pose(pose.Bone.position, pose.Bone.rotation)));
                     }
                 }
             });

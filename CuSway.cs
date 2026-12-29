@@ -41,17 +41,17 @@ namespace CasualtiesUnescaped
 
             try
             {
-                if (player.IsInventoryOpened || Cursor.lockState != CursorLockMode.Locked || CuLimpBody.Unsuitable(player) != null
-                    || player.MovementContext.IsInMountedState || player.MovementContext.IsAxesIgnored)
+                if (player.IsInventoryOpened || Cursor.lockState != CursorLockMode.Locked || CuLimpBody.Unsuitable(player) != null || player.MovementContext.IsInMountedState
+                    || player.MovementContext.IsAxesIgnored)
                 {
                     return;
                 }
 
                 // Different paces, so that it never repeats in a way you could learn.
                 _time += Time.deltaTime;
-                Vector2 wanted = degrees <= 0f ? Vector2.zero : degrees * new Vector2(
-                    0.65f * Mathf.Sin(_time * 0.83f) + 0.35f * Mathf.Sin(_time * 1.71f),
-                    0.4f * Mathf.Sin(_time * 1.13f) + 0.2f * Mathf.Sin(_time * 0.47f));
+                Vector2 wanted = degrees <= 0f
+                    ? Vector2.zero
+                    : degrees * new Vector2(0.65f * Mathf.Sin(_time * 0.83f) + 0.35f * Mathf.Sin(_time * 1.71f), 0.4f * Mathf.Sin(_time * 1.13f) + 0.2f * Mathf.Sin(_time * 0.47f));
                 Vector2 step = Vector2.ClampMagnitude(wanted - _offset, MostStep);
                 _offset += step;
                 player.Rotate(step, true);

@@ -4,18 +4,16 @@ using UnityEngine;
 namespace CasualtiesUnescaped
 {
     /// <summary>
-    /// C:U's Vomiter
+    /// C:U's Vomiter. There blood comes up from internal bleeding alone, here it is the blood in your lungs.
     /// </summary>
     internal sealed class CuVomit
     {
         private const float FoodAt = 90f;
-        private const float BloodAt = 30f;
         internal const float BuildUpSeconds = 5f;
         private const float RecoverSeconds = 3f;
         private const float MaxExtraPause = 30f;
 
         private float _food;
-        private float _blood;
         private float _buildUp = -1f;
         private float _recover;
         private float _pause;
@@ -37,12 +35,11 @@ namespace CasualtiesUnescaped
         internal bool IsBlood => _isBlood;
 
         /// <summary>You nearly black out while it builds up.</summary>
-        internal float ConsciousnessCap =>
-            _buildUp < 0f ? 100f : Mathf.Max(35f, 100f - _buildUp * (_isBlood ? 10f : 13.5f));
+        internal float ConsciousnessCap => _buildUp < 0f ? 100f : Mathf.Max(35f, 100f - _buildUp * (_isBlood ? 10f : 13.5f));
 
         internal void Reset()
         {
-            _food = _blood = _recover = _pause = _power = 0f;
+            _food = _recover = _pause = _power = 0f;
             _buildUp = -1f;
             _isBlood = _lastWasBlood = _wanted = _urgent = false;
         }
@@ -85,7 +82,6 @@ namespace CasualtiesUnescaped
             _food += dt * sickness * (sickness > 50f ? 0.01f : 0.0025f);
             _food += Mathf.Clamp(-v.Drugs.Opioid, 0f, 25f) * 0.02f * dt;
             _food = Mathf.Min(_food, FoodAt);
-            _blood = Mathf.Min(_blood + dt * v.InternalBleeding * 0.01f, BloodAt);
             _pause = Mathf.Max(0f, _pause - dt);
 
             if (_buildUp >= 0f)
@@ -99,9 +95,8 @@ namespace CasualtiesUnescaped
                 _buildUp = -1f;
                 _recover = RecoverSeconds;
                 ComeOut(v);
-                _pause = RecoverSeconds + minimumPause
-                         + UnityEngine.Random.value * Mathf.Min(MaxExtraPause, minimumPause / 3f);
-                play(UnityEngine.Random.value < 0.5f ? "vomit1.ogg" : "vomit2.ogg", 0.6f);
+                _pause = RecoverSeconds + minimumPause + UnityEngine.Random.value * Mathf.Min(MaxExtraPause, minimumPause / 3f);
+                play(UnityEngine.Random.value < 0.5f ? "vomit1.ogg" : "vomit2.ogg", 0.8f);
                 return true;
             }
 
@@ -112,7 +107,7 @@ namespace CasualtiesUnescaped
             }
 
             bool food = _urgent || _wanted || _food >= FoodAt;
-            bool blood = _blood >= BloodAt;
+            bool blood = v.LungBlood >= CuVitals.LungsOverflow;
             if (!food && !blood)
             {
                 return false;
@@ -120,11 +115,7 @@ namespace CasualtiesUnescaped
 
             // Both waiting: they take turns
             blood = blood && !_urgent && (!food || !_lastWasBlood);
-            if (blood)
-            {
-                _blood = 0f;
-            }
-            else
+            if (!blood)
             {
                 _wanted = _urgent = false;
                 _food = 0f;
@@ -147,6 +138,7 @@ namespace CasualtiesUnescaped
             v.Blood.LoseBlood(1f);
             if (_isBlood)
             {
+                v.ThrowUpLungBlood();
                 v.Happiness = Mathf.Max(-100f, v.Happiness - 0.8f);
                 v.ChangeThirst(-1f);
                 return;

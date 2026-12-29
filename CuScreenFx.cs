@@ -75,34 +75,49 @@ namespace CasualtiesUnescaped
         // Optional inputs. The defaults are healthy, so these effects stay off until something sets them.
         /// <summary>Body temperature in C. Ice shows below 34, heat above 38.5.</summary>
         internal float Temperature = 37f;
+
         /// <summary>0 to 100.</summary>
         internal float Sickness;
+
         /// <summary>100 is fully awake. Lower blurs the view, and below 70 it also darkens.</summary>
         internal float Consciousness = 100f;
+
         /// <summary>0 is awake, 1 is asleep or knocked out.</summary>
         internal float Sleep;
+
         /// <summary>C:U's opiate reception: above zero drugged, below zero in withdrawal.</summary>
         internal float Opioid;
+
         /// <summary>On hard stimulants. Colours slowly get louder.</summary>
         internal bool Stimulated;
+
         /// <summary>Hollow: most of the colour is gone.</summary>
         internal bool Hollow;
+
         /// <summary>100 is healthy. Lower doubles the view, shifts and splits its colours and stains it.</summary>
         internal float Brain = 100f;
+
         /// <summary>0 to 1, how much of the brain damage look is shown.</summary>
         internal float BrainVision = 1f;
+
         /// <summary>The low mood look begins below this and is complete at -100.</summary>
         internal float LowMoodStart = -40f;
+
         /// <summary>Both eyes gone: only what is close can be made out.</summary>
         internal bool Blind;
+
         /// <summary>One eye gone: -1 the left, 1 the right, 0 none.</summary>
         internal int LostEye;
+
         /// <summary>Metres until it is black for the blind.</summary>
         internal float BlindRange = 15f;
+
         /// <summary>0 to 1, dirt thrown onto the lens by a blast. Whoever sets it also fades it.</summary>
         internal float Dirt;
+
         /// <summary>0 to 1, how far a drunk sees two of everything. Whoever sets it also fades it.</summary>
         internal float DoubleVision;
+
         /// <summary>Left and right are swapped. Works at any effect strength.</summary>
         internal bool Mirror;
 
@@ -153,6 +168,7 @@ namespace CasualtiesUnescaped
                     if (texture == null) _log.LogWarning("Screen effects: texture missing: " + name);
                     else texture.hideFlags = HideFlags.HideAndDontSave;
                 }
+
                 _hasPasses = material.passCount >= 3;
                 _hasBlindPass = material.passCount >= 4;
                 _hasDirtPass = material.passCount >= 5;
@@ -234,10 +250,9 @@ namespace CasualtiesUnescaped
             _eyesClosed = Mathf.MoveTowards(_eyesClosed, sleep, dt * 0.4f);
 
             _opioid = Smooth(_opioid, inRaid ? Opioid : 0f, dt, 0.05f);
-            _saturation = !inRaid ? 1f
-                : Hollow ? Mathf.MoveTowards(_saturation, HollowColours, dt * HollowPerSecond)
-                : _saturation < 1f ? Mathf.MoveTowards(_saturation, 1f, dt * HollowPerSecond)
-                : Mathf.MoveTowards(_saturation, Stimulated ? LoudColours : 1f, dt * LoudPerSecond);
+            _saturation = !inRaid ? 1f :
+                Hollow ? Mathf.MoveTowards(_saturation, HollowColours, dt * HollowPerSecond) :
+                _saturation < 1f ? Mathf.MoveTowards(_saturation, 1f, dt * HollowPerSecond) : Mathf.MoveTowards(_saturation, Stimulated ? LoudColours : 1f, dt * LoudPerSecond);
             _stepsChanged |= SetBrainAndDrugs();
             _blind = inRaid ? Mathf.MoveTowards(_blind, Blind ? 1f : 0f, dt) : 0f;
             bool blind = _hasBlindPass && _blind * _strength > 0f;
@@ -268,9 +283,8 @@ namespace CasualtiesUnescaped
             float start = Mathf.Clamp(LowMoodStart, -99f, 0f);
             float insanity = Mathf.Clamp01((start - _mood) / (100f + start));
 
-            bool visible = moves || _strength > 0f
-                && (_pain > 0f || insanity > 0f || _frost > 0f || _heat > 0f || _sickness > 0f || _blur > 0f
-                    || _black > 0f || _eyesClosed > 0f || _drawDamaged || _drawDrugged || _drawBlind || _drawDirt || _drawDouble || _drawHalfBlind);
+            bool visible = moves || _strength > 0f && (_pain > 0f || insanity > 0f || _frost > 0f || _heat > 0f || _sickness > 0f || _blur > 0f || _black > 0f || _eyesClosed > 0f
+                                                       || _drawDamaged || _drawDrugged || _drawBlind || _drawDirt || _drawDouble || _drawHalfBlind);
             Attach(visible ? RaidCamera() : null);
             if (_camera == null) return;
             if (moves || !_recordedPlain || _stepsChanged)
@@ -375,6 +389,7 @@ namespace CasualtiesUnescaped
                 _commands.name = "CuScreenFx";
                 Record(false, 0f);
             }
+
             camera.AddCommandBuffer(DrawPoint, _commands);
         }
 

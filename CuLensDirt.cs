@@ -9,11 +9,13 @@ namespace CasualtiesUnescaped
     {
         /// <summary>A blast throws dirt this many times further than its fragments and pressure reach.</summary>
         private const float ReachFactor = 2.5f;
+
         private const float LeastReach = 8f;
         private const float MostReach = 30f;
 
         /// <summary>Cosine of half the angle that counts as in view: 55 degrees to each side.</summary>
         private const float ViewCosine = 0.57f;
+
         private const float RisePerSecond = 6f;
 
         /// <summary>The second half of the time is spent fading.</summary>
@@ -67,8 +69,7 @@ namespace CasualtiesUnescaped
         internal static bool BehindWall(Vector3 eye, Vector3 position)
         {
             LayerMask walls = LayersMaskController.HighPolyWithTerrainMask;
-            return Physics.Linecast(eye, position + Vector3.up * 0.3f, walls)
-                   && Physics.Linecast(eye, position + Vector3.up * 1.2f, walls);
+            return Physics.Linecast(eye, position + Vector3.up * 0.3f, walls) && Physics.Linecast(eye, position + Vector3.up * 1.2f, walls);
         }
 
         internal void Tick(float deltaTime)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using EFT;
 using EFT.UI;
 using EFT.UI.Health;
 using Il2CppInterop.Runtime;
@@ -87,7 +86,10 @@ namespace CasualtiesUnescaped
 
             if (shown == null)
             {
-                shown = new Shown { Image = image };
+                shown = new Shown
+                {
+                    Image = image
+                };
                 _shown[image.Pointer] = shown;
             }
 

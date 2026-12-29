@@ -137,10 +137,12 @@ namespace CasualtiesUnescaped.Effects
 
         /// <summary>Mild ones that came while the health panel was closed. They play once it is back.</summary>
         private readonly Dictionary<Type, IHealthEffect> _held = new Dictionary<Type, IHealthEffect>();
+
         private readonly List<Type> _heldTypes = new List<Type>();
 
         /// <summary>The deadly ones that are up right now.</summary>
         private readonly Dictionary<Type, IHealthEffect> _looping = new Dictionary<Type, IHealthEffect>();
+
         private CharacterHealthPanel _panel;
         private float _nextSearch;
         private bool _rowShows;
@@ -253,8 +255,7 @@ namespace CasualtiesUnescaped.Effects
         }
 
         /// <summary>Call right after an effect was added. <paramref name="worse"/> is false while recovering.</summary>
-        internal void Announce(Type effectType, IHealthEffect effect, bool worse, CuSeverityMode mode,
-            bool inventoryOpen)
+        internal void Announce(Type effectType, IHealthEffect effect, bool worse, CuSeverityMode mode, bool inventoryOpen)
         {
             if (effect == null || mode == CuSeverityMode.Off || !Styles.TryGetValue(effectType, out Style style))
             {

@@ -74,8 +74,7 @@ namespace CasualtiesUnescaped
             {
                 Pressure = Mathf.Min(100f, Pressure + BleedAgain);
             }
-            else if (_bleed != Bleed.Hidden && UnityEngine.Random.value < Mathf.InverseLerp(BleedFrom, MostJolt, strength)
-                     * BleedChance * config.BrainBleedChance.Value)
+            else if (_bleed != Bleed.Hidden && UnityEngine.Random.value < Mathf.InverseLerp(BleedFrom, MostJolt, strength) * BleedChance * config.BrainBleedChance.Value)
             {
                 _bleed = Bleed.Hidden;
                 _timer = UnityEngine.Random.Range(FewestLucidSeconds, MostLucidSeconds);
@@ -85,9 +84,8 @@ namespace CasualtiesUnescaped
         /// <summary>A hit to the head that nothing stopped. Blasts come through <see cref="OnBlast"/>.</summary>
         internal void OnHit(HitInfo hit, CuConfig config)
         {
-            const EDamageType solid = EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Melee | EDamageType.Sniper
-                                      | EDamageType.SniperBlackDivision | EDamageType.MachineGunner | EDamageType.Btr
-                                      | EDamageType.Blunt | EDamageType.Impact;
+            const EDamageType solid = EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Melee | EDamageType.Sniper | EDamageType.SniperBlackDivision
+                                      | EDamageType.MachineGunner | EDamageType.Btr | EDamageType.Blunt | EDamageType.Impact;
             if (hit.BodyPart == EBodyPart.Head && (hit.DamageType & solid) != 0)
             {
                 Jolt(hit.Damage * 1.6f, config);

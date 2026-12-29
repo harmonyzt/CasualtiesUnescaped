@@ -17,7 +17,7 @@ namespace CasualtiesUnescaped
     {
         internal const string PluginGuid = "com.harmonyzt.casualtiesunescaped";
         internal const string PluginName = "Casualties Unescaped";
-        internal const string PluginVersion = "1.1.1";
+        internal const string PluginVersion = "1.1.2";
 
         private const string EffectManagerGuid = "com.eft.effectmanager";
 

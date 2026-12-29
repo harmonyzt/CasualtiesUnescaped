@@ -15,6 +15,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>For an arm or leg with a light bleed: the barbs tear it open into a heavy one.</summary>
         private const float WorsenChance = 0.22f;
+
         private const float ContactSeconds = 1.5f;
         private const float WoundPause = 12f;
         private const float StandingStill = 0.25f;
@@ -92,8 +93,8 @@ namespace CasualtiesUnescaped
         /// <summary>Turns a light bleed into a heavy one. False when there is no light bleed or already a heavy one.</summary>
         internal static bool Worsen(ActiveHealthController health, EBodyPart part)
         {
-            if (EffectsManager.HasEffect<IHeavyBleeding>(health, part) || !EffectsManager.HasEffect<ILightBleeding>(health, part)
-                || !EffectsManager.ApplyBleed(health, part, true) || !EffectsManager.HasEffect<IHeavyBleeding>(health, part))
+            if (EffectsManager.HasEffect<IHeavyBleeding>(health, part) || !EffectsManager.HasEffect<ILightBleeding>(health, part) || !EffectsManager.ApplyBleed(health, part, true)
+                || !EffectsManager.HasEffect<IHeavyBleeding>(health, part))
             {
                 return false;
             }

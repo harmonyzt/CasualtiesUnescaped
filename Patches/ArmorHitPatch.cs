@@ -5,12 +5,11 @@ using HarmonyLib;
 
 namespace CasualtiesUnescaped.Patches
 {
-
     [HarmonyPatch(typeof(Player), nameof(Player.ApplyDamageInfo))]
     internal static class ArmorHitPatch
     {
-        private const EDamageType Projectiles = EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Sniper
-                                                | EDamageType.SniperBlackDivision | EDamageType.MachineGunner | EDamageType.Btr;
+        private const EDamageType Projectiles = EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Sniper | EDamageType.SniperBlackDivision | EDamageType.MachineGunner
+                                                | EDamageType.Btr;
 
         private static bool _failed;
 

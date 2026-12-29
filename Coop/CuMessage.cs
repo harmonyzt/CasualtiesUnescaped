@@ -85,6 +85,7 @@ namespace CasualtiesUnescaped.Coop
 
         /// <summary>Counts the poses of one limp, since they can arrive in any order.</summary>
         internal ushort Step;
+
         internal uint Bones;
         internal CuVector Point;
         internal CuTurn[] Turns = Array.Empty<CuTurn>();
@@ -94,6 +95,7 @@ namespace CasualtiesUnescaped.Coop
 
         /// <summary>The sender shows no puddle, so everyone makes one of their own.</summary>
         internal bool OwnPuddle;
+
         internal float Half;
         internal float Angle;
         internal byte Look;
@@ -177,7 +179,10 @@ namespace CasualtiesUnescaped.Coop
             {
                 using (var reader = new BinaryReader(new MemoryStream(bytes ?? Array.Empty<byte>())))
                 {
-                    var message = new CuMessage { Kind = (CuMessageKind)reader.ReadByte() };
+                    var message = new CuMessage
+                    {
+                        Kind = (CuMessageKind)reader.ReadByte()
+                    };
                     message.ReadBody(reader);
                     return message.IsSane() ? message : null;
                 }
@@ -255,8 +260,8 @@ namespace CasualtiesUnescaped.Coop
 
         private bool IsSane()
         {
-            return float.IsFinite(Point.X) && float.IsFinite(Point.Y) && float.IsFinite(Point.Z)
-                   && float.IsFinite(Angle) && Half >= 0f && Half < 5f && Volume >= 0f && Volume <= 2f;
+            return float.IsFinite(Point.X) && float.IsFinite(Point.Y) && float.IsFinite(Point.Z) && float.IsFinite(Angle) && Half >= 0f && Half < 5f && Volume >= 0f
+                   && Volume <= 2f;
         }
 
         private static byte[] Done(BinaryWriter writer, MemoryStream stream)
@@ -324,7 +329,13 @@ namespace CasualtiesUnescaped.Coop
             }
 
             parts[largest] = MathF.Sqrt(Math.Max(0f, 1f - sum));
-            return new CuTurn { X = parts[0], Y = parts[1], Z = parts[2], W = parts[3] };
+            return new CuTurn
+            {
+                X = parts[0],
+                Y = parts[1],
+                Z = parts[2],
+                W = parts[3]
+            };
         }
     }
 }

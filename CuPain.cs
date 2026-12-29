@@ -14,8 +14,7 @@ namespace CasualtiesUnescaped
     {
         private static readonly EBodyPart[] Parts =
         {
-            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach,
-            EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
+            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
         };
 
         // Pain added at the moment of injury. Losing all of a part's health adds DamagePain.
@@ -127,8 +126,8 @@ namespace CasualtiesUnescaped
             _adrenaline = Mathf.Clamp(_adrenaline + amount, 0f, 100f);
         }
 
-        internal void Update(IHealthController health, float infection, bool moving, float headache, float chestPain,
-            float backPain, float deltaTime, bool adrenalineRising, CuConfig config)
+        internal void Update(IHealthController health, float infection, bool moving, float headache, float chestPain, float backPain, float deltaTime, bool adrenalineRising,
+            CuConfig config)
         {
             bool numbed = EffectsManager.HasPainKiller(health);
             float worst = 0f;
@@ -144,8 +143,7 @@ namespace CasualtiesUnescaped
                     Health = health.GetBodyPartHealth(part).Normalized,
                     Destroyed = health.IsBodyPartDestroyed(part),
                     Fractured = EffectsManager.IsFractured(health, part),
-                    Bleed = EffectsManager.HasEffect<IHeavyBleeding>(health, part) ? 2
-                        : EffectsManager.IsBleeding(health, part) ? 1 : 0
+                    Bleed = EffectsManager.HasEffect<IHeavyBleeding>(health, part) ? 2 : EffectsManager.IsBleeding(health, part) ? 1 : 0
                 };
 
                 float resting = Resting(now, infection);
@@ -177,8 +175,7 @@ namespace CasualtiesUnescaped
                         newPain += added;
                     }
 
-                    now.Pain = Mathf.MoveTowards(now.Pain, resting,
-                        (now.Pain > resting ? config.PainFadePerSecond.Value : RiseToRestingPerSecond) * deltaTime);
+                    now.Pain = Mathf.MoveTowards(now.Pain, resting, (now.Pain > resting ? config.PainFadePerSecond.Value : RiseToRestingPerSecond) * deltaTime);
 
                     bool leg = part == EBodyPart.LeftLeg || part == EBodyPart.RightLeg;
                     if (leg && moving && !numbed && now.Fractured && now.Pain < BrokenStepPainLimit)
@@ -193,9 +190,8 @@ namespace CasualtiesUnescaped
             }
 
             _primed = true;
-            _adrenaline = Mathf.Clamp(
-                _adrenaline + newPain * AdrenalinePerPain
-                + (adrenalineRising ? LastStandAdrenalinePerSecond : -AdrenalineLossPerSecond) * deltaTime, 0f, 100f);
+            _adrenaline = Mathf.Clamp(_adrenaline + newPain * AdrenalinePerPain + (adrenalineRising ? LastStandAdrenalinePerSecond : -AdrenalineLossPerSecond) * deltaTime, 0f,
+                100f);
             _activeAdrenaline = Mathf.MoveTowards(_activeAdrenaline, _adrenaline, AdrenalineOnsetPerSecond * deltaTime);
 
             float felt = Mathf.Max(0f, worst - _activeAdrenaline * AdrenalineReliefShare);

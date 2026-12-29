@@ -37,13 +37,23 @@ namespace CasualtiesUnescaped.Coop
             if (truce != _truce)
             {
                 _truce = truce;
-                CuCoop.Share(new CuMessage { Kind = CuMessageKind.Truce, Player = id, Flag = truce });
+                CuCoop.Share(new CuMessage
+                {
+                    Kind = CuMessageKind.Truce,
+                    Player = id,
+                    Flag = truce
+                });
             }
 
             if (silent != _silent)
             {
                 _silent = silent;
-                CuCoop.Share(new CuMessage { Kind = CuMessageKind.Voice, Player = id, Flag = silent });
+                CuCoop.Share(new CuMessage
+                {
+                    Kind = CuMessageKind.Voice,
+                    Player = id,
+                    Flag = silent
+                });
             }
 
             if (limp && !_limp)
@@ -61,7 +71,12 @@ namespace CasualtiesUnescaped.Coop
             {
                 _limp = false;
                 _bones = null;
-                CuCoop.Share(new CuMessage { Kind = CuMessageKind.BodyEnd, Player = id, Limp = _number });
+                CuCoop.Share(new CuMessage
+                {
+                    Kind = CuMessageKind.BodyEnd,
+                    Player = id,
+                    Limp = _number
+                });
             }
 
             if (_limp && _bones != null && Time.time >= _next)
@@ -94,7 +109,13 @@ namespace CasualtiesUnescaped.Coop
             {
                 Quaternion turn = all[i].rotation;
                 _last[i] = turn;
-                turns[i] = new CuTurn { X = turn.x, Y = turn.y, Z = turn.z, W = turn.w };
+                turns[i] = new CuTurn
+                {
+                    X = turn.x,
+                    Y = turn.y,
+                    Z = turn.z,
+                    W = turn.w
+                };
             }
 
             _lastPoint = _bones.Pelvis.position;

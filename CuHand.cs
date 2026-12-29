@@ -65,9 +65,8 @@ namespace CasualtiesUnescaped
             const float Step = 1f / StepsPerSecond;
             awake = Math.Clamp(awake, 0.2f, 1f);
             _time += Step;
-            var tremble = new Vector2(
-                0.6f * Wave(5.1f, 0) + 0.4f * Wave(8.3f, 1) + 0.18f * Wave(19f, 2),
-                0.6f * Wave(4.6f, 3) + 0.4f * Wave(9.1f, 4) + 0.18f * Wave(21f, 5)) * (pain * ShakePerPain * shake);
+            var tremble = new Vector2(0.6f * Wave(5.1f, 0) + 0.4f * Wave(8.3f, 1) + 0.18f * Wave(19f, 2), 0.6f * Wave(4.6f, 3) + 0.4f * Wave(9.1f, 4) + 0.18f * Wave(21f, 5))
+                          * (pain * ShakePerPain * shake);
 
             Vector2 pull = (Clamp(_target + tremble) - Place) * (Pull * awake);
             float length = pull.Length();

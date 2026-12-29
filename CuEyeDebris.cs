@@ -15,6 +15,7 @@ namespace CasualtiesUnescaped
     {
         /// <summary>Dust flies a little further than the fragments and pressure.</summary>
         private const float ReachFactor = 1.25f;
+
         private const float LeastReach = 5f;
         private const float MostReach = 14f;
 
@@ -39,10 +40,7 @@ namespace CasualtiesUnescaped
         private const float BlinkSeconds = 0.24f;
 
         // GP-5, GP-7, Avon M53A1, MSA Millennium.
-        private static readonly string[] GasMasks =
-        {
-            "5b432c305acfc40019478128", "60363c0c92ec1c31037959f5", "689b880fff8b4adc420f5b56", "6a83168651cfbe231b091a0f"
-        };
+        private static readonly string[] GasMasks = { "5b432c305acfc40019478128", "60363c0c92ec1c31037959f5", "689b880fff8b4adc420f5b56", "6a83168651cfbe231b091a0f" };
 
         internal static bool IsGasMask(string template)
         {
@@ -54,8 +52,7 @@ namespace CasualtiesUnescaped
         // Bottle of water, Aquamari, emergency ration, purified water, YMXC water.
         private static readonly string[] Water =
         {
-            "5448fee04bdc2dbc018b4567", "5c0fa877d174af02a012e1cf", "60098b1705871270cd5352a1", "5d1b33a686f7742523398398",
-            "6a3557f841667bc4bb00fea4"
+            "5448fee04bdc2dbc018b4567", "5c0fa877d174af02a012e1cf", "60098b1705871270cd5352a1", "5d1b33a686f7742523398398", "6a3557f841667bc4bb00fea4"
         };
 
         private readonly ManualLogSource _log;

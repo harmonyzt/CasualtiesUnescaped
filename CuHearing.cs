@@ -18,8 +18,8 @@ namespace CasualtiesUnescaped
         private const float NumbAbove = 20f;
         private const float NumbShare = 0.2f;
 
-        internal static float Shot(float perShot, float falloff, bool indoor, float indoorMultiplier, bool headset,
-            float headsetProtection, bool suppressed, Ammo ammo, float hearingDamage)
+        internal static float Shot(float perShot, float falloff, bool indoor, float indoorMultiplier, bool headset, float headsetProtection, bool suppressed, Ammo ammo,
+            float hearingDamage)
         {
             float damage = perShot * falloff * falloff * Energy(ammo);
             damage *= indoor ? indoorMultiplier : 1f;

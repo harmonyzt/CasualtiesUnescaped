@@ -185,7 +185,12 @@ namespace CasualtiesUnescaped
                 Image picture = holder.AddComponent<Image>();
                 picture.raycastTarget = false;
                 picture.preserveAspect = true;
-                preview = new Preview { Model = model, Color = preview?.Color ?? model.color, Picture = picture };
+                preview = new Preview
+                {
+                    Model = model,
+                    Color = preview?.Color ?? model.color,
+                    Picture = picture
+                };
                 _previews[model.Pointer] = preview;
             }
 
@@ -300,7 +305,8 @@ namespace CasualtiesUnescaped
                 }
             }
 
-            foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(Il2CppType.Of<ItemSpecificationPanel>(), FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(Il2CppType.Of<ItemSpecificationPanel>(), FindObjectsInactive.Exclude,
+                         FindObjectsSortMode.None))
             {
                 ItemSpecificationPanel window = found.TryCast<ItemSpecificationPanel>();
                 if (window != null)
@@ -356,7 +362,11 @@ namespace CasualtiesUnescaped
 
             if (shown == null)
             {
-                shown = new Shown { Image = image, Aspect = image.preserveAspect };
+                shown = new Shown
+                {
+                    Image = image,
+                    Aspect = image.preserveAspect
+                };
                 _shown[image.Pointer] = shown;
             }
 
@@ -395,7 +405,8 @@ namespace CasualtiesUnescaped
         private void SweepHealthTab(int views, int swapped)
         {
             Transform screen = null;
-            foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(Il2CppType.Of<InventoryScreenHealthPanel>(), FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (UnityEngine.Object found in UnityEngine.Object.FindObjectsByType(Il2CppType.Of<InventoryScreenHealthPanel>(), FindObjectsInactive.Exclude,
+                         FindObjectsSortMode.None))
             {
                 InventoryScreenHealthPanel panel = found.TryCast<InventoryScreenHealthPanel>();
                 if (panel != null)

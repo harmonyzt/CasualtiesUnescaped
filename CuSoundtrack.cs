@@ -149,9 +149,7 @@ namespace CasualtiesUnescaped
             }
 
             _exhausted.Keep = stamina < (_exhausted.Keep ? BreathUnready : BreathReady);
-            _exhausted.Target = _outOfBreath
-                ? Mathf.Lerp(BreathFloor, 1f, Mathf.InverseLerp(BreathStarts, BreathFull, stamina))
-                : 0f;
+            _exhausted.Target = _outOfBreath ? Mathf.Lerp(BreathFloor, 1f, Mathf.InverseLerp(BreathStarts, BreathFull, stamina)) : 0f;
         }
 
         /// <summary>Plays a short sound once. It stays decoded for the next time.</summary>
@@ -193,7 +191,12 @@ namespace CasualtiesUnescaped
             }
 
             Prepare(file);
-            _placed.Add(new PlacedCue { File = file, Volume = volume, Place = place });
+            _placed.Add(new PlacedCue
+            {
+                File = file,
+                Volume = volume,
+                Place = place
+            });
         }
 
         private void TickPlaced()
@@ -598,6 +601,7 @@ namespace CasualtiesUnescaped
 
             /// <summary>Stay decoded while silent: it is about to be needed.</summary>
             internal bool Keep;
+
             internal AudioSource Source;
             internal ClipLoader Loader;
 
@@ -652,8 +656,7 @@ namespace CasualtiesUnescaped
             internal ClipLoader(string file)
             {
                 _file = file;
-                string path = Path.Combine(
-                    Path.GetDirectoryName(typeof(CuSoundtrack).Assembly.Location) ?? string.Empty, "Resources", "Sounds", file);
+                string path = Path.Combine(Path.GetDirectoryName(typeof(CuSoundtrack).Assembly.Location) ?? string.Empty, "Resources", "Sounds", file);
                 Task.Run(() => Decode(path));
             }
 

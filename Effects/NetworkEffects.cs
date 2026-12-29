@@ -2,8 +2,7 @@ global using CuNetworkEffect = EFT.HealthSystem.NetworkHealthController.Effect;
 using CasualtiesUnescaped.Effects;
 using EFT.HealthSystem;
 
-// Fika mirrors. Every mirrored effect needs the same class name and marker
-// interface as its active counterpart; EFTEffectManager validates both.
+// Fika mirrors
 namespace CasualtiesUnescaped.NetworkEffects
 {
     public sealed class CuChilly : CuNetworkEffect, ICuChilly, IEffectTriggersUIPanel

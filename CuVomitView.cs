@@ -26,18 +26,32 @@ namespace CasualtiesUnescaped
 
         /// <summary>After a hitch the view must not jump</summary>
         private const float MaxStep = 3f;
+
         private const float HardLimit = 9f;
         private const int FramesValid = 2;
 
         private static readonly HashSet<ECommand> Blocked = new HashSet<ECommand>
         {
-            ECommand.Jump, ECommand.Vaulting, ECommand.VaultingEnd,
-            ECommand.ToggleSprinting, ECommand.PressSprinting,
-            ECommand.ToggleShooting, ECommand.ToggleAlternativeShooting, ECommand.PressAlternativeShooting,
-            ECommand.ToggleBlindAbove, ECommand.ToggleBlindRight,
-            ECommand.ToggleAnimBlindFireAbove, ECommand.ToggleAnimBlindFireRight,
-            ECommand.ThrowGrenade, ECommand.PressThrowGrenade, ECommand.TryHighThrow, ECommand.TryLowThrow,
-            ECommand.QuickKnifeKick, ECommand.WeaponMounting, ECommand.ToggleBipods, ECommand.ToggleInventory
+            ECommand.Jump,
+            ECommand.Vaulting,
+            ECommand.VaultingEnd,
+            ECommand.ToggleSprinting,
+            ECommand.PressSprinting,
+            ECommand.ToggleShooting,
+            ECommand.ToggleAlternativeShooting,
+            ECommand.PressAlternativeShooting,
+            ECommand.ToggleBlindAbove,
+            ECommand.ToggleBlindRight,
+            ECommand.ToggleAnimBlindFireAbove,
+            ECommand.ToggleAnimBlindFireRight,
+            ECommand.ThrowGrenade,
+            ECommand.PressThrowGrenade,
+            ECommand.TryHighThrow,
+            ECommand.TryLowThrow,
+            ECommand.QuickKnifeKick,
+            ECommand.WeaponMounting,
+            ECommand.ToggleBipods,
+            ECommand.ToggleInventory
         };
 
         private readonly ManualLogSource _log;
@@ -122,9 +136,8 @@ namespace CasualtiesUnescaped
         /// <summary>Places where the game turns the player in its own way.</summary>
         private static string Unsuitable(Player player)
         {
-            return CuLimpBody.Unsuitable(player)
-                   ?? (player.MovementContext.IsInMountedState ? "weapon rested on something"
-                       : player.MovementContext.IsAxesIgnored ? "the game holds the player" : null);
+            return CuLimpBody.Unsuitable(player) ?? (player.MovementContext.IsInMountedState ? "weapon rested on something" :
+                player.MovementContext.IsAxesIgnored ? "the game holds the player" : null);
         }
 
         private void Begin(Player player, float progress)
@@ -148,9 +161,7 @@ namespace CasualtiesUnescaped
 
             // Whatever is held right now would go on, because only its key-down is blocked from here.
             owner.TranslateCommand(ECommand.EndSprinting);
-            Player.FirearmController gun = player.HandsController == null
-                ? null
-                : player.HandsController.TryCast<Player.FirearmController>();
+            Player.FirearmController gun = player.HandsController == null ? null : player.HandsController.TryCast<Player.FirearmController>();
             if (gun != null)
             {
                 owner.TranslateCommand(ECommand.EndShooting);

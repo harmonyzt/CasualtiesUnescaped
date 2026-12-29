@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using EFT;
 using EFT.AssetsManager;
@@ -49,7 +48,12 @@ namespace CasualtiesUnescaped.Coop
                 hash = CuHash.Add(hash, all[i].name);
             }
 
-            return new CuBones { All = all, Pelvis = pelvis, Hash = hash };
+            return new CuBones
+            {
+                All = all,
+                Pelvis = pelvis,
+                Hash = hash
+            };
         }
 
         private static int Depth(Transform bone)

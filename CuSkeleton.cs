@@ -6,9 +6,7 @@ using UnityEngine;
 namespace CasualtiesUnescaped
 {
     /// <summary>
-    /// Broken ribs and a broken spine. Tarkov only breaks arms and legs. The looks come from C:U's fractured ribs
-    /// (less breath, weak arms) and dislocated spine (weak from the waist down, moving hurts). No splint helps:
-    /// both mend by themselves, twice as fast lying down.
+    /// Broken ribs and a broken spine. Tarkov only breaks arms and legs.
     /// </summary>
     internal sealed class CuSkeleton
     {
@@ -71,11 +69,9 @@ namespace CasualtiesUnescaped
         internal void OnHit(HitInfo hit, CuVitals v, CuConfig config)
         {
             bool chest = hit.BodyPart == EBodyPart.Chest;
-            const EDamageType blasts = EDamageType.Explosion | EDamageType.Landmine | EDamageType.Artillery
-                                       | EDamageType.ThermobaricExplosion;
-            const EDamageType solid = blasts | EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Melee
-                                      | EDamageType.Sniper | EDamageType.SniperBlackDivision | EDamageType.MachineGunner
-                                      | EDamageType.Btr | EDamageType.Blunt | EDamageType.Impact | EDamageType.Fall;
+            const EDamageType blasts = EDamageType.Explosion | EDamageType.Landmine | EDamageType.Artillery | EDamageType.ThermobaricExplosion;
+            const EDamageType solid = blasts | EDamageType.Bullet | EDamageType.GrenadeFragment | EDamageType.Melee | EDamageType.Sniper | EDamageType.SniperBlackDivision
+                                      | EDamageType.MachineGunner | EDamageType.Btr | EDamageType.Blunt | EDamageType.Impact | EDamageType.Fall;
             if ((!chest && hit.BodyPart != EBodyPart.Stomach) || (hit.DamageType & solid) == 0)
             {
                 return;

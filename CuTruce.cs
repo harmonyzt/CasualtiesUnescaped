@@ -63,8 +63,7 @@ namespace CasualtiesUnescaped
             catch (Exception exception)
             {
                 _failed = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: bots could not be told to ignore a dying player, they will not from now on: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: bots could not be told to ignore a dying player, they will not from now on: {exception}");
                 return true;
             }
         }

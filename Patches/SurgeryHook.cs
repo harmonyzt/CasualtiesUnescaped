@@ -101,8 +101,7 @@ namespace CasualtiesUnescaped.Patches
         private static void Fail(Exception exception)
         {
             _failed = true;
-            CasualtiesUnescapedPlugin.LogSource?.LogError(
-                $"Casualties Unescaped: following surgery failed, it causes no extra pain now: {exception}");
+            CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: following surgery failed, it causes no extra pain now: {exception}");
         }
     }
 }

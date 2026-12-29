@@ -42,14 +42,12 @@ namespace CasualtiesUnescaped.Patches
                 }
 
                 _nextRate = Time.unscaledTime + RateInterval;
-                __instance.SetHealthRatesPerSecond(0f, -__instance.GetEnergyDamage() * factor,
-                    -__instance.GetHydrationDamage() * factor, 0f);
+                __instance.SetHealthRatesPerSecond(0f, -__instance.GetEnergyDamage() * factor, -__instance.GetHydrationDamage() * factor, 0f);
             }
             catch (Exception exception)
             {
                 _failed = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: changing Tarkov's food and water drain failed, turned off: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: changing Tarkov's food and water drain failed, turned off: {exception}");
             }
         }
     }

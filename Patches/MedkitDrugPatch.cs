@@ -70,15 +70,13 @@ namespace CasualtiesUnescaped.Patches
                 if (!_logged)
                 {
                     _logged = true;
-                    CasualtiesUnescapedPlugin.LogSource?.LogInfo(
-                        $"Casualties Unescaped: first {(pill ? "pill" : "injection")} from a medkit counted ({kit}).");
+                    CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: first {(pill ? "pill" : "injection")} from a medkit counted ({kit}).");
                 }
             }
             catch (Exception exception)
             {
                 _failed = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: following medkit animations failed, they contain no painkillers now: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: following medkit animations failed, they contain no painkillers now: {exception}");
             }
         }
     }

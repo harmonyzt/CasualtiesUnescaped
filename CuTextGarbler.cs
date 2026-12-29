@@ -78,8 +78,7 @@ namespace CasualtiesUnescaped
 
         private static bool IsVisible(uint letter)
         {
-            return letter > 32 && letter != 0xA0 && letter != 0xAD && (letter < 0x2000 || letter > 0x206F)
-                   && letter != 0x3000 && letter < 0xE000;
+            return letter > 32 && letter != 0xA0 && letter != 0xAD && (letter < 0x2000 || letter > 0x206F) && letter != 0x3000 && letter < 0xE000;
         }
 
         private static uint Hash(uint value)

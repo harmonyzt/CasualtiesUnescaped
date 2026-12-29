@@ -19,9 +19,8 @@ namespace CasualtiesUnescaped
         /// <summary>One per C:U background: black to bright red, four greens, blue.</summary>
         private static readonly Color[] MoodColors =
         {
-            new Color(0.78f, 0.74f, 0.72f), new Color(0.93f, 0.55f, 0.48f), new Color(1f, 0.38f, 0.32f), new Color(1f, 0.2f, 0.16f),
-            new Color(0.6f, 0.85f, 0.6f), new Color(0.5f, 0.95f, 0.5f), new Color(0.4f, 1f, 0.45f), new Color(0.35f, 1f, 0.8f),
-            new Color(0.45f, 0.7f, 1f)
+            new Color(0.78f, 0.74f, 0.72f), new Color(0.93f, 0.55f, 0.48f), new Color(1f, 0.38f, 0.32f), new Color(1f, 0.2f, 0.16f), new Color(0.6f, 0.85f, 0.6f),
+            new Color(0.5f, 0.95f, 0.5f), new Color(0.4f, 1f, 0.45f), new Color(0.35f, 1f, 0.8f), new Color(0.45f, 0.7f, 1f)
         };
 
         private readonly RectTransform _root;

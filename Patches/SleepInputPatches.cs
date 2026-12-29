@@ -62,8 +62,7 @@ namespace CasualtiesUnescaped.Patches
         /// <summary>A broken spine carries you, barely, but it does not run, jump or climb.</summary>
         internal static bool TooBroken(GamePlayerOwner owner, ECommand command)
         {
-            if (command != ECommand.Jump && command != ECommand.ToggleSprinting && command != ECommand.PressSprinting
-                && command != ECommand.Vaulting)
+            if (command != ECommand.Jump && command != ECommand.ToggleSprinting && command != ECommand.PressSprinting && command != ECommand.Vaulting)
             {
                 return false;
             }
@@ -132,12 +131,14 @@ namespace CasualtiesUnescaped.Patches
         /// </summary>
         private static HashSet<ECommand> BuildAllowed()
         {
-            var allowed = new HashSet<ECommand> { ECommand.Escape };
+            var allowed = new HashSet<ECommand>
+            {
+                ECommand.Escape
+            };
             foreach (ECommand command in Enum.GetValues(typeof(ECommand)))
             {
                 string name = command.ToString();
-                if (name.StartsWith("End", StringComparison.Ordinal) || name.StartsWith("Stop", StringComparison.Ordinal)
-                    || name.EndsWith("End", StringComparison.Ordinal))
+                if (name.StartsWith("End", StringComparison.Ordinal) || name.StartsWith("Stop", StringComparison.Ordinal) || name.EndsWith("End", StringComparison.Ordinal))
                 {
                     allowed.Add(command);
                 }
@@ -156,8 +157,8 @@ namespace CasualtiesUnescaped.Patches
             bool frozen = (__0 == ECommand.Jump || __0 == ECommand.ToggleSprinting) && SleepInput.Fits(__instance)?.Frozen == true;
             bool sick = CuVomitView.Blocks(__0) && SleepInput.ViewDragged(__instance);
             bool weak = __0 == ECommand.ToggleAlternativeShooting && SleepInput.Fits(__instance)?.ArmsWeak == true;
-            if (!frozen && !sick && !weak && !SleepInput.TakenByHands(__instance, __0)
-                && !SleepInput.TooBroken(__instance, __0) && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
+            if (!frozen && !sick && !weak && !SleepInput.TakenByHands(__instance, __0) && !SleepInput.TooBroken(__instance, __0)
+                && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
             {
                 return true;
             }
@@ -299,8 +300,7 @@ namespace CasualtiesUnescaped.Patches
             }
             catch (Exception exception)
             {
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: could not release the limp body before death: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: could not release the limp body before death: {exception}");
             }
         }
     }

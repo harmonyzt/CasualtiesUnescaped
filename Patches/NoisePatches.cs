@@ -10,8 +10,7 @@ namespace CasualtiesUnescaped.Patches
     /// <summary>
     /// Reports every firearm discharge to the vitals layer
     /// </summary>
-    [HarmonyPatch(typeof(Player.FirearmController), "Shot",
-        new[] { typeof(Weapon), typeof(Ammo), typeof(int), typeof(bool) })]
+    [HarmonyPatch(typeof(Player.FirearmController), "Shot", new[] { typeof(Weapon), typeof(Ammo), typeof(int), typeof(bool) })]
     internal static class GunshotPatch
     {
         private static void Postfix(Player.FirearmController __instance, Ammo __1)
@@ -56,9 +55,7 @@ namespace CasualtiesUnescaped.Patches
     }
 
     /// <summary>
-    /// Reports rocket blasts. The game inlines GlobalEventDispatcher.RocketExplosion, so a patch
-    /// on it would not be reliable. RocketProjectile plays this sound directly, once per blast,
-    /// at the epicenter.
+    /// Reports rocket blasts
     /// </summary>
     [HarmonyPatch(typeof(RocketSoundPlayer), "PlayExplosionSound", new[] { typeof(Vector3) })]
     internal static class RocketExplosionPatch
@@ -80,8 +77,7 @@ namespace CasualtiesUnescaped.Patches
     }
 
     /// <summary>
-    /// Passes blasts to the vitals layer. If both explosion patches ever report the same
-    /// blast, only the first report counts.
+    /// Passes blasts to the vitals layer
     /// </summary>
     internal static class BlastReporter
     {
@@ -96,10 +92,7 @@ namespace CasualtiesUnescaped.Patches
         internal static void Report(Vector3 position, bool rocket, float range)
         {
             float now = Time.unscaledTime;
-            if (_hasLast
-                && _lastWasRocket != rocket
-                && now - _lastTime <= SameBlastSeconds
-                && Vector3.Distance(position, _lastPosition) <= SameBlastMetres)
+            if (_hasLast && _lastWasRocket != rocket && now - _lastTime <= SameBlastSeconds && Vector3.Distance(position, _lastPosition) <= SameBlastMetres)
             {
                 return;
             }

@@ -17,8 +17,7 @@ namespace CasualtiesUnescaped
     {
         private static readonly EBodyPart[] Limbs =
         {
-            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach,
-            EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
+            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
         };
 
         internal const float SevereSepsisFrom = 93f;
@@ -64,6 +63,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>A stim works faster than the weather: SJ9 is through in about a minute.</summary>
         private const float StimDriftPerSecond = 0.03f;
+
         private const float DryThirst = 15f;
 
         // A drink wears off slowly. At most this much at once, so that drinking alone never makes you cold.
@@ -102,10 +102,17 @@ namespace CasualtiesUnescaped
         // Helmets with a respirator built in, and the masks made to train your lungs.
         private static readonly System.Collections.Generic.HashSet<string> OtherBreathers = new System.Collections.Generic.HashSet<string>
         {
-            "5b4329f05acfc47a86086aa1", "68a9a92b838d65bcb3050176", "68a9a85c3e1ee5a70504c12e", "6a670ae11ab6ac490a0b9a99", // Ronin
-            "68bee0ee79c8186398098e6b", "68bee0fac89ccaee060c81d4", "68bee1066b0736bebc012adb", "68bee20bede5c8489f08e1b1",
+            "5b4329f05acfc47a86086aa1",
+            "68a9a92b838d65bcb3050176",
+            "68a9a85c3e1ee5a70504c12e",
+            "6a670ae11ab6ac490a0b9a99", // Ronin
+            "68bee0ee79c8186398098e6b",
+            "68bee0fac89ccaee060c81d4",
+            "68bee1066b0736bebc012adb",
+            "68bee20bede5c8489f08e1b1",
             "68bee21213febe37b20e7e11" // Work Peak training masks
         };
+
         private const float ClothShare = 0.15f;
         private const float MaskOxygenAtRest = 3f;
         private const float MaskOxygenTired = 13f;
@@ -116,10 +123,7 @@ namespace CasualtiesUnescaped
         /// <summary>A raid never starts more tired than this.</summary>
         private const float LeastStartEnergy = 10f;
 
-        private static readonly EBodyPart[] Extremities =
-        {
-            EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
-        };
+        private static readonly EBodyPart[] Extremities = { EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg };
 
         /// <summary>Moving slower than this (metres per second) counts as resting.</summary>
         private const float RestSpeed = 0.15f;
@@ -138,6 +142,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>The game's own drain, 3.8 energy and 3.2 hydration a minute, in points per second.</summary>
         internal const float EnergyDrainPerSecond = 3.8f / 60f;
+
         internal const float HydrationDrainPerSecond = 3.2f / 60f;
 
         /// <summary>C:U's BaseHungerRate: one point of hunger every 23 seconds.</summary>
@@ -161,6 +166,7 @@ namespace CasualtiesUnescaped
         private float _stillTime;
 
         internal float Temperature;
+
         /// <summary>Lasting mood, -100 to 100. <see cref="Mood"/> is what you feel right now.</summary>
         internal float Happiness;
 
@@ -212,6 +218,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>What is left of the leg stamina bar right now, 0 to 1.</summary>
         internal float Stamina = 1f;
+
         internal float HearingDamage;
 
         /// <summary>Sickness from what you have seen or overeaten.</summary>
@@ -286,6 +293,46 @@ namespace CasualtiesUnescaped
         /// <summary>0 to 100, as in C:U. Fades by itself, very slowly.</summary>
         internal float InternalBleeding;
 
+        // C:U's hemothorax: internal bleeding above 5 runs into the lungs, without it they slowly clear.
+        // It shows from 40 on, C:U calls it critical from 70 on. Coughing it all up is ours.
+        private const float LungsFillAbove = 5f;
+        private const float LungsFillShare = 0.0088f;
+        private const float LungsClearPerSecond = 0.036f;
+        private const float HemothoraxFrom = 40f;
+        private const float HemothoraxUntil = 25f;
+        private const float ThrownUpBlood = 35f;
+        internal const float LungsOverflow = 70f;
+
+        /// <summary>Blood in the lungs, 0 to 100.</summary>
+        internal float LungBlood { get; private set; }
+
+        /// <summary>Taken off the breathing rate by blood in the lungs.</summary>
+        internal float LungBreathLoss => LungBlood * 0.5f;
+
+        /// <summary>The most oxygen you can hold with blood in the lungs.</summary>
+        internal float LungMostOxygen => 100f - LungBlood * 0.3f;
+
+        internal void ThrowUpLungBlood()
+        {
+            LungBlood = Mathf.Max(0f, LungBlood - ThrownUpBlood);
+        }
+
+        /// <summary>A last stand or a teammate brings you back: half of it stays, as in C:U.</summary>
+        internal void EaseLungs()
+        {
+            LungBlood *= 0.5f;
+        }
+
+        private void UpdateLungs(float deltaTime)
+        {
+            float change = InternalBleeding > LungsFillAbove ? Mathf.Min(InternalBleeding, MostInternalLoss) * LungsFillShare : -LungsClearPerSecond;
+            LungBlood = Mathf.Clamp(LungBlood + change * deltaTime, 0f, 100f);
+            Hemothorax = LungBlood > (Hemothorax ? HemothoraxUntil : HemothoraxFrom);
+        }
+
+        /// <summary>C:U: more internal bleeding than this lasts longer, but is not faster.</summary>
+        private const float MostInternalLoss = 25f;
+
         /// <summary>Share of the stamina bar to take away, and degrees to cool down. The owner applies both.</summary>
         internal float WantedStaminaLoss;
 
@@ -308,6 +355,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>From blows that armour stopped: pain that stays in the head and chest, and breath knocked out of you.</summary>
         internal float HeadAche;
+
         internal float ChestAche;
         internal float BlowBreathLoss;
 
@@ -354,8 +402,8 @@ namespace CasualtiesUnescaped
                 return share;
             }
 
-            return Mathf.Max(share, CuEyeDebris.IsGasMask(face) ? 1f
-                : face == OpsCoreRespirator || face == Respirator || OtherBreathers.Contains(face) ? HalfMaskShare : ClothShare);
+            return Mathf.Max(share,
+                CuEyeDebris.IsGasMask(face) ? 1f : face == OpsCoreRespirator || face == Respirator || OtherBreathers.Contains(face) ? HalfMaskShare : ClothShare);
         }
 
         internal void AddAdrenaline(float amount)
@@ -411,28 +459,13 @@ namespace CasualtiesUnescaped
 
         /// <summary>C:U's isDying: left alone, this will kill you. C:U counts any loss above 0.134, which internal
         /// bleeding or two light bleeds reach too. Here only a heavy or arterial bleed counts, until blood runs low.</summary>
-        internal bool Dying => (HeavyBleeding && BleedSpeed > 0.02f)
-                               || (BleedSpeed > 0.02f && Blood.Volume < 40f)
-                               || LungFailure
-                               || Clots.Embolism
-                               || Hunger < 10f
-                               || Thirst < 10f
-                               || (Thirst > 175f && Blood.Brain < 50f)
-                               || Infection > 95f
-                               || Temperature > 41f
-                               || Temperature < 29f
-                               || Blood.Pressure < 80f
-                               || Blood.Oxygen < 65f
+        internal bool Dying => (HeavyBleeding && BleedSpeed > 0.02f) || (BleedSpeed > 0.02f && Blood.Volume < 40f) || LungFailure || Clots.Embolism || Hunger < 10f || Thirst < 10f
+                               || (Thirst > 175f && Blood.Brain < 50f) || Infection > 95f || Temperature > 41f || Temperature < 29f || Blood.Pressure < 80f || Blood.Oxygen < 65f
                                || (Blood.Fibrillation > 1f && Blood.Rising);
 
         /// <summary>C:U's isCriticallyDying: moments left.</summary>
-        internal bool CriticallyDying => (BleedSpeed > 0.02f && Blood.Volume < 30f)
-                                         || Blood.Pressure < 70f
-                                         || Blood.Oxygen < 50f
-                                         || Blood.Fibrillation > 60f
-                                         || Infection > 98f
-                                         || Temperature > 41.5f
-                                         || Temperature < 27f;
+        internal bool CriticallyDying => (BleedSpeed > 0.02f && Blood.Volume < 30f) || Blood.Pressure < 70f || Blood.Oxygen < 50f || Blood.Fibrillation > 60f || Infection > 98f
+                                         || Temperature > 41.5f || Temperature < 27f;
 
         internal void Reset(CuConfig config)
         {
@@ -490,6 +523,7 @@ namespace CasualtiesUnescaped
             FreshWounds.Reset();
             Skull.Reset();
             InternalBleeding = 0f;
+            LungBlood = 0f;
             WantedStaminaLoss = 0f;
             WantedCooling = 0f;
             WantedWarming = 0f;
@@ -626,8 +660,7 @@ namespace CasualtiesUnescaped
                 if (!_barsFailed)
                 {
                     _barsFailed = true;
-                    CasualtiesUnescapedPlugin.LogSource?.LogError(
-                        $"Casualties Unescaped: changing energy or hydration failed: {exception}");
+                    CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: changing energy or hydration failed: {exception}");
                 }
             }
             finally
@@ -724,7 +757,7 @@ namespace CasualtiesUnescaped
             if (food > 0f)
             {
                 Happiness = Mathf.Clamp(Happiness + food * 0.1f, -100f, 100f);
-                Weight += food * config.WeightPerFood.Value;
+                GainWeight(food * config.WeightPerFood.Value);
             }
 
             // C:U: too much water leaves the body faster than normal.
@@ -746,7 +779,38 @@ namespace CasualtiesUnescaped
 
             // C:U's burn per second, over the hunger that C:U uses per second.
             float burn = ((1f - Hunger * 0.01f) * 0.015f + 0.003f) * CuSecondsPerHunger;
-            Weight = Mathf.Clamp(Weight - burn * config.WeightBurn.Value * used, -80f, 100f);
+            LoseWeight(burn * config.WeightBurn.Value * used);
+        }
+
+        // Counting every meal in full made people fat who only ate back what they had used: a meal weighed more than
+        // the energy in it burned, unless you stayed nearly starved. Now a meal that fits is simply used up.
+        private const float OverfullFrom = 95f;
+        private const float HungryBelow = 50f;
+        private const float StarvedAt = 20f;
+        private const float ExtraWeightBurn = 2f;
+
+        /// <summary>Only what goes past full makes you fat. What fits helps when you are underweight, up to normal.</summary>
+        private void GainWeight(float amount)
+        {
+            float past = amount * Mathf.InverseLerp(OverfullFrom, 100f, Hunger);
+            if (Weight < 0f)
+            {
+                Weight = Mathf.Min(0f, Weight + amount - past);
+            }
+
+            Weight = Mathf.Min(100f, Weight + past);
+        }
+
+        /// <summary>Extra weight goes with any energy you use, down to normal. Below that only hunger makes you thin.</summary>
+        private void LoseWeight(float amount)
+        {
+            if (Weight > 0f)
+            {
+                Weight = Mathf.Max(0f, Weight - amount * ExtraWeightBurn);
+                return;
+            }
+
+            Weight = Mathf.Max(-80f, Weight - amount * Mathf.InverseLerp(HungryBelow, StarvedAt, Hunger));
         }
 
         /// <summary>Energy the body used outside Tarkov's own hunger, such as the extra while asleep.</summary>
@@ -755,7 +819,7 @@ namespace CasualtiesUnescaped
             _used += Mathf.Max(0f, percent) * (_health == null ? 1f : _health.Energy.Maximum * 0.01f);
         }
 
-        /// <summary>Energy from food and drink. May be negative: a cancelled item given back.</summary>
+        /// <summary>Energy from food. May be negative: a cancelled item given back.</summary>
         internal void Nourish(float energy)
         {
             _eaten += energy;
@@ -778,6 +842,7 @@ namespace CasualtiesUnescaped
             Infection *= 0.05f;
             FreshWounds.Clean();
             InternalBleeding *= 0.05f;
+            EaseLungs();
             Drugs.Ease();
             Clots.Reset();
             Bones.Heal();
@@ -815,8 +880,7 @@ namespace CasualtiesUnescaped
         private void UpdateStillness(Player player, float deltaTime)
         {
             Vector3 position = player.Position;
-            bool still = _hasLastPosition
-                         && Vector3.Distance(position, _lastPosition) <= RestSpeed * deltaTime;
+            bool still = _hasLastPosition && Vector3.Distance(position, _lastPosition) <= RestSpeed * deltaTime;
             _lastPosition = position;
             _hasLastPosition = true;
             _stillTime = still ? _stillTime + deltaTime : 0f;
@@ -830,8 +894,7 @@ namespace CasualtiesUnescaped
             // Sweat alone makes you wet, never soaked.
             if (!_heatstroke && Thirst > DryThirst)
             {
-                Wet(Mathf.Min((Temperature - SweatFrom) * SweatPerDegree, config.SweatLimit.Value),
-                    config.SweatPerSecond.Value * deltaTime);
+                Wet(Mathf.Min((Temperature - SweatFrom) * SweatPerDegree, config.SweatLimit.Value), config.SweatPerSecond.Value * deltaTime);
             }
 
             // C:U: up to the strength of the rain. There always one a second, here heavy rain is also faster.
@@ -860,10 +923,8 @@ namespace CasualtiesUnescaped
         /// </summary>
         private float UpdateEffortHeat(Player player, float insulation, float cold, float hot, float deltaTime, CuConfig config)
         {
-            float excitement = Mathf.Max(Mathf.Clamp01(Adrenaline * 0.01f),
-                Mathf.InverseLerp(FastHeart, RacingHeart, Blood.HeartRate));
-            float gain = (player.IsSprintEnabled ? config.SprintHeatPerSecond.Value : 0f)
-                         + excitement * config.AdrenalineHeatPerSecond.Value;
+            float excitement = Mathf.Max(Mathf.Clamp01(Adrenaline * 0.01f), Mathf.InverseLerp(FastHeart, RacingHeart, Blood.HeartRate));
+            float gain = (player.IsSprintEnabled ? config.SprintHeatPerSecond.Value : 0f) + excitement * config.AdrenalineHeatPerSecond.Value;
             gain = Mathf.Min(gain, Mathf.Max(MostHeatPerSecond, config.SprintHeatPerSecond.Value));
 
             // Effort alone must not cook you. Effort in the heat can.
@@ -875,8 +936,7 @@ namespace CasualtiesUnescaped
             }
 
             float evaporation = Mathf.Max(LeastEvaporation, 1f - hot / NoEvaporationAt);
-            float loss = EffortHeat * HeatLossShare / (1f + insulation) + Wetness * CoolingPerWetness * evaporation
-                         + cold * ColdLossPerDegree;
+            float loss = EffortHeat * HeatLossShare / (1f + insulation) + Wetness * CoolingPerWetness * evaporation + cold * ColdLossPerDegree;
             EffortHeat = Mathf.Max(0f, EffortHeat - loss * deltaTime);
             return gain;
         }
@@ -899,9 +959,7 @@ namespace CasualtiesUnescaped
             Stamina = player.Physical == null || EffectsManager.GetMaxStamina(player) <= 0f ? 1f : stamina;
 
             float target = Mathf.Max(1f - stamina, (1f - hands) * 0.7f) * 100f;
-            float rate = target > Exertion
-                ? config.ExertionPerSecond.Value
-                : config.ExertionRecoveryPerSecond.Value;
+            float rate = target > Exertion ? config.ExertionPerSecond.Value : config.ExertionRecoveryPerSecond.Value;
             Exertion = Mathf.MoveTowards(Exertion, target, rate * deltaTime);
         }
 
@@ -921,8 +979,7 @@ namespace CasualtiesUnescaped
             UpdateAirShift(cold, hot, deltaTime, config);
 
             _drinkCooling = Mathf.Max(0f, _drinkCooling - DrinkFadePerSecond * deltaTime);
-            float target = config.StartTemperature.Value + _airShift - _drinkCooling
-                           - config.WetnessCoolingCelsius.Value * (Wetness / 100f);
+            float target = config.StartTemperature.Value + _airShift - _drinkCooling - config.WetnessCoolingCelsius.Value * (Wetness / 100f);
             float gain = UpdateEffortHeat(player, insulation, cold, hot, deltaTime, config);
             target += EffortHeat;
             float stim = Drugs.Stims.BodyHeat;
@@ -992,12 +1049,8 @@ namespace CasualtiesUnescaped
             float sickness = Sickness;
             float moodBefore = Mood;
             Comfort.Tick(deltaTime);
-            float wear = Mathf.Clamp01(sickness * 0.01f) * 0.05f
-                         + Mathf.Clamp01(0.65f - Hunger * 0.01f) * 0.065f
-                         + Mathf.Clamp01(0.65f - Thirst * 0.01f) * 0.065f
-                         + (Pain > 50f ? Pain * 0.001f : 0f)
-                         + (Happiness > -50f ? BleedSpeed * 0.12f : 0f)
-                         + (Temperature < 33.5f || Temperature > 40f ? 0.03f : 0f)
+            float wear = Mathf.Clamp01(sickness * 0.01f) * 0.05f + Mathf.Clamp01(0.65f - Hunger * 0.01f) * 0.065f + Mathf.Clamp01(0.65f - Thirst * 0.01f) * 0.065f
+                         + (Pain > 50f ? Pain * 0.001f : 0f) + (Happiness > -50f ? BleedSpeed * 0.12f : 0f) + (Temperature < 33.5f || Temperature > 40f ? 0.03f : 0f)
                          - (Hunger > 101f ? Hunger * 0.0001f : 0f);
             Happiness -= wear * config.MoodRate.Value * deltaTime;
             Happiness = Mathf.Clamp(Mathf.MoveTowards(Happiness, 0f, 0.01f * deltaTime), -100f, 100f);
@@ -1007,17 +1060,10 @@ namespace CasualtiesUnescaped
                 ? Mathf.Min(100f, Trauma + Pain * 0.0034f * deltaTime)
                 : Mathf.Max(0f, Trauma - config.TraumaRecoveryPerSecond.Value * Alcohol.TraumaFade * deltaTime);
 
-            Mood = Mathf.Clamp(Happiness
-                               - (Happiness < -50f ? BleedSpeed * 15f : 0f)
-                               - Pain * 0.1f
-                               - sickness * 0.1f
-                               - (1f - Mathf.Clamp01(Hunger * 0.01f + 0.6f)) * 18f
-                               - (1f - Mathf.Clamp01(Thirst * 0.01f + 0.6f)) * 18f
-                               - HearingDamage * 0.2f
-                               - Trauma * 0.525f
-                               - Wetness * 0.05f
-                               + Drugs.MoodOffset + Alcohol.MoodOffset
-                               - (100f - Mathf.Min(Blood.Volume, 100f)) * 0.2f, -100f, 100f);
+            Mood = Mathf.Clamp(
+                Happiness - (Happiness < -50f ? BleedSpeed * 15f : 0f) - Pain * 0.1f - sickness * 0.1f - (1f - Mathf.Clamp01(Hunger * 0.01f + 0.6f)) * 18f
+                - (1f - Mathf.Clamp01(Thirst * 0.01f + 0.6f)) * 18f - HearingDamage * 0.2f - Trauma * 0.525f - Wetness * 0.05f + Drugs.MoodOffset + Alcohol.MoodOffset
+                - (100f - Mathf.Min(Blood.Volume, 100f)) * 0.2f, -100f, 100f);
             if (Hollow)
             {
                 Comfort.End();
@@ -1043,15 +1089,15 @@ namespace CasualtiesUnescaped
             }
 
             _hasWounds = true;
-            Blood.Loss = (BloodLossFor(health) + Mathf.Min(InternalBleeding, 25f) * 0.0057f) * config.BloodLossSpeed.Value
-                         * Alcohol.BleedShare;
+            UpdateLungs(deltaTime);
+            Blood.Loss = (BloodLossFor(health) + Mathf.Min(InternalBleeding, MostInternalLoss) * 0.0057f) * config.BloodLossSpeed.Value * Alcohol.BleedShare;
             // C:U: thirst hurts in the chest, water poisoning in the head.
             _pain.Hiding = Drugs.HidesPain;
 
             // Tarkov gives strong drinks its own painkiller. Both together would count twice.
             _pain.Dulling = Drugs.Stims.Dulling * (EffectsManager.HasPainKiller(health) ? 1f : Alcohol.PainShare);
             _pain.Update(health, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Skull.HeadAche, Thirst > 175f ? 50f : 0f),
-                Mathf.Max(ChestAche, Bones.ChestAche, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, config);
+                Mathf.Max(ChestAche, Bones.ChestAche, LungBlood * 0.25f, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, config);
             Pain = _pain.Felt;
 
             StomachDamage = DamagePercent(health, EBodyPart.Stomach);
@@ -1060,9 +1106,8 @@ namespace CasualtiesUnescaped
             Amputated = AnyDestroyed(health, Extremities);
             FracturedBone = broken;
 
-            // CU's Concussed is "low head vitality"; the chest states follow the same idea.
+            // CU's Concussed is "low head vitality"; lung failure follows the same idea.
             Concussed = HeadDamage >= 80f;
-            Hemothorax = ChestDamage >= 55f;
             LungFailure = ChestDamage >= 85f;
 
             HearingDamage = Mathf.Max(0f, HearingDamage - config.HearingRecoveryPerSecond.Value * deltaTime);
@@ -1072,13 +1117,12 @@ namespace CasualtiesUnescaped
             Antibiotic = Mathf.Max(0f, Antibiotic - deltaTime);
             FreshWounds.Tick(health, Antibiotic > 0f || Disinfected > 0f, config.FreshWoundInfectionChance.Value);
             float sources = bleeds + FreshWounds.Infected * CuFreshWounds.InfectionShare;
-            float infectionDelta = Antibiotic > 0f ? -AntibioticPerSecond : Disinfected > 0f ? -DisinfectPerSecond : sources > 0f
-                ? config.InfectionPerBleedPerSecond.Value * sources
-                : -config.InfectionRecoveryPerSecond.Value;
+            float infectionDelta = Antibiotic > 0f ? -AntibioticPerSecond :
+                Disinfected > 0f ? -DisinfectPerSecond :
+                sources > 0f ? config.InfectionPerBleedPerSecond.Value * sources : -config.InfectionRecoveryPerSecond.Value;
             Infection = Mathf.Clamp(Infection + infectionDelta * deltaTime, 0f, 100f);
 
-            float poison = Infection >= SepticShockFrom ? SepticShockBrainPerSecond
-                : Infection >= SevereSepsisFrom ? SevereSepsisBrainPerSecond : 0f;
+            float poison = Infection >= SepticShockFrom ? SepticShockBrainPerSecond : Infection >= SevereSepsisFrom ? SevereSepsisBrainPerSecond : 0f;
             poison += Alcohol.IsPoisoned ? AlcoholBrainPerSecond : 0f;
             if (poison > 0f)
             {

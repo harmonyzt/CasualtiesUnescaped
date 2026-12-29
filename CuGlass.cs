@@ -40,6 +40,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>For each cut to the head, before the setting and whatever covers the eyes.</summary>
         private const float EyeChance = 0.2f;
+
         private const string EyeSound = "cuteye.ogg";
 
         /// <summary>One pass through a window touches many pieces: only the first in this time is rolled.</summary>
@@ -170,8 +171,7 @@ namespace CasualtiesUnescaped
                 _crawled = 0f;
             }
 
-            if (!(lay || collapsed || crawled || fall >= FallHeight) || !Active || Time.time < _nextWound
-                || player.CurrentSurface != BaseBallistic.ESurfaceSound.Glass)
+            if (!(lay || collapsed || crawled || fall >= FallHeight) || !Active || Time.time < _nextWound || player.CurrentSurface != BaseBallistic.ESurfaceSound.Glass)
             {
                 return;
             }
@@ -250,8 +250,7 @@ namespace CasualtiesUnescaped
             }
 
             bool heavy = UnityEngine.Random.value < (part == EBodyPart.Head ? HeavyShareHead : HeavyShare);
-            if (!(player.ActiveHealthController.DamageCoeff > 0f)
-                || !EffectsManager.ApplyBleed(player.ActiveHealthController, part, heavy))
+            if (!(player.ActiveHealthController.DamageCoeff > 0f) || !EffectsManager.ApplyBleed(player.ActiveHealthController, part, heavy))
             {
                 return false;
             }
@@ -259,8 +258,7 @@ namespace CasualtiesUnescaped
             _nextWound = Time.time + AnyWoundPause;
             _vitals.HurtPart(part, (heavy ? HeavyPain : LightPain) + (part == EBodyPart.Head ? HeadPain : 0f), PainLimit);
             CuCoop.PlayBodySound(Sound, CutVolume);
-            if (part == EBodyPart.Head && !_vitals.Regrowth.EyesGone
-                && UnityEngine.Random.value < EyeChance * _config.EyeLossChance.Value * _eyes.GearLeaves(player))
+            if (part == EBodyPart.Head && !_vitals.Regrowth.EyesGone && UnityEngine.Random.value < EyeChance * _config.EyeLossChance.Value * _eyes.GearLeaves(player))
             {
                 LoseEye(player, heavy);
             }

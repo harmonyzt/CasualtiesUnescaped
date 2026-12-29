@@ -32,8 +32,8 @@ namespace CasualtiesUnescaped.Patches
             catch (Exception exception)
             {
                 dying.GiveUp();
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: could not take over a death, the game's own one happens: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: could not take over a death, the game's own one happens: {exception}");
+                
                 return true;
             }
         }
@@ -63,8 +63,7 @@ namespace CasualtiesUnescaped.Patches
             }
             catch (Exception exception)
             {
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: could not turn a raid end into a death: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: could not turn a raid end into a death: {exception}");
             }
         }
     }

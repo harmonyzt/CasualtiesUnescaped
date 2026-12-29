@@ -100,6 +100,7 @@ namespace CasualtiesUnescaped
             float thick = v.Clots.Thickness;
             float most = 100f - Mathf.Max(0f, thick - 40f) * 0.4f;
             most = Mathf.Min(most, v.Bones.MostOxygen(tired * 0.01f));
+            most = Mathf.Min(most, v.LungMostOxygen);
             most = v.MostOxygenMasked(most, tired * 0.01f);
             if (Oxygen > most)
             {
@@ -109,7 +110,7 @@ namespace CasualtiesUnescaped
             Oxygen = Mathf.Clamp(Oxygen, 0f, 100f);
 
             float breath = Pressure < 20f ? 0f : 100f + tired * 0.4f + v.Adrenaline * 0.2f + v.Pain * 0.25f;
-            breath -= Fibrillation * 0.35f + v.Drugs.BreathLoss + v.Alcohol.BreathLoss + v.BlowBreathLoss + v.Bones.BreathLoss;
+            breath -= Fibrillation * 0.35f + v.Drugs.BreathLoss + v.Alcohol.BreathLoss + v.BlowBreathLoss + v.Bones.BreathLoss + v.LungBreathLoss;
             _respiration = Mathf.Clamp(Mathf.MoveTowards(_respiration, breath, (breathing ? 8f : 1f) * dt), 0f, 100f);
             if (v.Clots.LungsFailed)
             {
@@ -151,9 +152,7 @@ namespace CasualtiesUnescaped
 
             float beat = Mathf.Clamp(HeartRate, 0f, 215f) - 70f;
             beat /= beat > 0f ? 200f : 70f;
-            float target = 120f * (1f + beat) * (1f + (share - 1f) * 1.1f) * (1f - Fibrillation / 260f)
-                           * (1f + thick / 200f)
-                           * Mathf.Lerp(0.85f, 1f, v.Thirst / 60f) / _vessel;
+            float target = 120f * (1f + beat) * (1f + (share - 1f) * 1.1f) * (1f - Fibrillation / 260f) * (1f + thick / 200f) * Mathf.Lerp(0.85f, 1f, v.Thirst / 60f) / _vessel;
             Pressure = Mathf.Clamp(Mathf.Lerp(Pressure, target, 0.25f * dt), 0f, 250f);
 
             if (!dying)
@@ -180,8 +179,7 @@ namespace CasualtiesUnescaped
             }
 
             _offset = Mathf.Clamp(_offset, -30f, 80f);
-            float target = 70f + v.Pain + tired * 0.6f + v.Adrenaline * 0.35f + (v.Temperature - 37f) * 0.5f
-                           + _offset + Fibrillation - v.Clots.Thickness * 0.3f;
+            float target = 70f + v.Pain + tired * 0.6f + v.Adrenaline * 0.35f + (v.Temperature - 37f) * 0.5f + _offset + Fibrillation - v.Clots.Thickness * 0.3f;
             if (Fibrillation > 75f)
             {
                 target += (Fibrillation - 75f) * 4f;

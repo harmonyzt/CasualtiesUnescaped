@@ -63,6 +63,8 @@ namespace CasualtiesUnescaped.Patches
 
                 float energyPoints = effect._energyPoints;
                 float hydrationPoints = effect._hydrationPoints;
+                energyPoints = Blocked(effect, true) ? 0f : energyPoints;
+                hydrationPoints = Blocked(effect, false) ? 0f : hydrationPoints;
                 float duration = effect.StateTime;
                 if ((energyPoints == 0f && hydrationPoints == 0f) || !(duration > 0f) || float.IsInfinity(duration))
                 {
@@ -90,6 +92,49 @@ namespace CasualtiesUnescaped.Patches
                 Fail(exception);
             }
         }
+
+        /// <summary>Drinks are only drinks and food is only food: the good half of the other one is left out, never the cost.</summary>
+        private static bool Blocked(ActiveHealthController.MedEffect effect, bool energy)
+        {
+            if (!CasualtiesUnescapedPlugin.Settings.PlainFoodAndDrink.Value)
+            {
+                return false;
+            }
+
+            Item item = effect.MedItem;
+            return energy
+                ? effect._energyPoints > 0f && item?.TryCast<Drink>() != null
+                : effect._hydrationPoints > 0f && item?.TryCast<Food>() != null;
+        }
+
+        /// <summary>What a change of the local player's bars should be. Giving back a cancelled item is left out too.</summary>
+        internal static float Allowed(ActiveHealthController health, float value, IHealthEffect effect, bool energy)
+        {
+            try
+            {
+                if (value == 0f || !(effect is Il2CppObjectBase native) || CasualtiesUnescapedPlugin.Vitals?.IsLocal(health) != true
+                    || !CasualtiesUnescapedPlugin.Settings.Enabled.Value)
+                {
+                    return value;
+                }
+
+                var use = native.TryCast<ActiveHealthController.MedEffect>();
+                return use != null && Blocked(use, energy) ? 0f : value;
+            }
+            catch (Exception exception)
+            {
+                if (!_allowedFailed)
+                {
+                    _allowedFailed = true;
+                    CasualtiesUnescapedPlugin.LogSource?.LogError(
+                        $"Casualties Unescaped: telling food from drink failed, Tarkov's own numbers stay: {exception}");
+                }
+
+                return value;
+            }
+        }
+
+        private static bool _allowedFailed;
 
         internal static void BeginEnd()
         {
@@ -272,8 +317,9 @@ namespace CasualtiesUnescaped.Patches
     [HarmonyPatch(typeof(ActiveHealthController), nameof(ActiveHealthController.ChangeEnergy))]
     internal static class EnergyPatch
     {
-        private static void Prefix(ActiveHealthController __instance, float value, IHealthEffect effect)
+        private static void Prefix(ActiveHealthController __instance, ref float value, IHealthEffect effect)
         {
+            value = FoodHook.Allowed(__instance, value, effect, true);
             FoodHook.Changed(__instance, value, effect, true);
         }
     }
@@ -281,8 +327,9 @@ namespace CasualtiesUnescaped.Patches
     [HarmonyPatch(typeof(ActiveHealthController), nameof(ActiveHealthController.ChangeHydration))]
     internal static class HydrationPatch
     {
-        private static void Prefix(ActiveHealthController __instance, float value, IHealthEffect effect)
+        private static void Prefix(ActiveHealthController __instance, ref float value, IHealthEffect effect)
         {
+            value = FoodHook.Allowed(__instance, value, effect, false);
             FoodHook.Changed(__instance, value, effect, false);
         }
     }

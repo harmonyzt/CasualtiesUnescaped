@@ -134,9 +134,7 @@ namespace CasualtiesUnescaped
             _notedPart = part;
             _notedAbsorbed = damage.DidArmorDamage;
             _notedPenetration = damage.PenetrationPower;
-            _notedAmmo = damage.DamageType == EDamageType.GrenadeFragment
-                ? null
-                : damage.Weapon?.TryCast<Weapon>()?.CurrentAmmoTemplate;
+            _notedAmmo = damage.DamageType == EDamageType.GrenadeFragment ? null : damage.Weapon?.TryCast<Weapon>()?.CurrentAmmoTemplate;
         }
 
         /// <returns>True when armour stopped this one.</returns>

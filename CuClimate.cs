@@ -19,14 +19,14 @@ namespace CasualtiesUnescaped
         private const float ThroughWalls = 0.35f;
 
         // Degrees at full strength.
-        private const float Sunshine = 4f;
+        private const float Sunshine = 5f;
         private const float DayClouds = -2f;
         private const float NightClouds = 1f;
         private const float ClearNight = -2f;
         private const float Rainfall = -4f;
         private const float Snowfall = -2f;
-        private const float Snowstorm = -6f;
-        private const float WindChill = -5f;
+        private const float Snowstorm = -8f;
+        private const float WindChill = -7f;
         private const float Fog = -1.5f;
 
         // Tarkov's wind is about 1 on a calm day and 4 in a storm, its densest fog 0.017, its clouds -1 to 1.
@@ -71,8 +71,7 @@ namespace CasualtiesUnescaped
                 if (!_failed)
                 {
                     _failed = true;
-                    CasualtiesUnescapedPlugin.LogSource?.LogError(
-                        $"Casualties Unescaped: reading season or weather failed, the air stays at room temperature: {exception}");
+                    CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: reading season or weather failed, the air stays at room temperature: {exception}");
                 }
             }
         }
@@ -98,9 +97,7 @@ namespace CasualtiesUnescaped
             bool snowing = season == ESeason.Winter && fall > 0f;
 
             float air = SeasonAir(season, hour, config);
-            air += strength * (grey * (day ? DayClouds : NightClouds)
-                               + (day ? 0f : (1f - grey) * ClearNight)
-                               + Mathf.Clamp01(curve.Fog / DenseFog) * Fog
+            air += strength * (grey * (day ? DayClouds : NightClouds) + (day ? 0f : (1f - grey) * ClearNight) + Mathf.Clamp01(curve.Fog / DenseFog) * Fog
                                + (snowing ? fall * Snowfall : fall * Rainfall));
 
             bool inside = player.Environment == EnvironmentType.Indoor;
@@ -113,18 +110,15 @@ namespace CasualtiesUnescaped
             {
                 float open = exposure.OpenSky;
                 float bite = Mathf.InverseLerp(WindHarmlessAbove, WindBitesBelow, air);
-                feels = air + strength * ((day ? (1f - grey) * Sunshine * open : 0f)
-                                          + wind * WindChill * bite
-                                          + (snowing ? fall * wind * Snowstorm * open : 0f));
+                feels = air + strength * ((day ? (1f - grey) * Sunshine * open : 0f) + wind * WindChill * bite + (snowing ? fall * wind * Snowstorm * open : 0f));
             }
 
             if (!_reported)
             {
                 _reported = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogInfo(
-                    $"Casualties Unescaped: {season}, {hour:0.0} h, clouds {curve.Cloudiness:0.00}, rain {curve.Rain:0.00}, "
-                    + $"wind {curve.Wind.magnitude:0.00}, fog {curve.Fog:0.000}: air {air:0.0} C, feels like {feels:0.0} C"
-                    + (inside ? " indoors." : "."));
+                CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: {season}, {hour:0.0} h, clouds {curve.Cloudiness:0.00}, rain {curve.Rain:0.00}, "
+                                                             + $"wind {curve.Wind.magnitude:0.00}, fog {curve.Fog:0.000}: air {air:0.0} C, feels like {feels:0.0} C"
+                                                             + (inside ? " indoors." : "."));
             }
 
             return feels;

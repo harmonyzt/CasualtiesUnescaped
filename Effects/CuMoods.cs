@@ -17,16 +17,11 @@ namespace CasualtiesUnescaped.Effects
         /// </summary>
         private static readonly (string Part, int Mood)[] Others =
         {
-            ("painkiller", 5), ("musclepain", 1), ("pain", 1),
-            ("heavybleeding", 2), ("lightbleeding", 1), ("bleeding", 1), ("wound", 0),
-            ("fracture", 2), ("destroyed", 3),
-            ("overencumbered", 2), ("encumbered", 0),
-            ("dehydration", 2), ("exhaustion", 2), ("fatigue", 1),
-            ("intoxication", 2), ("toxin", 2), ("poison", 2), ("radexposure", 2), ("infection", 2),
-            ("contusion", 1), ("concussion", 1), ("stun", 1), ("flash", 1), ("tremor", 0), ("tunnelvision", 0),
-            ("teargasstrong", 2), ("teargas", 1), ("misfire", 1),
-            ("hearing", 1), ("panic", 1), ("frostbite", 2), ("temperature", 1),
-            ("regeneration", 5), ("berserk", 5), ("immunity", 5), ("debuff", 1), ("stimulator", 5), ("buff", 5)
+            ("painkiller", 5), ("musclepain", 1), ("pain", 1), ("heavybleeding", 2), ("lightbleeding", 1), ("bleeding", 1), ("wound", 0), ("fracture", 2), ("destroyed", 3),
+            ("overencumbered", 2), ("encumbered", 0), ("dehydration", 2), ("exhaustion", 2), ("fatigue", 1), ("intoxication", 2), ("toxin", 2), ("poison", 2),
+            ("radexposure", 2), ("infection", 2), ("contusion", 1), ("concussion", 1), ("stun", 1), ("flash", 1), ("tremor", 0), ("tunnelvision", 0), ("teargasstrong", 2),
+            ("teargas", 1), ("misfire", 1), ("hearing", 1), ("panic", 1), ("frostbite", 2), ("temperature", 1), ("regeneration", 5), ("berserk", 5), ("immunity", 5),
+            ("debuff", 1), ("stimulator", 5), ("buff", 5)
         };
 
         static CuMoods()
@@ -101,8 +96,7 @@ namespace CasualtiesUnescaped.Effects
                 return -1;
             }
 
-            if (Own.TryGetValue(typeName, out int mood)
-                || (typeName[0] == 'I' && Own.TryGetValue(typeName.Substring(1), out mood)))
+            if (Own.TryGetValue(typeName, out int mood) || (typeName[0] == 'I' && Own.TryGetValue(typeName.Substring(1), out mood)))
             {
                 return mood;
             }

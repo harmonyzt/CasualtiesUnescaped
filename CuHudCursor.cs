@@ -29,9 +29,8 @@ namespace CasualtiesUnescaped
             get
             {
                 InputManager input = Find();
-                return input == null
-                    ? Cursor.lockState == CursorLockMode.Locked
-                    : input._shouldLockCursor == ECursorResult.LockCursor;
+                
+                return input == null ? Cursor.lockState == CursorLockMode.Locked : input._shouldLockCursor == ECursorResult.LockCursor;
             }
         }
 

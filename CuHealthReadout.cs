@@ -19,10 +19,7 @@ namespace CasualtiesUnescaped
         private const float Forgotten = -12345f;
 
         // C:U's four steps from worrying to deadly, as the moodles use them.
-        private static readonly Color[] Colours =
-        {
-            new Color(0.95f, 0.88f, 0.55f), new Color(1f, 0.68f, 0.28f), new Color(1f, 0.40f, 0.25f), new Color(0.90f, 0.12f, 0.12f)
-        };
+        private static readonly Color[] Colours = { new Color(0.95f, 0.88f, 0.55f), new Color(1f, 0.68f, 0.28f), new Color(1f, 0.40f, 0.25f), new Color(0.90f, 0.12f, 0.12f) };
 
         private sealed class Field
         {
@@ -69,7 +66,11 @@ namespace CasualtiesUnescaped
 
             if (!known)
             {
-                row = new Row { Temperature = Take(panel._temperature), Pressure = Take(panel._bloodPressure) };
+                row = new Row
+                {
+                    Temperature = Take(panel._temperature),
+                    Pressure = Take(panel._bloodPressure)
+                };
                 _rows[panel.Pointer] = row;
             }
 
@@ -98,7 +99,14 @@ namespace CasualtiesUnescaped
         private static Field Take(HealthParameterPanel panel)
         {
             TMP_Text text = panel == null ? null : panel._currentValue;
-            return text == null ? null : new Field { Panel = panel, OldText = text.text, OldColour = text.color };
+            return text == null
+                ? null
+                : new Field
+                {
+                    Panel = panel,
+                    OldText = text.text,
+                    OldColour = text.color
+                };
         }
 
         private static void Write(Field field, bool refresh, float value, string format, string unit, int tier)
@@ -110,8 +118,7 @@ namespace CasualtiesUnescaped
 
             if (refresh || field.Written == null)
             {
-                field.Written = value.ToString(format, System.Globalization.CultureInfo.InvariantCulture)
-                                + "<size=55%>" + unit + "</size>";
+                field.Written = value.ToString(format, System.Globalization.CultureInfo.InvariantCulture) + "<size=55%>" + unit + "</size>";
             }
 
             TMP_Text text = field.Panel._currentValue;

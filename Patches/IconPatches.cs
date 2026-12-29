@@ -5,8 +5,7 @@ using HarmonyLib;
 
 namespace CasualtiesUnescaped.Patches
 {
-    [HarmonyPatch(typeof(EffectIcon), nameof(EffectIcon.Show),
-        new[] { typeof(EffectDescription), typeof(SimpleTooltip), typeof(bool) })]
+    [HarmonyPatch(typeof(EffectIcon), nameof(EffectIcon.Show), new[] { typeof(EffectDescription), typeof(SimpleTooltip), typeof(bool) })]
     internal static class IconBackgroundPatch
     {
         private static void Postfix(EffectIcon __instance, EffectDescription variation)

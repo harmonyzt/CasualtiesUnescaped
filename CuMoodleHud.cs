@@ -57,8 +57,7 @@ namespace CasualtiesUnescaped
 
         internal void Tick(CuVitalsSystem vitals)
         {
-            if (vitals == null || !_config.MoodleHud.Value || !_config.Enabled.Value || _failures >= MaxFailures
-                || !vitals.IsTracking)
+            if (vitals == null || !_config.MoodleHud.Value || !_config.Enabled.Value || _failures >= MaxFailures || !vitals.IsTracking)
             {
                 Stop();
                 return;
@@ -227,8 +226,7 @@ namespace CasualtiesUnescaped
                 // The first line is the top one, and it is the full one.
                 int line = i / perLine;
                 int inLine = Mathf.Min(perLine, count - line * perLine);
-                var place = new Vector2((i % perLine - (inLine - 1) * 0.5f) * Spacing,
-                    CuMoodleIcon.Size * 0.5f + (lines - 1 - line) * Spacing);
+                var place = new Vector2((i % perLine - (inLine - 1) * 0.5f) * Spacing, CuMoodleIcon.Size * 0.5f + (lines - 1 - line) * Spacing);
                 _icons[i].Tick(place, _canvas.scaleFactor * scale);
             }
         }
@@ -339,8 +337,7 @@ namespace CasualtiesUnescaped
         /// <summary>Returns null and logs when the file is missing; the moodle then shows only its background.</summary>
         private Sprite LoadSprite(string file, FilterMode filter)
         {
-            string path = Path.Combine(Path.GetDirectoryName(typeof(CuMoodleHud).Assembly.Location) ?? string.Empty,
-                "Resources", file);
+            string path = Path.Combine(Path.GetDirectoryName(typeof(CuMoodleHud).Assembly.Location) ?? string.Empty, "Resources", file);
             try
             {
                 Texture2D texture = NewTexture(2, 2, filter);
@@ -370,8 +367,7 @@ namespace CasualtiesUnescaped
 
         private Sprite NewSprite(Texture2D texture)
         {
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;
             _assets.Add(sprite);
             return sprite;

@@ -59,8 +59,8 @@ namespace CasualtiesUnescaped
 
         private static readonly EPhraseTrigger[] Phrases =
         {
-            EPhraseTrigger.OnMutter, EPhraseTrigger.DontKnow, EPhraseTrigger.LostVisual, EPhraseTrigger.Negative,
-            EPhraseTrigger.Roger, EPhraseTrigger.Greetings, EPhraseTrigger.NeedHelp, EPhraseTrigger.Toxic
+            EPhraseTrigger.OnMutter, EPhraseTrigger.DontKnow, EPhraseTrigger.LostVisual, EPhraseTrigger.Negative, EPhraseTrigger.Roger, EPhraseTrigger.Greetings,
+            EPhraseTrigger.NeedHelp, EPhraseTrigger.Toxic
         };
 
         private readonly CuConfig _config;
@@ -207,10 +207,9 @@ namespace CasualtiesUnescaped
 
             // C:U uses whatever you hold at a flat 44%. A gunshot costs more, so this is the rarest fit:
             // 4% just below 75 brain health, 11% at 50, 16% at 30.
-            Add(Fit.Trigger, brain < TriggerBelow && _config.BrainTrigger.Value
-                ? 0.04f + 0.2f * (TriggerBelow - brain) / TriggerBelow : 0f);
+            Add(Fit.Trigger, brain < TriggerBelow && _config.BrainTrigger.Value ? 0.04f + 0.2f * (TriggerBelow - brain) / TriggerBelow : 0f);
 
-            // Not in C:U.
+            // Not in C:U. Put custom ones here.
             Add(Fit.Freeze, brain < 80f ? 1f - brain * 0.006f : 0f);
             Add(Fit.Fumble, brain < 85f && _config.BrainFumble.Value ? damage * 0.5f : 0f);
             Add(Fit.Phantom, brain < 80f && _config.BrainPhantomShots.Value ? damage * 0.4f : 0f);
@@ -435,8 +434,7 @@ namespace CasualtiesUnescaped
         {
             try
             {
-                if (InMenu(player) || HandsBusy(player)
-                    || player.HandsController.TryCast<Player.FirearmController>() == null)
+                if (InMenu(player) || HandsBusy(player) || player.HandsController.TryCast<Player.FirearmController>() == null)
                 {
                     return;
                 }
@@ -456,8 +454,7 @@ namespace CasualtiesUnescaped
             try
             {
                 Vector2 way = UnityEngine.Random.insideUnitCircle.normalized;
-                _shotFrom = player.transform.position + Vector3.up * EarHeight
-                    + new Vector3(way.x, 0f, way.y) * UnityEngine.Random.Range(ShotNear, ShotFar);
+                _shotFrom = player.transform.position + Vector3.up * EarHeight + new Vector3(way.x, 0f, way.y) * UnityEngine.Random.Range(ShotNear, ShotFar);
                 _shotLands = UnityEngine.Random.value < 0.5f;
 
                 SoundBank bank = NearbyGunBank();
@@ -487,8 +484,7 @@ namespace CasualtiesUnescaped
                 if (_shotLands)
                 {
                     Vector3 above = feet + beside * UnityEngine.Random.Range(0.6f, 1.8f) + Vector3.up;
-                    if (!Physics.Raycast(above, Vector3.down, out RaycastHit hit, 3f,
-                            LayersMaskController.HighPolyWithTerrainMask))
+                    if (!Physics.Raycast(above, Vector3.down, out RaycastHit hit, 3f, LayersMaskController.HighPolyWithTerrainMask))
                     {
                         return;
                     }
@@ -496,8 +492,7 @@ namespace CasualtiesUnescaped
                     BallisticCollider ground = hit.collider.GetComponent<BallisticCollider>();
                     if (ground != null && Singleton<GameEffects>.Instantiated)
                     {
-                        Singleton<GameEffects>.Instance.Emit(ground.TypeOfMaterial, ground, hit.point, hit.normal,
-                            (hit.point - _shotFrom).normalized);
+                        Singleton<GameEffects>.Instance.Emit(ground.TypeOfMaterial, ground, hit.point, hit.normal, (hit.point - _shotFrom).normalized);
                     }
 
                     return;
@@ -520,9 +515,8 @@ namespace CasualtiesUnescaped
                 }
 
                 PlayOptions options = PlayOptions.Default;
-                MonoBehaviourSingleton<BetterAudio>.Instance.PlayAtPoint(feet + Vector3.up * EarHeight + beside,
-                    clips[UnityEngine.Random.Range(0, clips.Length)], BetterAudio.AudioSourceGroupType.Gunshots,
-                    FlybyRolloff, ref options);
+                MonoBehaviourSingleton<BetterAudio>.Instance.PlayAtPoint(feet + Vector3.up * EarHeight + beside, clips[UnityEngine.Random.Range(0, clips.Length)],
+                    BetterAudio.AudioSourceGroupType.Gunshots, FlybyRolloff, ref options);
             }
             catch (Exception exception)
             {

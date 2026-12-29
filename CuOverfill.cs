@@ -137,8 +137,7 @@ namespace CasualtiesUnescaped
         /// <summary>The "/100" where the panel shows it, otherwise the value itself.</summary>
         private static TMP_Text LastText(HealthParameterPanel parameter)
         {
-            return IsShown(parameter._maxValue) ? parameter._maxValue
-                : IsShown(parameter._currentValue) ? parameter._currentValue : null;
+            return IsShown(parameter._maxValue) ? parameter._maxValue : IsShown(parameter._currentValue) ? parameter._currentValue : null;
         }
 
         private static bool IsShown(TMP_Text text)
@@ -180,10 +179,7 @@ namespace CasualtiesUnescaped
             float end = bounds.max.x - size.x * 0.5f;
             float step = (bounds.size.y + size.y) * 0.5f;
             Vector2 chosen = middle;
-            foreach (Vector2 candidate in new[]
-                     {
-                         middle, new Vector2(end, bounds.center.y + step), new Vector2(end, bounds.center.y - step)
-                     })
+            foreach (Vector2 candidate in new[] { middle, new Vector2(end, bounds.center.y + step), new Vector2(end, bounds.center.y - step) })
             {
                 if (IsFree(ToSpace(owner, space, new Rect(candidate - size * 0.5f, size))))
                 {
@@ -202,8 +198,7 @@ namespace CasualtiesUnescaped
             _taken.Clear();
             foreach (HealthParameterPanel other in new[]
                      {
-                         panel._overallHealth, panel._energy, panel._hydration, panel._temperature, panel._weight,
-                         panel._bloodPressure, panel._poisoning, panel._radiation
+                         panel._overallHealth, panel._energy, panel._hydration, panel._temperature, panel._weight, panel._bloodPressure, panel._poisoning, panel._radiation
                      })
             {
                 if (other == null || !other.isActiveAndEnabled)

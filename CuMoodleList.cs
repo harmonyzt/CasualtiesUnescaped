@@ -13,15 +13,18 @@ namespace CasualtiesUnescaped
     {
         /// <summary>The effect's type name. A new tier is a new moodle, as in C:U.</summary>
         internal string Key;
+
         internal string Name;
         internal string Text;
 
         /// <summary>For this mod's own moodles; the game's bring a sprite.</summary>
         internal string IconFile;
+
         internal Sprite Icon;
 
         /// <summary>The picture brings its own coloured square, as Tarkov's do.</summary>
         internal bool FillsFrame;
+
         internal int Mood;
         internal int Count = 1;
         internal bool Critical;
@@ -54,32 +57,24 @@ namespace CasualtiesUnescaped
 
         private static readonly Slot[] Main =
         {
-            new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand),
-            new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2), new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2),
-            new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3), new Slot(CuGroups.LungFailure, 1),
-            new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
-            new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4),
-            new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover),
-            new Slot(CuGroups.Stimulated), new Slot(CuGroups.Clotting, 2), new Slot(CuGroups.AdrenalineCrash),
-            new Slot(CuGroups.Obdolbos), new Slot(CuGroups.Hollow), new Slot(CuGroups.Sj12), new Slot(CuGroups.Sj6),
-            new Slot(CuGroups.Concussion, 1), new Slot(CuGroups.Consciousness),
-            new Slot(CuGroups.Asleep), new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3),
-            new Slot(CuGroups.Arterial, 1), new Slot(CuGroups.Bleeding, 3), new Slot(CuGroups.Exertion, 4),
-            new Slot(CuGroups.Spine), new Slot(CuGroups.Ribs), new Slot(CuGroups.Fracture),
-            new Slot(CuGroups.ArmorTrauma),
-            new Slot(CuGroups.Infection), new Slot(CuGroups.Sepsis, 3), new Slot(CuGroups.Fatigue, 4),
-            new Slot(CuGroups.Hunger, 4), new Slot(CuGroups.Overfed), new Slot(CuGroups.Thirst, 4),
-            new Slot(CuGroups.Overhydrated, 3), new Slot(CuGroups.Vomiting), new Slot(CuGroups.Sickness, 4),
-            new Slot(CuGroups.Heat, 4), new Slot(CuGroups.Cold, 4), new Slot(CuGroups.Depression),
-            new Slot(CuGroups.Happiness), new Slot(CuGroups.AlmostHome), new Slot(CuGroups.ComfortFood),
+            new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
+            new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2), new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3),
+            new Slot(CuGroups.LungFailure, 1), new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
+            new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4), new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover),
+            new Slot(CuGroups.Stimulated), new Slot(CuGroups.Clotting, 2), new Slot(CuGroups.AdrenalineCrash), new Slot(CuGroups.Obdolbos), new Slot(CuGroups.Hollow),
+            new Slot(CuGroups.Sj12), new Slot(CuGroups.Sj6), new Slot(CuGroups.Concussion, 1), new Slot(CuGroups.Consciousness), new Slot(CuGroups.Asleep),
+            new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3), new Slot(CuGroups.Arterial, 1), new Slot(CuGroups.Bleeding, 3),
+            new Slot(CuGroups.Exertion, 4), new Slot(CuGroups.Spine), new Slot(CuGroups.Ribs), new Slot(CuGroups.Fracture), new Slot(CuGroups.ArmorTrauma),
+            new Slot(CuGroups.Infection), new Slot(CuGroups.Sepsis, 3), new Slot(CuGroups.Fatigue, 4), new Slot(CuGroups.Hunger, 4), new Slot(CuGroups.Overfed),
+            new Slot(CuGroups.Thirst, 4), new Slot(CuGroups.Overhydrated, 3), new Slot(CuGroups.Vomiting), new Slot(CuGroups.Sickness, 4), new Slot(CuGroups.Heat, 4),
+            new Slot(CuGroups.Cold, 4), new Slot(CuGroups.Depression), new Slot(CuGroups.Happiness), new Slot(CuGroups.AlmostHome), new Slot(CuGroups.ComfortFood),
             new Slot(CuGroups.EyeDebris), new Slot(CuGroups.Hearing), new Slot(CuGroups.Wetness)
         };
 
         private static readonly Slot[] Side =
         {
-            new Slot(CuGroups.Underweight), new Slot(CuGroups.Overweight), new Slot(CuGroups.Trauma),
-            new Slot(CuGroups.Energized), new Slot(CuGroups.BadSleep), new Slot(CuGroups.NeuronSickness),
-            new Slot(CuGroups.Amputation), new Slot(CuGroups.Blind), new Slot(CuGroups.Adrenaline)
+            new Slot(CuGroups.Underweight), new Slot(CuGroups.Overweight), new Slot(CuGroups.Trauma), new Slot(CuGroups.Energized), new Slot(CuGroups.BadSleep),
+            new Slot(CuGroups.NeuronSickness), new Slot(CuGroups.Amputation), new Slot(CuGroups.Blind), new Slot(CuGroups.Adrenaline)
         };
 
         /// <summary>Tarkov's effects that one of our moodles replaces while it is shown.</summary>
@@ -124,8 +119,7 @@ namespace CasualtiesUnescaped
             foreach (CuMoodleEntry entry in _game)
             {
                 bool said = Replaced.TryGetValue(entry.Key, out Type[] group)
-                            && (vitals.ActiveTier(group) != 0
-                                || (group == CuGroups.Bleeding && vitals.ActiveTier(CuGroups.Arterial) != 0));
+                            && (vitals.ActiveTier(group) != 0 || (group == CuGroups.Bleeding && vitals.ActiveTier(CuGroups.Arterial) != 0));
                 if (!said)
                 {
                     _entries.Add(entry);
@@ -174,8 +168,7 @@ namespace CasualtiesUnescaped
             CuVitals vitals = system.Vitals;
             if (group == CuGroups.ArmorTrauma)
             {
-                return (system.ArmorTrauma.HeadWorse ? " Mostly the head." : " Mostly the body.")
-                       + (system.ArmorTrauma.Winded ? " The wind is knocked out of you." : "");
+                return (system.ArmorTrauma.HeadWorse ? " Mostly the head." : " Mostly the body.") + (system.ArmorTrauma.Winded ? " The wind is knocked out of you." : "");
             }
 
             if (group == CuGroups.Ribs || group == CuGroups.Spine)
@@ -209,9 +202,7 @@ namespace CasualtiesUnescaped
                 return $" Antibiotics are working on it. ({TimeSpan.FromSeconds(vitals.Antibiotic):mm\\:ss})";
             }
 
-            return group == CuGroups.Infection && vitals.Disinfected > 0f
-                ? $" Balm is working on it. ({TimeSpan.FromSeconds(vitals.Disinfected):mm\\:ss})"
-                : "";
+            return group == CuGroups.Infection && vitals.Disinfected > 0f ? $" Balm is working on it. ({TimeSpan.FromSeconds(vitals.Disinfected):mm\\:ss})" : "";
         }
 
         /// <summary>C:U warns about hunger, thirst and sickness only at the very end of their last tier.</summary>
@@ -277,8 +268,7 @@ namespace CasualtiesUnescaped
             {
                 _gameFailed = true;
                 _game.Clear();
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: reading Tarkov's own effects failed: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: reading Tarkov's own effects failed: {exception}");
             }
         }
 

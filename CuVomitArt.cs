@@ -35,7 +35,12 @@ namespace CasualtiesUnescaped
                 float radius = i < 5 ? Next(0.05f, 0.085f) : Next(0.014f, 0.045f);
                 float away = Next(0.60f, 0.95f - radius);
                 float angle = Next(0f, MathF.PI * 2f);
-                drops[i] = new Blob { X = MathF.Cos(angle) * away, Y = MathF.Sin(angle) * away, Radius = radius };
+                drops[i] = new Blob
+                {
+                    X = MathF.Cos(angle) * away,
+                    Y = MathF.Sin(angle) * away,
+                    Radius = radius
+                };
             }
 
             // Bits of food, or darker clots in blood.
@@ -65,10 +70,8 @@ namespace CasualtiesUnescaped
                     float flatY = (py + 0.5f) / size * 2f - 1f;
 
                     // Bends everything a little, or the drops would be perfect circles
-                    float x = flatX + (Noise(flatX * 9f, flatY * 9f, seed + 3) - 0.5f) * 0.07f
-                              + (Noise(flatX * 26f, flatY * 26f, seed + 4) - 0.5f) * 0.03f;
-                    float y = flatY + (Noise(flatX * 9f, flatY * 9f, seed + 5) - 0.5f) * 0.07f
-                              + (Noise(flatX * 26f, flatY * 26f, seed + 6) - 0.5f) * 0.03f;
+                    float x = flatX + (Noise(flatX * 9f, flatY * 9f, seed + 3) - 0.5f) * 0.07f + (Noise(flatX * 26f, flatY * 26f, seed + 4) - 0.5f) * 0.03f;
+                    float y = flatY + (Noise(flatX * 9f, flatY * 9f, seed + 5) - 0.5f) * 0.07f + (Noise(flatX * 26f, flatY * 26f, seed + 6) - 0.5f) * 0.03f;
                     float distance = MathF.Sqrt(x * x + y * y);
                     float angle = MathF.Atan2(y, x);
                     float edge = MainRadius;

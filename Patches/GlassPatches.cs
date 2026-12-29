@@ -16,8 +16,7 @@ namespace CasualtiesUnescaped.Patches
 
         private static MethodBase TargetMethod()
         {
-            return typeof(BrokenWindowPieceCollider)
-                .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+            return typeof(BrokenWindowPieceCollider).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                 .First(method => method.Name.EndsWith("OnTriggerStayCustom", StringComparison.Ordinal));
         }
 
@@ -93,8 +92,7 @@ namespace CasualtiesUnescaped.Patches
             }
 
             GameWorld world = Singleton<GameWorld>.Instance;
-            return (world != null && vitals.IsLocal(world.GetPlayerByCollider(body)))
-                   || body.transform.IsChildOf(vitals.LocalPlayer.Transform.Original);
+            return (world != null && vitals.IsLocal(world.GetPlayerByCollider(body))) || body.transform.IsChildOf(vitals.LocalPlayer.Transform.Original);
         }
     }
 }

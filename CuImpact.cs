@@ -39,8 +39,7 @@ namespace CasualtiesUnescaped
                     part = GetComponentInChildren<BodyPartCollider>();
                 }
 
-                report(part == null ? PartByName(gameObject.name) : part.BodyPartType,
-                    Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)));
+                report(part == null ? PartByName(gameObject.name) : part.BodyPartType, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, contact.normal)));
             }
             catch (Exception exception)
             {

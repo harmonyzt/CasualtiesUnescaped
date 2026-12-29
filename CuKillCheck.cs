@@ -57,8 +57,7 @@ namespace CasualtiesUnescaped
                 {
                     if (type != null && type.Name == "GodModeCommand")
                     {
-                        FieldInfo field = type.GetField("Enabled",
-                            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+                        FieldInfo field = type.GetField("Enabled", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                         return field != null && field.FieldType == typeof(bool) ? field : null;
                     }
                 }

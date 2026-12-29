@@ -17,6 +17,7 @@ namespace CasualtiesUnescaped.Coop
 
         /// <summary>Movement arrives a moment late, so the last pose is kept until they have lain down there too.</summary>
         private const float LeaveSeconds = 0.35f;
+
         private const float HideInterval = 0.25f;
 
         private readonly int _id;

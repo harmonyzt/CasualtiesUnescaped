@@ -63,26 +63,20 @@ namespace CasualtiesUnescaped
         private const float BlastBrainChance = 0.7f;
         private const float BlastBrainMax = 30f;
 
-        private const EDamageType Blasts = EDamageType.Explosion | EDamageType.GrenadeFragment | EDamageType.Landmine
-                                           | EDamageType.Artillery | EDamageType.ThermobaricExplosion;
+        private const EDamageType Blasts = EDamageType.Explosion | EDamageType.GrenadeFragment | EDamageType.Landmine | EDamageType.Artillery | EDamageType.ThermobaricExplosion;
 
-        private const EDamageType HeadHits = Blasts | EDamageType.Bullet | EDamageType.Sniper | EDamageType.Melee
-                                             | EDamageType.Blunt | EDamageType.Impact | EDamageType.Btr;
+        private const EDamageType HeadHits = Blasts | EDamageType.Bullet | EDamageType.Sniper | EDamageType.Melee | EDamageType.Blunt | EDamageType.Impact | EDamageType.Btr;
 
         private static readonly EBodyPart[] Parts =
         {
-            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach,
-            EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
+            EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg
         };
 
         /// <summary>
         /// Mood, chance. Straight between the keys. The shape is C:U's lastLastChanceHappiness, but a neutral mood
         /// gives 40% instead of 20%, and a bad one twice C:U's chance. Fixed on purpose, there is no setting.
         /// </summary>
-        private static readonly float[,] ChanceKeys =
-        {
-            { -30f, 0f }, { -10.02f, 0.2f }, { -10f, 0.4f }, { 0f, 0.4f }, { 10f, 0.5f }, { 70f, 1f }
-        };
+        private static readonly float[,] ChanceKeys = { { -30f, 0f }, { -10.02f, 0.2f }, { -10f, 0.4f }, { 0f, 0.4f }, { 10f, 0.5f }, { 70f, 1f } };
 
         private readonly CuConfig _config;
         private readonly ManualLogSource _log;
@@ -182,8 +176,7 @@ namespace CasualtiesUnescaped
         /// </summary>
         internal bool AllowKill(ActiveHealthController health, EDamageType type)
         {
-            if (_killing || _broken || CuCoop.BleedingOut || _player == null || health == null || _health == null
-                || health.Pointer != _health.Pointer)
+            if (_killing || _broken || CuCoop.BleedingOut || _player == null || health == null || _health == null || health.Pointer != _health.Pointer)
             {
                 return true;
             }
@@ -266,8 +259,7 @@ namespace CasualtiesUnescaped
         internal bool IsSafePlace()
         {
             AbstractGame game = Singleton<AbstractGame>.Instance;
-            return game != null && game.Status == GameStatus.Started
-                                && _player.BtrState == EPlayerBtrState.Outside && !_player.IsInBufferZone;
+            return game != null && game.Status == GameStatus.Started && _player.BtrState == EPlayerBtrState.Outside && !_player.IsInBufferZone;
         }
 
         /// <summary>Call every frame while tracked, before consciousness. <paramref name="down"/>: still on the ground.</summary>
@@ -371,9 +363,7 @@ namespace CasualtiesUnescaped
                 return;
             }
 
-            _type = EffectsManager.HasEffect<IHeavyBleeding>(_health) || !EffectsManager.IsBleeding(_health)
-                ? EDamageType.HeavyBleeding
-                : EDamageType.LightBleeding;
+            _type = EffectsManager.HasEffect<IHeavyBleeding>(_health) || !EffectsManager.IsBleeding(_health) ? EDamageType.HeavyBleeding : EDamageType.LightBleeding;
             _headHit = false;
             _stoppedDeath = false;
             RememberKiller();
@@ -398,8 +388,8 @@ namespace CasualtiesUnescaped
             if (_headHit)
             {
                 bool blast = (_type & Blasts) != 0;
-                float damage = !blast ? UnityEngine.Random.Range(HeadBrainMin, HeadBrainMax)
-                    : UnityEngine.Random.value < BlastBrainChance ? UnityEngine.Random.Range(0f, BlastBrainMax) : 0f;
+                float damage = !blast ? UnityEngine.Random.Range(HeadBrainMin, HeadBrainMax) :
+                    UnityEngine.Random.value < BlastBrainChance ? UnityEngine.Random.Range(0f, BlastBrainMax) : 0f;
                 float left = Blood.Brain - damage;
                 float chance = _config.HeadshotSurvival.Value;
                 bool wound = UnityEngine.Random.value < chance;
@@ -534,8 +524,7 @@ namespace CasualtiesUnescaped
             Blood.Reset();
             if (god)
             {
-                _log.LogWarning("Casualties Unescaped: SPT's god mode cancelled your death, so you wake up. "
-                                + "Turn it off by typing god into the console.");
+                _log.LogWarning("Casualties Unescaped: SPT's god mode cancelled your death, so you wake up. " + "Turn it off by typing god into the console.");
                 return;
             }
 
@@ -582,8 +571,7 @@ namespace CasualtiesUnescaped
             {
                 if (mood <= ChanceKeys[i + 1, 0])
                 {
-                    return Mathf.Lerp(ChanceKeys[i, 1], ChanceKeys[i + 1, 1],
-                        Mathf.InverseLerp(ChanceKeys[i, 0], ChanceKeys[i + 1, 0], mood));
+                    return Mathf.Lerp(ChanceKeys[i, 1], ChanceKeys[i + 1, 1], Mathf.InverseLerp(ChanceKeys[i, 0], ChanceKeys[i + 1, 0], mood));
                 }
             }
 
@@ -652,8 +640,7 @@ namespace CasualtiesUnescaped
             for (int i = 0; i < 3; i++)
             {
                 IHealthEffect fracture = EffectsManager.FindEffect<IFracture>(_health, part);
-                ActiveHealthController.Effect effect =
-                    (fracture as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)?.TryCast<ActiveHealthController.Effect>();
+                ActiveHealthController.Effect effect = (fracture as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)?.TryCast<ActiveHealthController.Effect>();
                 if (effect == null)
                 {
                     return;
@@ -681,7 +668,10 @@ namespace CasualtiesUnescaped
             float current = _health.GetBodyPartHealth(part).Current;
             if (current > 1f)
             {
-                _health.ChangeHealth(part, 1f - current, new DamageInfo { DamageType = EDamageType.Medicine });
+                _health.ChangeHealth(part, 1f - current, new DamageInfo
+                {
+                    DamageType = EDamageType.Medicine
+                });
             }
 
             if (_health.IsBodyPartDestroyed(part) || _health.GetBodyPartHealth(part).Current <= 0f)

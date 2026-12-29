@@ -31,6 +31,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>C:U: at 5% of its health the thorax no longer breathes.</summary>
         private const float ChestFails = 5f;
+
         private const float Rounding = 0.05f;
 
         /// <summary>0 is normal, 100 the most.</summary>

@@ -19,22 +19,21 @@ namespace CasualtiesUnescaped
         /// Mood for one whole item, on top of the 0.1 per point of energy that all food gives. The number behind each is
         /// the total with that part, and where it comes from.
         /// </summary>
-        private static readonly Dictionary<string, (string Name, float Extra)> Items =
-            new Dictionary<string, (string, float)>
-            {
-                ["57505f6224597709a92585a9"] = ("Alyonka", 4f), // 7.5, C:U's chocolate bar: three bites of 2.5
-                ["544fb6cc4bdc2d34748b456e"] = ("Slickers", 4f), // 7, own. C:U's candy bar is a single bite of 2.5
-                ["59e3577886f774176a362503"] = ("sugar", 3f), // 10, own
-                ["5734773724597737fd047c14"] = ("condensed milk", 4.5f), // 12, own
-                ["57513f07245977207e26a311"] = ("apple juice", 5.5f), // 6, C:U has 10 per litre
-                ["57513f9324597720a7128161"] = ("Grand juice", 5.4f), // 6
-                ["57513fcc24597720a31c09a6"] = ("Vita juice", 5.2f), // 6
-                ["544fb62a4bdc2dfb738b4568"] = ("pineapple juice", 5.2f), // 6
-                ["575062b524597720a31c09a1"] = ("ice green tea", 4.6f), // 4.6, C:U's iced tea: 14 per litre
-                ["57514643245977207f2c2d09"] = ("TarCola", 4.5f), // 5, C:U's soda: 15 per litre
-                ["60b0f93284c20f0feb453da7"] = ("RatCola", 3f), // 5
-                ["575146b724597720a27126d5"] = ("milk", 3f) // 5, C:U's milk: 5 per litre
-            };
+        private static readonly Dictionary<string, (string Name, float Extra)> Items = new Dictionary<string, (string, float)>
+        {
+            ["57505f6224597709a92585a9"] = ("Alyonka", 4f), // 7.5, C:U's chocolate bar: three bites of 2.5
+            ["544fb6cc4bdc2d34748b456e"] = ("Slickers", 4f), // 7, own. C:U's candy bar is a single bite of 2.5
+            ["59e3577886f774176a362503"] = ("sugar", 3f), // 10, own
+            ["5734773724597737fd047c14"] = ("condensed milk", 4.5f), // 12, own
+            ["57513f07245977207e26a311"] = ("apple juice", 5.5f), // 6, C:U has 10 per litre
+            ["57513f9324597720a7128161"] = ("Grand juice", 5.4f), // 6
+            ["57513fcc24597720a31c09a6"] = ("Vita juice", 5.2f), // 6
+            ["544fb62a4bdc2dfb738b4568"] = ("pineapple juice", 5.2f), // 6
+            ["575062b524597720a31c09a1"] = ("ice green tea", 4.6f), // 4.6, C:U's iced tea: 14 per litre
+            ["57514643245977207f2c2d09"] = ("TarCola", 4.5f), // 5, C:U's soda: 15 per litre
+            ["60b0f93284c20f0feb453da7"] = ("RatCola", 3f), // 5
+            ["575146b724597720a27126d5"] = ("milk", 3f) // 5, C:U's milk: 5 per litre
+        };
 
         // Whole items eaten lately.
         private float _recent;

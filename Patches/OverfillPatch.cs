@@ -29,8 +29,7 @@ namespace CasualtiesUnescaped.Patches
             {
                 _failed = true;
                 CasualtiesUnescapedPlugin.Overfill?.Dispose();
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: showing what you overate failed, turned off: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: showing what you overate failed, turned off: {exception}");
             }
         }
 
@@ -43,14 +42,12 @@ namespace CasualtiesUnescaped.Patches
 
             try
             {
-                CasualtiesUnescapedPlugin.HealthReadout?.Tick(panel, CasualtiesUnescapedPlugin.Vitals,
-                    CasualtiesUnescapedPlugin.Settings.HealthScreenValues.Value);
+                CasualtiesUnescapedPlugin.HealthReadout?.Tick(panel, CasualtiesUnescapedPlugin.Vitals, CasualtiesUnescapedPlugin.Settings.HealthScreenValues.Value);
             }
             catch (Exception exception)
             {
                 _readoutFailed = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogError(
-                    $"Casualties Unescaped: temperature and blood pressure on the health screen failed, turned off: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: temperature and blood pressure on the health screen failed, turned off: {exception}");
             }
         }
     }

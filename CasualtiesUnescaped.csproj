@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>CasualtiesUnescaped</AssemblyName>
     <RootNamespace>CasualtiesUnescaped</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DebugType>none</DebugType>
     <!-- SPT 5.0 root. This project lives in <GameRoot>\dev\CasualtiesUnescaped. -->

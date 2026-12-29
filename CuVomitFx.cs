@@ -41,10 +41,7 @@ namespace CasualtiesUnescaped
         private const float OpenCutoff = 0.5f;
 
         // Cut-out shaders with a pass for the game's deferred lighting
-        private static readonly string[] ShaderNames =
-        {
-            "Legacy Shaders/Transparent/Cutout/Diffuse", "p0/Cutout/Bumped Diffuse"
-        };
+        private static readonly string[] ShaderNames = { "Legacy Shaders/Transparent/Cutout/Diffuse", "p0/Cutout/Bumped Diffuse" };
 
         private static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
         private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
@@ -337,8 +334,7 @@ namespace CasualtiesUnescaped
                 ahead = ahead.sqrMagnitude < 0.0001f ? Vector3.forward : ahead.normalized;
             }
 
-            way = (ahead * Mathf.Cos(StreamPitch * Mathf.Deg2Rad)
-                   + Vector3.down * Mathf.Sin(StreamPitch * Mathf.Deg2Rad)).normalized;
+            way = (ahead * Mathf.Cos(StreamPitch * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(StreamPitch * Mathf.Deg2Rad)).normalized;
             return true;
         }
 
@@ -356,8 +352,7 @@ namespace CasualtiesUnescaped
                 path += (next - position).magnitude;
                 if (Physics.Linecast(position, next, out RaycastHit hit, mask, QueryTriggerInteraction.Ignore))
                 {
-                    if (hit.normal.y < 0.5f && !Physics.Raycast(hit.point + hit.normal * 0.12f, Vector3.down, out hit,
-                            GroundRange, mask, QueryTriggerInteraction.Ignore))
+                    if (hit.normal.y < 0.5f && !Physics.Raycast(hit.point + hit.normal * 0.12f, Vector3.down, out hit, GroundRange, mask, QueryTriggerInteraction.Ignore))
                     {
                         break;
                     }
@@ -386,7 +381,10 @@ namespace CasualtiesUnescaped
 
         private void AddPuddle(PuddleShape shape, float growAt, int layer)
         {
-            var puddle = new Puddle { GrowAt = growAt };
+            var puddle = new Puddle
+            {
+                GrowAt = growAt
+            };
             try
             {
                 // Each one a little higher than the one before, so that two on the same spot do not flicker.
@@ -435,8 +433,7 @@ namespace CasualtiesUnescaped
                 vertices[i] = flat;
 
                 // The second test keeps it from coming out on the other side of a wall.
-                if (!Physics.Raycast(above + flat, Vector3.down, out RaycastHit hit, ProbeDown, mask, QueryTriggerInteraction.Ignore)
-                    || hit.normal.y < 0.35f
+                if (!Physics.Raycast(above + flat, Vector3.down, out RaycastHit hit, ProbeDown, mask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.35f
                     || Physics.Linecast(above, above + flat, mask, QueryTriggerInteraction.Ignore))
                 {
                     continue;
@@ -614,8 +611,7 @@ namespace CasualtiesUnescaped
                 drop.Age = 0f;
                 drop.Cell = UnityEngine.Random.Range(0, 4);
                 drop.Radius = UnityEngine.Random.Range(0.005f, 0.015f);
-                drop.Speed = way * (StreamSpeed * UnityEngine.Random.Range(0.85f, 1.12f) * (0.8f + 0.2f * push))
-                             + UnityEngine.Random.insideUnitSphere * 0.24f;
+                drop.Speed = way * (StreamSpeed * UnityEngine.Random.Range(0.85f, 1.12f) * (0.8f + 0.2f * push)) + UnityEngine.Random.insideUnitSphere * 0.24f;
 
                 // Spread over the way it made this frame, or a slow frame would show as a clump.
                 drop.Position = mouth + UnityEngine.Random.insideUnitSphere * 0.012f;
@@ -702,7 +698,10 @@ namespace CasualtiesUnescaped
 
         private Material CreateMaterial(Texture2D texture, float cutoff)
         {
-            var material = new Material(_shader) { hideFlags = HideFlags.HideAndDontSave };
+            var material = new Material(_shader)
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
             if (!material.HasProperty(CutoffId) || !material.HasProperty(MainTexId))
             {
                 // Without a cutoff this would be a solid square.
@@ -717,12 +716,19 @@ namespace CasualtiesUnescaped
 
         private static Mesh CreateMesh(string name)
         {
-            return new Mesh { name = name, hideFlags = HideFlags.HideAndDontSave };
+            return new Mesh
+            {
+                name = name,
+                hideFlags = HideFlags.HideAndDontSave
+            };
         }
 
         private static GameObject CreateObject(string name, Vector3 position, Mesh mesh, Material material, int layer)
         {
-            var holder = new GameObject(name) { layer = layer };
+            var holder = new GameObject(name)
+            {
+                layer = layer
+            };
             holder.transform.position = position;
             holder.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = holder.AddComponent<MeshRenderer>();

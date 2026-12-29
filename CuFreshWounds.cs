@@ -1,4 +1,3 @@
-using EFT;
 using EFT.HealthSystem;
 using EFTEffectManager;
 

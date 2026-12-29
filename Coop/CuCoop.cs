@@ -10,11 +10,7 @@ using UnityEngine;
 namespace CasualtiesUnescaped.Coop
 {
     /// <summary>
-    /// Keeps what this mod does to a body the same for everyone in a Fika raid. Without the Fika add-on nothing here runs.
-    /// <para>
-    /// Clients only talk to the host, and the host passes messages on. Fika throws on a message it does not know, so
-    /// nobody is sent anything before saying hello with the same protocol.
-    /// </para>
+    /// Keeps what this mod does to a body the same for everyone in a Fika raid
     /// </summary>
     public static class CuCoop
     {
@@ -263,8 +259,7 @@ namespace CasualtiesUnescaped.Coop
             else if (!_warnedPeer && Time.unscaledTime - _silentPeerSince > SilentPeerSeconds)
             {
                 _warnedPeer = true;
-                Warn("a connected player does not have this mod and its Fika add-on. They will not see what it does, "
-                     + "and effects are not shared with anyone.");
+                Warn("a connected player does not have this mod and its Fika add-on. They will not see what it does, " + "and effects are not shared with anyone.");
             }
         }
 
@@ -421,7 +416,10 @@ namespace CasualtiesUnescaped.Coop
             Link link = Links.Find(known => ReferenceEquals(known.Peer, peer) || known.Peer.Equals(peer));
             if (hello.Version == CuMessage.Protocol && link == null)
             {
-                link = new Link { Peer = peer };
+                link = new Link
+                {
+                    Peer = peer
+                };
                 Links.Add(link);
             }
 
@@ -465,8 +463,7 @@ namespace CasualtiesUnescaped.Coop
                 if (!_warnedVersion)
                 {
                     _warnedVersion = true;
-                    Warn($"{who} has version {other.Mod}, you have {CasualtiesUnescapedPlugin.PluginVersion}. "
-                         + "These cannot sync, everyone needs the same version.");
+                    Warn($"{who} has version {other.Mod}, you have {CasualtiesUnescapedPlugin.PluginVersion}. " + "These cannot sync, everyone needs the same version.");
                 }
             }
             else if (other.Effects != EffectTable() && !_warnedEffects)
@@ -486,7 +483,12 @@ namespace CasualtiesUnescaped.Coop
 
             foreach (int id in Silent)
             {
-                _network.Send(peer, new CuMessage { Kind = CuMessageKind.Voice, Player = id, Flag = true }.ToBytes(), true);
+                _network.Send(peer, new CuMessage
+                {
+                    Kind = CuMessageKind.Voice,
+                    Player = id,
+                    Flag = true
+                }.ToBytes(), true);
             }
 
             foreach (CuMessage puddle in Puddles)
@@ -500,8 +502,7 @@ namespace CasualtiesUnescaped.Coop
             switch (message.Kind)
             {
                 case CuMessageKind.Pose:
-                    if (!LastPose.TryGetValue(message.Player, out CuMessage known) || known.Limp != message.Limp
-                        || (short)(message.Step - known.Step) > 0)
+                    if (!LastPose.TryGetValue(message.Player, out CuMessage known) || known.Limp != message.Limp || (short)(message.Step - known.Step) > 0)
                     {
                         LastPose[message.Player] = message;
                     }
@@ -592,7 +593,12 @@ namespace CasualtiesUnescaped.Coop
             int index = CuSounds.IndexOf(file);
             if (index >= 0)
             {
-                ShareOwn(new CuMessage { Kind = CuMessageKind.Sound, Sound = (byte)index, Volume = Mathf.Clamp(volume, 0f, 2f) });
+                ShareOwn(new CuMessage
+                {
+                    Kind = CuMessageKind.Sound,
+                    Sound = (byte)index,
+                    Volume = Mathf.Clamp(volume, 0f, 2f)
+                });
             }
         }
 
@@ -686,8 +692,7 @@ namespace CasualtiesUnescaped.Coop
             Player player = _network.Find(message.Player);
             if (player != null && message.Sound < CuSounds.Shared.Length)
             {
-                CasualtiesUnescapedPlugin.Soundtrack?.PlayAt(CuSounds.Shared[message.Sound], message.Volume,
-                    CuRemoteBody.SoundPlace(player, CuSounds.FromMouth(message.Sound)));
+                CasualtiesUnescapedPlugin.Soundtrack?.PlayAt(CuSounds.Shared[message.Sound], message.Volume, CuRemoteBody.SoundPlace(player, CuSounds.FromMouth(message.Sound)));
             }
         }
 

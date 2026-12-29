@@ -13,11 +13,6 @@ namespace CasualtiesUnescaped
     /// <summary>
     /// Falling too fast makes the body go limp in the air. Each part is then hurt by what it really hits, with
     /// the numbers of Limb.ImpactDamage in C:U, and you get up once you lie still and the shock is over.
-    /// <para>
-    /// C:U measures everything in jumps: a jump there is 26 units a second and you go limp at two of them. For the
-    /// force of a hit, two jumps are the speed after Tarkov's own safe height, three metres. Going limp takes more
-    /// here (Limp Fall Speed); below that the fall and its damage stay Tarkov's.
-    /// </para>
     /// </summary>
     internal sealed class CuFall
     {
@@ -62,8 +57,8 @@ namespace CasualtiesUnescaped
 
         private static readonly string[] Sounds =
         {
-            HeadSound, LongRing, "dislocation.ogg", "BoneBreak1.ogg", "BoneBreak2.ogg", "BoneBreak3.ogg",
-            "bodyFall1.ogg", "bodyFall2.ogg", "bodyFall3.ogg", "bodyFall4.ogg", "bodyFall5.ogg"
+            HeadSound, LongRing, "dislocation.ogg", "BoneBreak1.ogg", "BoneBreak2.ogg", "BoneBreak3.ogg", "bodyFall1.ogg", "bodyFall2.ogg", "bodyFall3.ogg", "bodyFall4.ogg",
+            "bodyFall5.ogg"
         };
 
         private struct Sample
@@ -143,8 +138,7 @@ namespace CasualtiesUnescaped
         /// <summary>Tarkov's own fall damage would come on top of ours.</summary>
         internal bool ReplacesFallDamage => _active || Time.time < _quietUntil;
 
-        internal CuFall(CuConfig config, ManualLogSource log, CuVitals vitals, CuConsciousness mind,
-            CuConcussion concussion, CuGlass gear, CuLimpBody limp)
+        internal CuFall(CuConfig config, ManualLogSource log, CuVitals vitals, CuConsciousness mind, CuConcussion concussion, CuGlass gear, CuLimpBody limp)
         {
             _config = config;
             _log = log;
@@ -190,8 +184,8 @@ namespace CasualtiesUnescaped
         /// <returns>False when that is not possible now.</returns>
         internal bool Trip(Player player, bool able)
         {
-            if (_active || _limp.IsDown || !able || !_mind.Conscious || !player.MovementContext.IsGrounded
-                || !HookReady || !_config.FallLimp.Value || !_config.LimpBody.Value || CuLimpBody.Unsuitable(player) != null)
+            if (_active || _limp.IsDown || !able || !_mind.Conscious || !player.MovementContext.IsGrounded || !HookReady || !_config.FallLimp.Value || !_config.LimpBody.Value
+                || CuLimpBody.Unsuitable(player) != null)
             {
                 return false;
             }
@@ -231,7 +225,11 @@ namespace CasualtiesUnescaped
             }
 
             _highest = _samples.Count == 0 ? position.y : Mathf.Max(_highest, position.y);
-            _samples.Enqueue(new Sample { Time = now, Position = position });
+            _samples.Enqueue(new Sample
+            {
+                Time = now,
+                Position = position
+            });
             while (_samples.Count > 2 && now - _samples.Peek().Time > SampleSeconds)
             {
                 _samples.Dequeue();
@@ -396,8 +394,7 @@ namespace CasualtiesUnescaped
             if (force > 13f && now >= _nextThud)
             {
                 _nextThud = now + 0.25f;
-                CuCoop.PlayBodySound($"bodyFall{UnityEngine.Random.Range(1, 6)}.ogg",
-                    Mathf.Clamp(force / 80f, 0.25f, 1f));
+                CuCoop.PlayBodySound($"bodyFall{UnityEngine.Random.Range(1, 6)}.ogg", Mathf.Clamp(force / 80f, 0.25f, 1f));
             }
 
             if (force <= Jump)
@@ -470,7 +467,11 @@ namespace CasualtiesUnescaped
                 {
                     float points = Mathf.Min(room, force * TripDamageShare);
                     _tripDamage += points;
-                    health.ChangeHealth(part, -points, new DamageInfo { DamageType = EDamageType.Fall, Damage = points });
+                    health.ChangeHealth(part, -points, new DamageInfo
+                    {
+                        DamageType = EDamageType.Fall,
+                        Damage = points
+                    });
                 }
             }
         }
@@ -545,8 +546,7 @@ namespace CasualtiesUnescaped
             }
 
             bool heavy = bleed > HeavyBleedAbove;
-            if (bleed > LightBleedAbove && !(heavy ? EffectsManager.HasEffect<IHeavyBleeding>(health, part)
-                    : EffectsManager.IsBleeding(health, part)))
+            if (bleed > LightBleedAbove && !(heavy ? EffectsManager.HasEffect<IHeavyBleeding>(health, part) : EffectsManager.IsBleeding(health, part)))
             {
                 EffectsManager.ApplyBleed(health, part, heavy);
             }
@@ -557,8 +557,7 @@ namespace CasualtiesUnescaped
             _vitals.AddAdrenaline(force * 0.075f / armour);
             if (head)
             {
-                float brain = (force > Jump * 1.8f ? force * 0.04f : 0f) + (force > Jump * 3.2f ? force * 0.12f : 0f)
-                              + (UnityEngine.Random.value < 0.25f ? force * 0.025f : 0f);
+                float brain = (force > Jump * 1.8f ? force * 0.04f : 0f) + (force > Jump * 3.2f ? force * 0.12f : 0f) + (UnityEngine.Random.value < 0.25f ? force * 0.025f : 0f);
                 _vitals.Blood.HurtBrain(brain / armour);
                 _vitals.Skull.Jolt(force * 0.6f / armour, _config);
                 _mind.Knock(force * 1.6f / armour);

@@ -23,6 +23,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Not one letter left, whatever the state of the brain. For the hollow.</summary>
         internal const int Everything = 20;
+
         private const int MaxRemembered = 8192;
         private const float RefreshInterval = 2f;
 
@@ -31,6 +32,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Header of an IL2CPP array: object header, bounds, length, then the elements.</summary>
         private static readonly int ArrayLength = IntPtr.Size * 3;
+
         private static readonly int ArrayData = IntPtr.Size * 4;
 
         private static readonly HashSet<IntPtr> Clear = new HashSet<IntPtr>();
@@ -132,8 +134,7 @@ namespace CasualtiesUnescaped
                 }
 
                 count = (int)Math.Min(count, *(long*)((byte*)array + ArrayLength));
-                CuTextGarbler.Garble((CuTextElement*)((byte*)array + ArrayData), count,
-                    (uint)((long)pointer >> 4) * 2654435761u, _level * 0.05f, noise);
+                CuTextGarbler.Garble((CuTextElement*)((byte*)array + ArrayData), count, (uint)((long)pointer >> 4) * 2654435761u, _level * 0.05f, noise);
             }
             catch (Exception exception)
             {
@@ -220,11 +221,7 @@ namespace CasualtiesUnescaped
             _fontOffset = OffsetOf(type, "m_fontAsset");
 
             // What you type, the console, the settings and error messages stay readable.
-            _readableParents = new[]
-            {
-                Il2CppType.Of<TMP_InputField>(), Il2CppType.Of<ConsoleScreen>(), Il2CppType.Of<SettingsScreen>(),
-                Il2CppType.Of<ErrorScreen>()
-            };
+            _readableParents = new[] { Il2CppType.Of<TMP_InputField>(), Il2CppType.Of<ConsoleScreen>(), Il2CppType.Of<SettingsScreen>(), Il2CppType.Of<ErrorScreen>() };
         }
 
         private static int OffsetOf(IntPtr type, string field)

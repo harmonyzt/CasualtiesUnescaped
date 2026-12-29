@@ -106,8 +106,7 @@ namespace CasualtiesUnescaped
         internal int Sj12Tier => _comedown > 0f ? 2 : _sj12In > 0f ? 1 : 0;
 
         /// <summary>Degrees the running SJ stims move the body by. With shared temperature Tarkov does it itself.</summary>
-        internal float BodyHeat => (_sj9 > 0f ? Sj9Degrees : 0f) + (_sj12In > 0f ? Sj12Degrees : 0f)
-                                   + (_comedown > 0f ? ComedownDegrees : 0f);
+        internal float BodyHeat => (_sj9 > 0f ? Sj9Degrees : 0f) + (_sj12In > 0f ? Sj12Degrees : 0f) + (_comedown > 0f ? ComedownDegrees : 0f);
 
         /// <summary>0 nothing, 1 thick blood, 2 stroke.</summary>
         internal int ClotTier => _stroke > 0f ? 2 : _thick ? 1 : 0;
@@ -118,8 +117,7 @@ namespace CasualtiesUnescaped
         /// <summary>Multiplies pain on top of Tarkov's painkiller. Ibuprofen: half as much gets through.</summary>
         internal float Dulling => _ibuprofen > 0f ? 0.5f : 1f;
 
-        internal float MoodOffset => (_bliss > 0f ? 25f : 0f) + (_boost > 0f ? 15f : 0f) - (_crash > 0f ? 15f : 0f)
-                                     - (Sj6Tier == 2 ? 10f + 4f * _habit : Sj6Tier == 1 ? 5f : 0f);
+        internal float MoodOffset => (_bliss > 0f ? 25f : 0f) + (_boost > 0f ? 15f : 0f) - (_crash > 0f ? 15f : 0f) - (Sj6Tier == 2 ? 10f + 4f * _habit : Sj6Tier == 1 ? 5f : 0f);
 
         internal void Reset()
         {

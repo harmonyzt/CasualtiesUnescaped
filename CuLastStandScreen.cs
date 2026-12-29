@@ -131,8 +131,7 @@ namespace CasualtiesUnescaped
 
         private void Build()
         {
-            string folder = Path.Combine(Path.GetDirectoryName(typeof(CuLastStandScreen).Assembly.Location) ?? string.Empty,
-                "Resources", "Hud");
+            string folder = Path.Combine(Path.GetDirectoryName(typeof(CuLastStandScreen).Assembly.Location) ?? string.Empty, "Resources", "Hud");
             for (int i = 0; i < Images; i++)
             {
                 var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);

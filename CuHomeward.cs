@@ -114,8 +114,8 @@ namespace CasualtiesUnescaped
             }
         }
 
-        private void Look<T>(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<T> points, Player player,
-            ref ExfiltrationPoint found, ref float distance) where T : ExfiltrationPoint
+        private void Look<T>(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<T> points, Player player, ref ExfiltrationPoint found, ref float distance)
+            where T : ExfiltrationPoint
         {
             for (int i = 0; points != null && i < points.Length; i++)
             {
@@ -138,8 +138,7 @@ namespace CasualtiesUnescaped
                     continue;
                 }
 
-                if (away < distance && away <= (Near ? FarMetres : NearMetres) && !_startedAt.Contains(point.Pointer)
-                    && IsOpen(point, player))
+                if (away < distance && away <= (Near ? FarMetres : NearMetres) && !_startedAt.Contains(point.Pointer) && IsOpen(point, player))
                 {
                     found = point;
                     distance = away;
@@ -182,8 +181,7 @@ namespace CasualtiesUnescaped
         /// <summary>A paid ride is only "met" after paying. Carrying the price is enough here.</summary>
         private static bool CanPay(ExfiltrationRequirement requirement, ExfiltrationPoint point, Player player)
         {
-            if (requirement.Requirement != ERequirementState.TransferItem
-                && requirement.Requirement != ERequirementState.SecretTransferItem)
+            if (requirement.Requirement != ERequirementState.TransferItem && requirement.Requirement != ERequirementState.SecretTransferItem)
             {
                 return false;
             }

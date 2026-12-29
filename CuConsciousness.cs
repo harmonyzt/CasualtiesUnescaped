@@ -132,7 +132,7 @@ namespace CasualtiesUnescaped
             _surgeryShock = Mathf.Max(0f, _surgeryShock + _thisOperation * (factor - 1f));
             _thisOperation = 0f;
             CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: surgery over, shock {PainShock:0.00} of {ShockLimit:0.00} "
-                + $"(sewing made this one count {factor:0.00} times).");
+                                                         + $"(sewing made this one count {factor:0.00} times).");
         }
 
         internal void ForceOut()
@@ -242,8 +242,7 @@ namespace CasualtiesUnescaped
         {
             if (!Conscious)
             {
-                v.Fatigue = Mathf.Clamp(
-                    v.Fatigue + config.SleepEnergyPerSecond.Value * QualityFactor(quality) * dt, 0f, 100f);
+                v.Fatigue = Mathf.Clamp(v.Fatigue + config.SleepEnergyPerSecond.Value * QualityFactor(quality) * dt, 0f, 100f);
 
                 // Time passes faster for the body than for the raid.
                 float hurry = Mathf.Max(0f, config.SleepEnergyPerSecond.Value / CuEnergyGainPerSecond - 1f);
@@ -262,8 +261,7 @@ namespace CasualtiesUnescaped
 
             _sleepDrain = 0f;
 
-            float loss = EnergyLossPerSecond * config.EnergyLossRate.Value * (2f - Mathf.Clamp01(stamina))
-                         * (1f + v.Sickness * 0.02f) * (1f + Mathf.Clamp01(misery))
+            float loss = EnergyLossPerSecond * config.EnergyLossRate.Value * (2f - Mathf.Clamp01(stamina)) * (1f + v.Sickness * 0.02f) * (1f + Mathf.Clamp01(misery))
                          * (v.Drugs.Energized ? 0.55f : 1f) * v.Alcohol.TiredFactor;
             float energy = v.Fatigue - loss * dt;
             if (energy <= 0f)
@@ -283,10 +281,7 @@ namespace CasualtiesUnescaped
         {
             float energy = v.Fatigue;
             float rested = quality == Quality.Bad ? 70f : quality == Quality.Mediocre ? 85f : 99f;
-            return energy >= rested
-                   || (v.Pain > NapPain && energy > 1f)
-                   || (v.Sickness > 55f && energy > 40f)
-                   || v.Temperature < 30f
+            return energy >= rested || (v.Pain > NapPain && energy > 1f) || (v.Sickness > 55f && energy > 40f) || v.Temperature < 30f
                    || (energy > 50f && (misery > 0.5f || v.Hunger < 35f || v.Thirst < 35f || v.Temperature > 40.5f));
         }
 
@@ -327,14 +322,10 @@ namespace CasualtiesUnescaped
         {
             if (celsius < 33f)
             {
-                return celsius < 30f
-                    ? Mathf.Lerp(0.6f, 0.79f, Mathf.InverseLerp(20f, 30f, celsius))
-                    : Mathf.Lerp(0.79f, 1f, Mathf.InverseLerp(30f, 33f, celsius));
+                return celsius < 30f ? Mathf.Lerp(0.6f, 0.79f, Mathf.InverseLerp(20f, 30f, celsius)) : Mathf.Lerp(0.79f, 1f, Mathf.InverseLerp(30f, 33f, celsius));
             }
 
-            return celsius < 45f
-                ? Mathf.Lerp(1f, 0.5f, Mathf.InverseLerp(40.7f, 45f, celsius))
-                : Mathf.Lerp(0.5f, 0.27f, Mathf.InverseLerp(45f, 52f, celsius));
+            return celsius < 45f ? Mathf.Lerp(1f, 0.5f, Mathf.InverseLerp(40.7f, 45f, celsius)) : Mathf.Lerp(0.5f, 0.27f, Mathf.InverseLerp(45f, 52f, celsius));
         }
     }
 }

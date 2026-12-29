@@ -69,6 +69,7 @@ namespace CasualtiesUnescaped
 
         /// <summary>Below the 31 pain that keeps you from sleeping it off.</summary>
         private const float DaylightHeadache = 28f;
+
         private const float HangoverMood = -10f;
         private const float HangoverTired = 1.5f;
         private const float HangoverThirst = 0.5f;
@@ -140,15 +141,14 @@ namespace CasualtiesUnescaped
         /// <summary>For the shader's blur, on the same scale as dirt in the eyes.</summary>
         internal float Blur { get; private set; }
 
-        /// <summary>0 to 1.</summary>
+        /// <summary>Screen Effect - 0 to 1.</summary>
         internal float DoubleVision { get; private set; }
 
         /// <summary>Degrees that the view drifts to each side.</summary>
         internal float Sway { get; private set; }
 
         /// <summary>0 to 1: eyes narrowed against the daylight.</summary>
-        internal float Squint => Mathf.Max(_squint * SquintDark,
-            _blink > 0f ? SquintBlink * Mathf.Sin(Mathf.PI * _blink / BlinkSeconds) : 0f);
+        internal float Squint => Mathf.Max(_squint * SquintDark, _blink > 0f ? SquintBlink * Mathf.Sin(Mathf.PI * _blink / BlinkSeconds) : 0f);
 
         internal void Reset()
         {
