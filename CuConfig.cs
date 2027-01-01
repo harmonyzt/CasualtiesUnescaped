@@ -125,6 +125,7 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> LastStandTruce;
         internal readonly ConfigEntry<bool> UnconsciousProtection;
         internal readonly ConfigEntry<float> FocusedEnemies;
+        internal readonly ConfigEntry<float> FocusedCooldown;
         internal readonly ConfigEntry<float> HeadshotSurvival;
 
         internal readonly ConfigEntry<bool> BrainFits;
@@ -318,8 +319,10 @@ namespace CasualtiesUnescaped
                 "Killing someone within this many metres affects your mood, for the first 3 in a raid. 0 turns it off.", 0f, 50f);
             CloseKillDelay = BindFloat(config, MindSection, "Close Kill Delay", 8f, "Seconds until a close kill sinks in.", 0f, 120f);
             FocusedEnemies = BindFloat(config, MindSection, "Focused Enemies", 4f,
-                "From this many bots hunting you at the same time on, you are FOCUSED: adrenaline dulls your pain, your stamina comes back fast and you cannot get too tired to go on. A bot counts while you are its target and its group saw or heard you "
+                "From this many bots hunting you at the same time on, you are FOCUSED: adrenaline dulls your pain, your stamina comes back fast and you cannot get too tired to go on. A bot counts while you are its target and it saw you itself "
                 + "in the last 20 seconds. 0 turns it off.", 0f, 20f);
+            FocusedCooldown = BindFloat(config, MindSection, "Focused Cooldown Minutes", 10f,
+                "Once FOCUSED is over, it cannot come back for this many minutes. A new raid starts fresh. 0 = no wait.", 0f, 60f);
             BodyMoodLoss = BindFloat(config, MindSection, "First Body Mood Drop", 3.5f, "Mood lost at the first close kill. 3.5 = as in C:U.", 0f, 100f);
             BodyNausea = BindFloat(config, MindSection, "First Body Sickness", 6f, "Sickness added at the first close kill. Feeds the sickness chain.", 0f, 50f);
             BodySensitivityMultiplier = BindFloat(config, MindSection, "Body Sensitivity Multiplier", 0.9f,

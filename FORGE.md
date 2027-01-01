@@ -132,7 +132,7 @@ Every effect in the mod, from mild to worst.
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/happy.png?raw=true) | **Satisfied**, **Excited**, **Happy**, **Gleeful** | Food, sweets, alcohol, an extract nearby | Better odds of a last stand | Keep it up |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/depression.png?raw=true) | **Feeling down**, **Gloomy**, **Depressed**, **Miserable** | Killing someone up close, hunger, thirst, pain, blood loss, trauma | Up to 20% less ergonomics, you tire faster, the screen turns grim. From Gloomy on there is no last stand. From Depressed on, you are slow to open the inventory, reload, heal and start walking, and sometimes you just say no | Food, sweets, alcohol, fixing what is wrong |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/trauma.png?raw=true) | **Anxious**, **Scared**, **Traumatized**, **Shell shocked** | Getting hit, explosions, long severe pain | Up to 25% less ergonomics, and it drags your mood down | Time. Alcohol speeds it up |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/focused.png?raw=true) | **FOCUSED** | 4 or more bots are hunting you right now | Adrenaline stays up and dulls your pain, stamina comes back fast, and you cannot run out of energy. But your heart races, and the pain returns when it is over | Get away from them, or thin them out |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/focused.png?raw=true) | **FOCUSED** | 4 or more bots that have seen you are hunting you. Once it is over, it stays away for 10 minutes | Adrenaline stays up and dulls your pain, stamina comes back fast, and you cannot run out of energy. But your heart races, and the pain returns when it is over | Get away from them, or thin them out |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/almosthome.png?raw=true) | **Almost home** | An extract you can use is within 40 m | Lifts your mood, once per raid | Just leave already |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/comfortfood.png?raw=true) | **Comfort food** | Alyonka, Slickers, sugar, condensed milk, juice, ice green tea, TarCola, RatCola, milk | Lifts your mood. Each one in a row does less | Wait about 10 minutes between treats |
 
@@ -266,6 +266,7 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 | Keep fresh wounds from getting infected | Wounds > Fresh Wound Infection Chance at 0 |
 | Turn off glass and wire | Wounds > Broken Glass, Barbed Wire |
 | Change how many bots make me focused, or turn it off | Mind > Focused Enemies |
+| Get focused more or less often | Mind > Focused Cooldown Minutes |
 | Keep my brain safe from heatstroke | Brain Damage > Heatstroke Damage at 0 |
 | Stop a low mood from slowing me down or refusing | Mind > Low Mood Delays, Low Mood Refusals at 0 |
 | Turn off drunkenness | Mind > Drunkenness |
