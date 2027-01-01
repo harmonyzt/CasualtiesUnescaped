@@ -746,6 +746,12 @@ namespace CasualtiesUnescaped
             TickHollow(conscious);
             TickFits(player, conscious);
             TickFall(player);
+            if (_consciousness.Down || _fall.Active || _limp.IsDown || _dying.IsDying)
+            {
+                // Before the hands are emptied, so that it falls instead of vanishing with them.
+                SmokerHook.DropCigarette();
+            }
+
             _limp.Tick(player, _consciousness.Down || _fall.Active, _config.LimpBody.Value);
             _dying.LimpFromFall = _limp.IsFalling;
             TickVomitView(player, conscious);
@@ -942,11 +948,10 @@ namespace CasualtiesUnescaped
             FollowClots(player.ActiveHealthController);
 
             _shakeTimer -= Time.deltaTime;
-            float shake = Mathf.Max(_vitals.Drugs.Shake, _vitals.Smoking.Shake);
-            if (shake > 0f && _shakeTimer <= 0f)
+            if (_vitals.Drugs.Shake > 0f && _shakeTimer <= 0f)
             {
                 _shakeTimer = 1f;
-                CuBodyActs.Shake(shake * 0.3f, 2f);
+                CuBodyActs.Shake(_vitals.Drugs.Shake * 0.3f, 2f);
             }
 
             if (_vitals.WantedStaminaLoss > 0f)

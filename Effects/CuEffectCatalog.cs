@@ -254,7 +254,7 @@ namespace CasualtiesUnescaped.Effects
             // The Smoker mod's cigarettes. This mod's own.
             string smoke = IconOr("smoking.png", "stimulants.png");
             Add<CuNicotineBuzz, NetworkEffects.CuNicotineBuzz>("Nicotine buzz", smoke, "Your shoulders drop and your nerves settle. Your lungs are less fond of it.", StimulantColor);
-            Add<CuLightheaded, NetworkEffects.CuLightheaded>("Lightheaded", smoke, "One too many in a row. Your heart races, your hands shake and your stomach turns.",
+            Add<CuLightheaded, NetworkEffects.CuLightheaded>("Lightheaded", smoke, "One too many in a row. Your heart races and your stomach turns.",
                 SicknessColor);
             Add<CuNicotinePoisoning, NetworkEffects.CuNicotinePoisoning>("Nicotine poisoning", smoke,
                 "Cold sweat, a pounding heart, and everything wants to come back up. The edges of your view are going dark.", CriticalColor);

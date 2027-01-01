@@ -17,7 +17,6 @@ namespace CasualtiesUnescaped
         private static readonly float[] StaminaFactors = { 1f, 0.9f, 0.75f, 0.6f };
         private static readonly float[] HeartGains = { 0f, 10f, 35f, 60f };
         private static readonly float[] OxygenLosses = { 0f, 3f, 6f, 10f };
-        private static readonly float[] Shakes = { 0f, 0f, 0.25f, 0.5f };
         private static readonly float[] Blurs = { 0f, 0f, 0.12f, 0.35f };
         private static readonly float[] Sways = { 0f, 0f, 0.35f, 0.9f };
         private static readonly float[] Sicknesses = { 0f, 0f, 22f, 58f };
@@ -85,8 +84,6 @@ namespace CasualtiesUnescaped
 
         /// <summary>This much of the stamina you get back is really yours.</summary>
         internal float StaminaFactor => StaminaFactors[Tier];
-
-        internal float Shake => Shakes[Tier];
 
         /// <summary>Multiplies Tarkov's use of energy.</summary>
         internal float HungerFactor => _appetite > 0f ? AppetiteDrain : 1f;

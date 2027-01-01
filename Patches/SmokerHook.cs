@@ -23,6 +23,13 @@ namespace CasualtiesUnescaped.Patches
         private static Func<string, object> _cigar;
         private static bool _ready;
 
+        // For letting a cigarette fall: the one in the lips with a weapon up, and the one in the hands.
+        private static FieldInfo _armed;
+        private static Action<object> _dropArmed;
+        private static FieldInfo _inHands;
+        private static Func<object, bool> _putOut;
+        private static Action<object> _letFall;
+
         private static float _realUntil;
         private static float _nextLook;
         private static bool _numbed;
@@ -59,12 +66,87 @@ namespace CasualtiesUnescaped.Patches
                     postfix: new HarmonyMethod(typeof(SmokerHook), nameof(AfterEnergyDamage)));
                 harmony.Patch(smoked, postfix: new HarmonyMethod(typeof(SmokerHook), nameof(AfterSmoked)));
                 _ready = true;
+                FindDrop(assembly);
                 CasualtiesUnescapedPlugin.LogSource?.LogInfo("Casualties Unescaped: Smoker detected, cigarettes have effects.");
             }
             catch (Exception exception)
             {
                 CasualtiesUnescapedPlugin.LogSource?.LogWarning(
                     $"Casualties Unescaped: Smoker is installed but could not be hooked, cigarettes keep only its own effects: {exception}");
+            }
+        }
+
+        /// <summary>Apart from the rest: without it you only keep the cigarette while unconscious.</summary>
+        private static void FindDrop(Assembly assembly)
+        {
+            try
+            {
+                Type armed = assembly.GetType("Smoker.Client.ArmedSmoke", true);
+                MethodInfo drop = AccessTools.Method(armed, "DropToEat", new[] { typeof(string) }) ?? throw new MissingMethodException("DropToEat");
+                FieldInfo current = AccessTools.Field(armed, "Current") ?? throw new MissingFieldException("Current");
+                _dropArmed = smoke => drop.Invoke(smoke, new object[] { "Casualties Unescaped: going down" });
+                _armed = current;
+
+                Type hands = assembly.GetType("Smoker.Client.SmokeEvents", true);
+                MethodInfo cancel = AccessTools.Method(hands, "CancelByPlayer", Type.EmptyTypes) ?? throw new MissingMethodException("CancelByPlayer");
+                FieldInfo live = AccessTools.Field(hands, "Live") ?? throw new MissingFieldException("Live");
+                _putOut = smoke => (bool)cancel.Invoke(smoke, null);
+                _inHands = live;
+
+                // Without these it is thrown away as if you had put it out yourself.
+                MethodInfo fall = AccessTools.Method(hands, "LetFall", new[] { typeof(bool?) });
+                FieldInfo step = AccessTools.Field(hands, "_cancel");
+                FieldInfo released = AccessTools.Field(hands, "_released");
+                FieldInfo fell = AccessTools.Field(hands, "_fell");
+                FieldInfo cigarette = AccessTools.Field(hands, "Cigarette");
+                if (fall == null || step == null || released == null || fell == null || cigarette == null)
+                {
+                    return;
+                }
+
+                _letFall = smoke =>
+                {
+                    // No step: it was still in the pack, and went back into it.
+                    if (Convert.ToInt32(step.GetValue(smoke)) == 0 || (bool)released.GetValue(smoke) || cigarette.GetValue(smoke) is not Transform held || held == null)
+                    {
+                        return;
+                    }
+
+                    fall.Invoke(smoke, new object[] { null });
+                    fell.SetValue(smoke, true);
+                    held.gameObject.SetActive(false);
+                };
+            }
+            catch (Exception exception)
+            {
+                CasualtiesUnescapedPlugin.LogSource?.LogWarning($"Casualties Unescaped: cigarettes may not be dropped when you go down: {exception}");
+            }
+        }
+
+        /// <summary>Call every frame while unconscious, falling or dying: what you smoke falls out of your mouth or hand.</summary>
+        internal static void DropCigarette()
+        {
+            if (!Active)
+            {
+                return;
+            }
+
+            try
+            {
+                if (_armed?.GetValue(null) is UnityEngine.Object armed && armed != null)
+                {
+                    _dropArmed(armed);
+                }
+
+                if (_inHands?.GetValue(null) is UnityEngine.Object hands && hands != null && _putOut(hands))
+                {
+                    _letFall?.Invoke(hands);
+                }
+            }
+            catch (Exception exception)
+            {
+                _armed = _inHands = null;
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: dropping the cigarette failed, turned off: {exception}");
             }
         }
 
