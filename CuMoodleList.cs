@@ -57,7 +57,7 @@ namespace CasualtiesUnescaped
 
         private static readonly Slot[] Main =
         {
-            new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
+            new Slot(CuGroups.Horrified, 1), new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
             new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2), new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3),
             new Slot(CuGroups.LungFailure, 1), new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
             new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4), new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover),
@@ -152,7 +152,7 @@ namespace CasualtiesUnescaped
                     Hint = hint,
                     Key = type.Name,
                     Name = info.DisplayName,
-                    Text = info.Description + Extra(slot.Group, vitals) + (hint == null ? "" : $" Press {hint} to sleep."),
+                    Text = info.Description + Extra(slot.Group, vitals),
                     IconFile = info.IconFile,
                     FillsFrame = info.IconFile == CuEffectCatalog.ArterialIcon,
                     Count = slot.Group == CuGroups.Arterial ? vitals.Vitals.Arteries.Count : 1,

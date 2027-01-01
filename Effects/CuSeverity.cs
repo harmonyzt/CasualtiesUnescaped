@@ -66,6 +66,9 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuArterialBleeding)] = Style.CriticalLoop,
             [typeof(CuBrainBleed)] = Style.CriticalLoop,
 
+            // Not deadly by itself, but whoever is after you is.
+            [typeof(CuHorrified)] = Style.CriticalLoop,
+
             // Worst tier, but it will not kill you by itself.
             [typeof(CuInternalBleeding3)] = Style.Critical,
             [typeof(CuShock)] = Style.Critical,

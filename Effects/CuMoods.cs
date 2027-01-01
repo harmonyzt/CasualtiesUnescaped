@@ -41,6 +41,7 @@ namespace CasualtiesUnescaped.Effects
             Shift(CuGroups.Sepsis, 1);
             Shift(CuGroups.Arrhythmia, 1);
             Own[nameof(CuCardiacArrest)] = 3;
+            Own[nameof(CuHorrified)] = 3;
             Own[nameof(CuStimulated)] = 6;
             Own[nameof(CuEnergized)] = 5;
             Own[nameof(CuDrugOverdose)] = 3;

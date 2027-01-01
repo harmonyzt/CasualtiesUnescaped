@@ -116,6 +116,8 @@ namespace CasualtiesUnescaped
 
         internal readonly ConfigEntry<bool> DyingEnabled;
         internal readonly ConfigEntry<float> LastStandTruce;
+        internal readonly ConfigEntry<bool> UnconsciousProtection;
+        internal readonly ConfigEntry<float> HorrifiedEnemies;
         internal readonly ConfigEntry<float> HeadshotSurvival;
 
         internal readonly ConfigEntry<bool> BrainFits;
@@ -143,6 +145,7 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> RibsChance;
         internal readonly ConfigEntry<float> SpineChance;
         internal readonly ConfigEntry<float> PoisonedBrain;
+        internal readonly ConfigEntry<float> HeatstrokeBrain;
         internal readonly ConfigEntry<float> BrainBleedChance;
         internal readonly ConfigEntry<float> HollowChance;
         internal readonly ConfigEntry<float> HollowMinutes;
@@ -289,6 +292,9 @@ namespace CasualtiesUnescaped
             CloseKillRange = BindFloat(config, MindSection, "Close Kill Range", 10f,
                 "Killing someone within this many metres affects your mood, for the first 3 in a raid. 0 turns it off.", 0f, 50f);
             CloseKillDelay = BindFloat(config, MindSection, "Close Kill Delay", 8f, "Seconds until a close kill sinks in.", 0f, 120f);
+            HorrifiedEnemies = BindFloat(config, MindSection, "Horrified Enemies", 4f,
+                "From this many bots hunting you at the same time on, you are HORRIFIED. It is only a warning. A bot counts while you are its target and its group saw or heard you "
+                + "in the last 20 seconds. 0 turns it off.", 0f, 20f);
             BodyMoodLoss = BindFloat(config, MindSection, "First Body Mood Drop", 3.5f, "Mood lost at the first close kill. 3.5 = as in C:U.", 0f, 100f);
             BodyNausea = BindFloat(config, MindSection, "First Body Sickness", 6f, "Sickness added at the first close kill. Feeds the sickness chain.", 0f, 50f);
             BodySensitivityMultiplier = BindFloat(config, MindSection, "Body Sensitivity Multiplier", 0.9f,
@@ -325,6 +331,9 @@ namespace CasualtiesUnescaped
                 + "health, and you need more than 30 left. Together about 42% for the first one in a raid. " + "Otherwise you are dying. 0: always dying.", 0f, 1f);
             LastStandTruce = BindFloat(config, DyingSection, "Last Stand Truce", 4f,
                 "Bots ignore you while you are dying, during a last stand, and for this many seconds after you are back on your feet. " + "0: they never do.", 0f, 30f);
+            UnconsciousProtection = config.Bind(DyingSection, "Unconscious Protection", true,
+                "While you are knocked out nothing can hurt you and bots ignore you, until you are back on your feet and for the Last Stand Truce after that. "
+                + "Wounds you already have go on bleeding. Sleeping does not count.");
 
             BrainFits = config.Bind(BrainSection, "Enabled", true,
                 "A damaged brain makes you do and see things: flashes, a mirrored view with reversed walking, legs that stop, "
@@ -344,6 +353,8 @@ namespace CasualtiesUnescaped
             PoisonedBrain = BindFloat(config, BrainSection, "Sepsis And Alcohol Damage", 1f,
                 "Multiplies the brain health lost to sepsis and alcohol poisoning. 1: per minute, about 1 in severe sepsis, 4 in septic shock "
                 + "and 2.5 with alcohol poisoning. 0 turns it off.", 0f, 5f);
+            HeatstrokeBrain = BindFloat(config, BrainSection, "Heatstroke Damage", 1f,
+                "Multiplies the brain health lost to a heatstroke. 1: 6 per minute when it begins at 41.5 degrees, 30 per minute from 42 on, as in C:U. 0 turns it off.", 0f, 5f);
             BrainBleedChance = BindFloat(config, BrainSection, "Brain Bleed Chance", 1f,
                 "Multiplies the chance that a hard blow to the head starts a bleed in the skull, which shows a minute or more later. "
                 + "1: about 10% for a rifle round on the helmet. Zagustin or AHF1-M stop it. 0 turns it off.", 0f, 5f);

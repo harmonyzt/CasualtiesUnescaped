@@ -53,6 +53,10 @@ namespace CasualtiesUnescaped.NetworkEffects
     {
     }
 
+    public sealed class CuHorrified : CuNetworkEffect, ICuHorrified, IEffectTriggersUIPanel
+    {
+    }
+
     public sealed class CuFeelingDown : CuNetworkEffect, ICuFeelingDown, IEffectTriggersUIPanel
     {
     }

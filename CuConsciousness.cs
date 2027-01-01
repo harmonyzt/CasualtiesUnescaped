@@ -54,6 +54,7 @@ namespace CasualtiesUnescaped
         private float _limpHold;
         private float _sleepDrain;
         private float _knockedOut;
+        private bool _waking;
 
         /// <summary>100 is wide awake.</summary>
         internal float Level { get; private set; } = 100f;
@@ -61,6 +62,9 @@ namespace CasualtiesUnescaped
         internal bool Sleeping { get; private set; }
 
         internal bool Conscious => Level > ConsciousAbove;
+
+        /// <summary>Asleep, or still coming round from it. Being out for any other reason is not a nap.</summary>
+        internal bool Napping => Sleeping || (_waking && !Conscious);
 
         /// <summary>The screen is black below this, as in C:U.</summary>
         internal bool Out => Level < OutBelow;
@@ -80,6 +84,7 @@ namespace CasualtiesUnescaped
         {
             Level = 100f;
             Sleeping = false;
+            _waking = false;
             _painShock = _surgeryShock = _thisOperation = _operating = _badSleep = _goodSleep = _limpHold = _knockedOut = 0f;
             Held = false;
         }
@@ -138,6 +143,8 @@ namespace CasualtiesUnescaped
         internal void ForceOut()
         {
             Level = 0f;
+            Sleeping = false;
+            _waking = false;
         }
 
         /// <summary>Out for this many seconds, or longer if something else keeps you out.</summary>
@@ -157,6 +164,7 @@ namespace CasualtiesUnescaped
             {
                 Level = 0f;
                 Sleeping = false;
+                _waking = false;
                 _limpHold = 1f;
                 _knockedOut = 0f;
                 return;
@@ -232,7 +240,10 @@ namespace CasualtiesUnescaped
             if (_painShock > ShockLimit)
             {
                 Level = 0f;
+                _waking = false;
             }
+
+            _waking &= !Conscious;
 
             // C:U's shock: at least 20 when you drop, 10 lost per second once awake, up below 10.
             _limpHold = Conscious ? Mathf.Max(0f, _limpHold - dt) : 1f;
@@ -288,6 +299,7 @@ namespace CasualtiesUnescaped
         private void Wake(Quality quality)
         {
             Sleeping = false;
+            _waking = true;
             if (quality == Quality.Bad)
             {
                 _badSleep = 150f;

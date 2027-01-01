@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CasualtiesUnescaped
 {
     /// <summary>
-    /// Bots leave a player alone while they are dying, during a last stand and for a few seconds after it.
+    /// Bots leave a player alone while they are unconscious or dying, during a last stand and for a few seconds after it.
     /// <para>
     /// The game decides again and again who is whose enemy, for each group of bots. While someone is to be left alone,
     /// that decision waits and they are moved to the neutral ones, the way the game does it itself. When the decision
@@ -16,15 +16,15 @@ namespace CasualtiesUnescaped
     /// </summary>
     internal static class CuTruce
     {
-        // Longer than dying, a last stand and the longest setting together. For a player whose game never says that it is over.
-        private const float RemoteLimit = 125f;
+        // Longer than anyone should be out. For a player whose game never says that it is over.
+        private const float RemoteLimit = 600f;
 
         private static readonly Dictionary<int, float> Remote = new Dictionary<int, float>();
         private static readonly List<Player> Spared = new List<Player>();
         private static int _frame = -1;
         private static bool _failed;
 
-        /// <summary>Host only: another player is dying or in a last stand, or bots may see them again.</summary>
+        /// <summary>Host only: another player is out, dying or in a last stand, or bots may see them again.</summary>
         internal static void SetRemote(int id, bool spared)
         {
             if (spared)
@@ -63,7 +63,7 @@ namespace CasualtiesUnescaped
             catch (Exception exception)
             {
                 _failed = true;
-                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: bots could not be told to ignore a dying player, they will not from now on: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: bots could not be told to ignore a player who is down, they will not from now on: {exception}");
                 return true;
             }
         }
@@ -108,7 +108,7 @@ namespace CasualtiesUnescaped
                 return;
             }
 
-            var neutral = new HostilityEvaluationResult(BotHostilityStatus.Neutral, "CasualtiesUnescaped last stand");
+            var neutral = new HostilityEvaluationResult(BotHostilityStatus.Neutral, "CasualtiesUnescaped down");
             if (group.UpdatePlayerHostilityCollection(player, neutral))
             {
                 group.OwnedGroupCalcActionNextFrame();

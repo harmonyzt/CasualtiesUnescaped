@@ -61,6 +61,11 @@ namespace CasualtiesUnescaped
         private const float HeatstrokeHeat = 1.5f;
         private const float HeatstrokeAir = 8f;
 
+        // C:U takes 0.5 brain health a second above 42 degrees. Here it already begins with the heatstroke, slowly.
+        private const float HeatBrainFullFrom = 42f;
+        private const float HeatBrainPerSecond = 0.5f;
+        private const float HeatBrainLeast = 0.1f;
+
         /// <summary>A stim works faster than the weather: SJ9 is through in about a minute.</summary>
         private const float StimDriftPerSecond = 0.03f;
 
@@ -1127,6 +1132,12 @@ namespace CasualtiesUnescaped
             if (poison > 0f)
             {
                 Blood.HurtBrain(poison * config.PoisonedBrain.Value * deltaTime);
+            }
+
+            if (Temperature >= HeatstrokeFrom)
+            {
+                float cooking = Mathf.Lerp(HeatBrainLeast, HeatBrainPerSecond, Mathf.InverseLerp(HeatstrokeFrom, HeatBrainFullFrom, Temperature));
+                Blood.HurtBrain(cooking * config.HeatstrokeBrain.Value * deltaTime);
             }
         }
 

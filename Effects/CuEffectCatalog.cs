@@ -19,6 +19,8 @@ namespace CasualtiesUnescaped.Effects
 
         internal static readonly Type[] Trauma = { typeof(CuAnxious), typeof(CuScared), typeof(CuTraumatized), typeof(CuShellShocked) };
 
+        internal static readonly Type[] Horrified = { typeof(CuHorrified) };
+
         internal static readonly Type[] Depression = { typeof(CuFeelingDown), typeof(CuGloomy), typeof(CuDepressed), typeof(CuMiserable) };
 
         internal static readonly Type[] Happiness = { typeof(CuSatisfied), typeof(CuExcited), typeof(CuHappy), typeof(CuGleeful) };
@@ -132,7 +134,7 @@ namespace CasualtiesUnescaped.Effects
             Overweight, Adrenaline, Sickness, Hearing, Amputation, Fracture, Concussion, Hemothorax, LungFailure, Consciousness, Asleep, BadSleep, Hypotension, Hypoxemia,
             BrainDamage, Arrhythmia, CardiacArrest, LastStand, Opioid, Withdrawal, Stimulated, DrugOverdose, Energized, InternalBleeding, Shock, Tachycardia, Bradycardia,
             Breathing, Vomiting, NeuronSickness, Blind, AdrenalineCrash, Obdolbos, Hollow, Sj12, Clotting, Embolism, Sj6, EyeDebris, ArmorTrauma, AlmostHome, ComfortFood,
-            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed
+            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed, Horrified
         };
     }
 
@@ -206,12 +208,14 @@ namespace CasualtiesUnescaped.Effects
             Add<CuHot, NetworkEffects.CuHot>("Hot", "hot.png", "Unpleasantly hot. Thirst increased.", HeatColor, hydration: 0.12f);
             Add<CuHyperthermia, NetworkEffects.CuHyperthermia>("Hyperthermia", "hot.png", "Dangerously hot. You're struggling to go on in the heat.", HeatColor, health: 0.08f,
                 hydration: 0.24f);
-            Add<CuHeatstroke, NetworkEffects.CuHeatstroke>("Heatstroke", "hot.png", "Cells are starting to die from the intense heat.", HeatColor, health: 0.80f, hydration: 0.40f);
+            Add<CuHeatstroke, NetworkEffects.CuHeatstroke>("Heatstroke", "hot.png", "Cells are starting to die from the intense heat, brain cells first.", HeatColor, health: 0.80f, hydration: 0.40f);
 
             Add<CuAnxious, NetworkEffects.CuAnxious>("Anxious", "trauma.png", "Something bad has happened, and your brain does NOT want it again.", TraumaColor);
             Add<CuScared, NetworkEffects.CuScared>("Scared", "trauma.png", "Recent events have left you uneasy and scarred. You feel shaky.", TraumaColor);
             Add<CuTraumatized, NetworkEffects.CuTraumatized>("Traumatized", "trauma.png", "You feel panicked and horrified. You want OUT of here.", TraumaColor);
             Add<CuShellShocked, NetworkEffects.CuShellShocked>("Shell shocked", "trauma.png", "Horrified. Helpless. Hopeless. You can't muster a single word.", TraumaColor);
+
+            Add<CuHorrified, NetworkEffects.CuHorrified>("HORRIFIED", IconOr("horrified.png", "trauma.png"), "CAN'T FOCUS. CAN'T THINK. NOTHING ELSE MATTERS.", CriticalColor);
 
             Add<CuFeelingDown, NetworkEffects.CuFeelingDown>("Feeling down", "depression.png", "Starting to realize the gravity of your situation.", DepressionColor);
             Add<CuGloomy, NetworkEffects.CuGloomy>("Gloomy", "depression.png", "Lacking the motivation to go on, struggling with emotions.", DepressionColor);
@@ -231,11 +235,11 @@ namespace CasualtiesUnescaped.Effects
             string drunk = IconOr("drunk.png", "confused.png");
             Add<CuTipsy, NetworkEffects.CuTipsy>("Tipsy", drunk, "Warm and a little brave. Pain and fear matter less, and your aim wanders.", AlcoholColor);
             Add<CuDrunk, NetworkEffects.CuDrunk>("Drunk", drunk, "In high spirits. Little hurts, but the world will not hold still and wounds bleed faster.", AlcoholColor);
-            Add<CuWasted, NetworkEffects.CuWasted>("Wasted", drunk, "You see two of everything. Sprinting is a bad idea, and so are stims.", AlcoholColor);
+            Add<CuWasted, NetworkEffects.CuWasted>("Wasted", drunk, "You see two of everything. Your legs go wherever they like.", AlcoholColor);
             Add<CuAlcoholPoisoning, NetworkEffects.CuAlcoholPoisoning>("Alcohol poisoning", drunk,
-                "Far too much. You will throw up and pass out, and your brain is taking damage. Do not drink any more.", CriticalColor);
+                "Far too much. It is coming back up, the lights are going out, and your brain is taking damage.", CriticalColor);
             Add<CuHangover, NetworkEffects.CuHangover>("Hangover", IconOr("hangover.png", "pain.png"),
-                "Your head is pounding, and daylight makes it worse. Drink water or sleep it off.", AlcoholColor);
+                "Your head is pounding, and daylight makes it worse.", AlcoholColor);
 
             // Survival - hunger. No energy cost: hunger is Tarkov's energy, so it would feed itself.
             Add<CuPeckish, NetworkEffects.CuPeckish>("Peckish", "hunger.png", "Could do with a bite to eat.", HungerColor);
@@ -274,7 +278,7 @@ namespace CasualtiesUnescaped.Effects
             Add<CuCatastrophicBleeding, NetworkEffects.CuCatastrophicBleeding>("Catastrophic bleeding", "bleeding.png",
                 "As your life gushes out behind you, you remember that you are mortal.", BleedingColor);
 
-            Add<CuInfection, NetworkEffects.CuInfection>("Infection", "infected.png", "The infection site is swollen and warm. Treatment needed.", InfectionColor, energy: 0.03f);
+            Add<CuInfection, NetworkEffects.CuInfection>("Infection", "infected.png", "The infection site is swollen and warm.", InfectionColor, energy: 0.03f);
             Add<CuPainfulInfection, NetworkEffects.CuPainfulInfection>("Painful infection", "infected.png", "The infection site is leaking dark pus, and is swelling more.",
                 InfectionColor, energy: 0.06f);
             Add<CuSevereInfection, NetworkEffects.CuSevereInfection>("Severe infection", "infected.png", "The infection is spreading across the limb quickly and painfully.",
@@ -291,30 +295,29 @@ namespace CasualtiesUnescaped.Effects
                 "You couldn't stop for death, so death has kindly stopped by for you. " + "Circulatory collapse imminent, and your brain is dying with you.", SepsisColor,
                 health: 0.40f, energy: 0.25f);
 
-            Add<CuAmputated, NetworkEffects.CuAmputated>("Amputated", "amputation.png",
-                "One of your extremities has been dismembered. Traumatizing. Obviously, " + "any use of the lobbed off limb is permanently gone.", InjuryColor, energy: 0.05f);
+            Add<CuAmputated, NetworkEffects.CuAmputated>("Lost limb", "amputation.png",
+                "One of your limbs is wrecked beyond use. Traumatizing.", InjuryColor, energy: 0.05f);
             Add<CuFracturedBone, NetworkEffects.CuFracturedBone>("Fractured bone", "brokenbone.png",
-                "You broke something. Try not to use the affected limb, and rest as much as possible. " + "Treatment highly recommended.", InjuryColor, energy: 0.03f);
+                "You broke something, and it grinds with every move.", InjuryColor, energy: 0.03f);
             Add<CuBrokenRibs, NetworkEffects.CuBrokenRibs>("Broken ribs", IconOr("brokenribs.png", "brokenbone.png"),
-                "Your ribs are broken, and every breath stabs. You get less air, tire quickly when running, and your arms are weak. "
-                + "They mend by themselves, twice as fast lying down.", InjuryColor, energy: 0.03f);
+                "Your ribs are broken, and every breath stabs. You get less air, and your arms are weak.", InjuryColor, energy: 0.03f);
             Add<CuBrokenSpine, NetworkEffects.CuBrokenSpine>("Broken spine", IconOr("brokenspine.png", "brokenbone.png"),
-                "Something in your back gave way. You can drag yourself along, slowly and in pain, but not run, jump or climb. " + "It mends by itself, twice as fast lying down.",
+                "Something in your back gave way. You can drag yourself along, slowly and in pain.",
                 CriticalColor, energy: 0.03f);
             Add<CuArterialBleeding, NetworkEffects.CuArterialBleeding>("Arterial bleeding", IconOr(ArterialIcon, "bleeding.png"),
-                "An artery is torn and the blood comes in spurts. Stop it like a heavy bleed, and do it now.", BleedingColor);
+                "An artery is torn and the blood comes in spurts.", BleedingColor);
             Add<CuSplittingHeadache, NetworkEffects.CuSplittingHeadache>("Splitting headache", IconOr("brainbleed.png", "braindamage.png"),
-                "That hit to the head seemed fine. Now the pain grows by the minute. Something that makes blood clot, like Zagustin " + "or AHF1-M, would be wise.", BrainColor);
+                "That hit to the head seemed fine. Now the pain grows by the minute.", BrainColor);
             Add<CuBrainBleed, NetworkEffects.CuBrainBleed>("Brain bleed", IconOr("brainbleed.png", "braindamage.png"),
-                "Blood is pressing on your brain, and it is dying bit by bit. Make it clot with Zagustin or AHF1-M. Lying down slows it.", CriticalColor);
+                "Blood is pressing on your brain, and it is dying bit by bit.", CriticalColor);
             Add<CuConcussed, NetworkEffects.CuConcussed>("Concussed", "concussion.png",
-                "Low head vitality. It knocks you out cold for a while, and you stay groggy until your head heals. " + "Another solid hit to it can put you out again.",
+                "Low head vitality. It knocks you out cold for a while, and you stay groggy until your head heals.",
                 InjuryColor);
             // Not in C:U: dirt in the eyes, and blows that armour stopped
-            Add<CuEyeDebris1, NetworkEffects.CuEyeDebris1>("Dust in the eyes", "eyedebris.png", "Your eyes itch and water a little. It passes, sooner with water.", InjuryColor);
-            Add<CuEyeDebris2, NetworkEffects.CuEyeDebris2>("Debris in the eyes", "eyedebris.png", "Grit under your eyelids, everything is a smear. Drink some water to rinse them.",
+            Add<CuEyeDebris1, NetworkEffects.CuEyeDebris1>("Dust in the eyes", "eyedebris.png", "Your eyes itch and water a little.", InjuryColor);
+            Add<CuEyeDebris2, NetworkEffects.CuEyeDebris2>("Debris in the eyes", "eyedebris.png", "Grit under your eyelids, everything is a smear.",
                 InjuryColor);
-            Add<CuEyeDebris3, NetworkEffects.CuEyeDebris3>("Blinded by debris", "eyedebris.png", "Burning, streaming eyes. You can barely keep them open. Rinse them with water!",
+            Add<CuEyeDebris3, NetworkEffects.CuEyeDebris3>("Blinded by debris", "eyedebris.png", "Burning, streaming eyes. You can barely keep them open.",
                 InjuryColor);
             Add<CuArmorTrauma1, NetworkEffects.CuArmorTrauma1>("Armor bruising", "armortrauma.png", "The armor held. You are sore underneath.", InjuryColor);
             Add<CuArmorTrauma2, NetworkEffects.CuArmorTrauma2>("Blunt trauma", "armortrauma.png", "Deep bruises where the armor stopped it. Every movement aches.", InjuryColor);
@@ -322,12 +325,12 @@ namespace CasualtiesUnescaped.Effects
                 InjuryColor);
             Add<CuHemothorax, NetworkEffects.CuHemothorax>("Hemothorax", "hemothorax.png",
                 "Blood is accumulating in the pleural cavity due to internal bleeding, progressively "
-                + "impairing your ability to breathe. Your chest hurts. Treatment recommended.", CriticalColor, health: 0.08f, energy: 0.10f);
+                + "impairing your ability to breathe. Your chest hurts.", CriticalColor, health: 0.08f, energy: 0.10f);
             Add<CuLungFailure, NetworkEffects.CuLungFailure>("Lung failure", "thoraxdestroyed.png",
                 "Your lungs are too damaged to function, caused by critically low thorax muscle health.", CriticalColor, health: 0.30f, energy: 0.15f);
 
             Add<CuImpairedHearing, NetworkEffects.CuImpairedHearing>("Impaired hearing", "hearingloss.png",
-                "You can't hear those high frequencies as well as before. Let your ears rest for a while.", HearingColor);
+                "You can't hear those high frequencies as well as before.", HearingColor);
             Add<CuHearingLoss, NetworkEffects.CuHearingLoss>("Hearing loss", "hearingloss.png",
                 "Everything sounds very muffled and echo-y. You feel irritated. This may take a bit.", HearingColor, energy: 0.02f);
             Add<CuSevereHearingLoss, NetworkEffects.CuSevereHearingLoss>("Severe hearing loss", "hearingloss.png",
@@ -347,16 +350,16 @@ namespace CasualtiesUnescaped.Effects
             Add<CuUnconscious, NetworkEffects.CuUnconscious>("Unconscious", "unconscious.png", "Not responding to any external stimuli. Lights out.", CriticalColor);
             Add<CuAsleep, NetworkEffects.CuAsleep>("Sleeping", "asleep.png", "Just taking a nap.", MindColor);
             Add<CuBadSleep, NetworkEffects.CuBadSleep>("Bad sleep", "badsleep.png",
-                "Your back really isn't appreciating your choice of where you slept. Try picking a less harsh surface next time. Consciousness decreased.", MindColor);
+                "Your back really isn't appreciating your choice of where you slept. Consciousness decreased.", MindColor);
         }
 
         private static void AddCirculation()
         {
             Add<CuMildHypotension, NetworkEffects.CuMildHypotension>("Mild hypotension", "hypotension.png", "Slightly decreased blood pressure.", BloodColor);
             Add<CuHypotension, NetworkEffects.CuHypotension>("Hypotension", "hypotension.png",
-                "Moderately decreased blood pressure. You look pale and have clammy skin. Check your vitals.", BloodColor);
+                "Moderately decreased blood pressure. You look pale and have clammy skin.", BloodColor);
             Add<CuSevereHypotension, NetworkEffects.CuSevereHypotension>("Severe hypotension", "hypotension.png",
-                "Severely decreased blood pressure, you're on the edge of fainting. Might start fibrillation, check your vitals.", BloodColor);
+                "Severely decreased blood pressure, you're on the edge of fainting. Your heart may lose its rhythm.", BloodColor);
             Add<CuCirculatoryCollapse, NetworkEffects.CuCirculatoryCollapse>("Circulatory collapse", "hypotension.png",
                 "Lethally low blood pressure. Blood is not getting to your organs. Cerebral hypoxia and death is imminent.", BloodColor);
             Add<CuMildHypoxemia, NetworkEffects.CuMildHypoxemia>("Mild hypoxemia", "oxygen.png", "SpO2 below 90%. Could be a sign of an underlying condition.", OxygenColor);
@@ -374,9 +377,9 @@ namespace CasualtiesUnescaped.Effects
                 BrainColor);
             Add<CuComatose, NetworkEffects.CuComatose>("Comatose", "braindamage.png", "...", BrainColor);
             Add<CuArrhythmia, NetworkEffects.CuArrhythmia>("Arrhythmia", "arrythmia.png",
-                "Abnormal heart rhythm, caused by severe strain to the body. May progress further if the source isn't addressed.", CriticalColor);
+                "Abnormal heart rhythm, caused by severe strain to the body. It can get worse.", CriticalColor);
             Add<CuVentricularTachycardia, NetworkEffects.CuVentricularTachycardia>("Ventricular tachycardia", "arrythmia.png",
-                "Severe irregular heartbeat, preventing effective blood pumping. Will progress into lethal V-fib if not treated.", CriticalColor);
+                "Severe irregular heartbeat, preventing effective blood pumping. V-fib is not far off.", CriticalColor);
             Add<CuVentricularFibrillation, NetworkEffects.CuVentricularFibrillation>("Ventricular fibrillation", "arrythmia.png",
                 "Life threatening, chaotic heart rhythm. Things have gone horribly wrong.", CriticalColor);
             Add<CuCardiacArrest, NetworkEffects.CuCardiacArrest>("Cardiac arrest", "cardiacarrest.png", "Asystole. Cerebral hypoxia and death is soon to follow.", CriticalColor);
@@ -398,15 +401,14 @@ namespace CasualtiesUnescaped.Effects
             Add<CuWithdrawal, NetworkEffects.CuWithdrawal>("Withdrawal", "withdrawal.png", "Your body is desperate for another hit. You want to vomit... This feels really bad.",
                 OpioidColor);
             Add<CuSevereWithdrawal, NetworkEffects.CuSevereWithdrawal>("Severe withdrawal", "withdrawal.png",
-                "You are struggling to hold yourself together, shaking, desperate for any sort of relief. It feels horrible. Find opioids.", OpioidColor);
+                "You are struggling to hold yourself together, shaking, desperate for any sort of relief. It feels horrible.", OpioidColor);
             Add<CuDyingOfWithdrawal, NetworkEffects.CuDyingOfWithdrawal>("Dying of withdrawal", "withdrawal.png",
-                "Your body is failing to sustain itself without the opioids it became so reliant on. Your heart is struggling to pump blood around the body; Watch for fibrillation.",
+                "Your body is failing to sustain itself without the opioids it became so reliant on. Your heart is struggling to pump blood around the body.",
                 CriticalColor);
             Add<CuStimulated, NetworkEffects.CuStimulated>("Stimulated", "stimulants.png",
                 "Hard stimulant drugs in the bloodstream. You feel ready to tackle anything thrown at you.", StimulantColor);
             Add<CuDrugOverdose, NetworkEffects.CuDrugOverdose>("Drug overdose", "drugoverdose.png",
-                "You have overdosed on a non-opioid drug. Health complications likely. "
-                + "The xTG-12 antidote halves what is in you. Against ordinary painkillers, milk helps a little.", CriticalColor);
+                "You have overdosed on a non-opioid drug. Health complications likely.", CriticalColor);
             Add<CuEnergized, NetworkEffects.CuEnergized>("Energized", "energized.png", "Stamina loss and sleepiness decreased.", StimulantColor);
             // Not in C:U, apart from the stroke.
             Add<CuAdrenalineCrash, NetworkEffects.CuAdrenalineCrash>("Adrenaline crash", "adrenaline.png",
@@ -421,22 +423,22 @@ namespace CasualtiesUnescaped.Effects
             Add<CuSj12Overheating, NetworkEffects.CuSj12Overheating>("SJ12 overheating", "hot.png", "The stim is wearing off and your body burns up. You are drenched in sweat.",
                 HeatColor);
             Add<CuThickBlood, NetworkEffects.CuThickBlood>("Thick blood", "hypotension.png",
-                "Too much coagulant in your blood. Another shot could send a clot into your lungs. Perfotoran thins it.", BleedingColor);
+                "Too much coagulant in your blood. A clot could break loose at any moment.", BleedingColor);
             Add<CuPulmonaryEmbolism, NetworkEffects.CuPulmonaryEmbolism>("Pulmonary embolism", "pulmonaryembolism.png",
                 "A large blood clot has broken off and lodged itself in the lungs, blocking an artery, causing rapid damage to the "
-                + "thorax. Lower your blood viscosity with Perfotoran.", CriticalColor);
+                + "thorax.", CriticalColor);
             Add<CuStroke, NetworkEffects.CuStroke>("Stroke", "braindamage.png", "A clot has reached your brain. Your head is splitting and your hands do not obey.", CriticalColor);
-            Add<CuSj6Craving, NetworkEffects.CuSj6Craving>("SJ6 craving", "withdrawal.png", "You really want another shot of SJ6. The xTG-12 antidote weakens the addiction.",
+            Add<CuSj6Craving, NetworkEffects.CuSj6Craving>("SJ6 craving", "withdrawal.png", "You really want another shot of SJ6.",
                 StimulantColor);
             Add<CuSj6Withdrawal, NetworkEffects.CuSj6Withdrawal>("SJ6 withdrawal", "withdrawal.png",
-                "Your body forgot how to keep going without SJ6. You are exhausted, and every step costs more. " + "The xTG-12 antidote weakens the addiction.", StimulantColor);
+                "Your body forgot how to keep going without SJ6. You are exhausted, and every step costs more.", StimulantColor);
             Add<CuInternalBleeding, NetworkEffects.CuInternalBleeding>("Internal bleeding", "internalbleed.png",
-                "Blood is pooling inside cavities it shouldn't be in. Zagustin stops it.", BleedingColor);
+                "Blood is pooling inside cavities it shouldn't be in.", BleedingColor);
             Add<CuInternalBleeding2, NetworkEffects.CuInternalBleeding2>("Internal bleeding", "internalbleed.png",
-                "Blood is pooling inside cavities it shouldn't be in. You feel it coming up. Zagustin stops it.", BleedingColor);
+                "Blood is pooling inside cavities it shouldn't be in. You feel it coming up.", BleedingColor);
             Add<CuInternalBleeding3, NetworkEffects.CuInternalBleeding3>("Severe internal bleeding", "internalbleed.png",
-                "Blood is pooling inside cavities it shouldn't be in, a lot of it. Find Zagustin.", BleedingColor);
-            Add<CuInternalBleeding4, NetworkEffects.CuInternalBleeding4>("Massive internal bleeding", "internalbleed.png", "You are bleeding out on the inside. Find Zagustin now.",
+                "Blood is pooling inside cavities it shouldn't be in, a lot of it.", BleedingColor);
+            Add<CuInternalBleeding4, NetworkEffects.CuInternalBleeding4>("Massive internal bleeding", "internalbleed.png", "You are bleeding out on the inside.",
                 CriticalColor);
             Add<CuShock, NetworkEffects.CuShock>("Shock", "shock.png", "Going into shock from agony.", CriticalColor);
             Add<CuTachycardia, NetworkEffects.CuTachycardia>("Tachycardia", "tachycardia.png", "Your heart rate feels abnormally high.", BloodColor);
@@ -450,10 +452,10 @@ namespace CasualtiesUnescaped.Effects
             Add<CuRespiratoryArrest, NetworkEffects.CuRespiratoryArrest>("Respiratory arrest", "cantbreathe.png", "Suffocating! Loss of consciousness and death imminent.",
                 CriticalColor);
             Add<CuNeuronSickness, NetworkEffects.CuNeuronSickness>("Rapid neuron regeneration sickness", "rnrs.png",
-                "Neural shock caused by a sudden and rapid regeneration of brain tissue. While you'll adjust after some time, you might not want to take another dose for now.",
+                "Neural shock caused by a sudden and rapid regeneration of brain tissue. You'll adjust after some time.",
                 BrainColor);
             Add<CuHalfBlind, NetworkEffects.CuHalfBlind>("Half-blind", IconOr("halfblind.png", "rippedeye.png"),
-                "One of your eyes is gone, and half of your view with it. Don't lose the other one.", CriticalColor);
+                "One of your eyes is gone, and half of your view with it. A very horrifying experience.", CriticalColor);
             Add<CuBlind, NetworkEffects.CuBlind>("Blind", "rippedeye.png", "Both of your eyes are gone. You can only get by using feel and sound.", CriticalColor);
             Add<CuVomiting, NetworkEffects.CuVomiting>("Vomiting", "sick.png", "It is coming up and there is nothing you can do about it.", SicknessColor);
         }
@@ -461,15 +463,15 @@ namespace CasualtiesUnescaped.Effects
         private static void AddMetabolism()
         {
             Add<CuFull, NetworkEffects.CuFull>("Full", "hunger.png", "Pleasantly full. A good meal does wonders.", HappinessColor);
-            Add<CuStuffed, NetworkEffects.CuStuffed>("Stuffed", "hunger.png", "Not one more bite. Anything else will make you sick.", HappinessColor);
+            Add<CuStuffed, NetworkEffects.CuStuffed>("Stuffed", "hunger.png", "Full to the brim. The thought of another bite turns your stomach.", HappinessColor);
 
             Add<CuWellHydrated, NetworkEffects.CuWellHydrated>("Slightly overhydrated", "overhydrated.png", "You drank a little more than you needed.", ThirstColor);
-            Add<CuOverhydrated, NetworkEffects.CuOverhydrated>("Overhydrated", "overhydrated.png", "Far too much water. Stop drinking for a while.", ThirstColor);
+            Add<CuOverhydrated, NetworkEffects.CuOverhydrated>("Overhydrated", "overhydrated.png", "Far too much water. It sloshes when you move.", ThirstColor);
             Add<CuWaterIntoxication, NetworkEffects.CuWaterIntoxication>("Water intoxication", "overhydrated.png",
-                "Your head is splitting and your brain is swelling. Do not drink anything.", ThirstColor, health: 0.05f);
+                "Your head is splitting and your brain is swelling.", ThirstColor, health: 0.05f);
 
             Add<CuSlim, NetworkEffects.CuSlim>("Slim", "underweight.png", "You have lost some weight.", HungerColor);
-            Add<CuUnderweight, NetworkEffects.CuUnderweight>("Underweight", "underweight.png", "Your ribs are showing. You need proper meals.", HungerColor);
+            Add<CuUnderweight, NetworkEffects.CuUnderweight>("Underweight", "underweight.png", "Your ribs are showing.", HungerColor);
             Add<CuVeryUnderweight, NetworkEffects.CuVeryUnderweight>("Very underweight", "underweight.png", "Weak and bony. Your muscles are wasting away.", HungerColor,
                 energy: 0.02f);
             Add<CuEmaciated, NetworkEffects.CuEmaciated>("Emaciated", "underweight.png", "Skin and bones. Your body is eating itself.", HungerColor, energy: 0.05f);

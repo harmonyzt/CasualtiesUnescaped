@@ -44,6 +44,7 @@ namespace CasualtiesUnescaped
         private const float DyingLimit = 60f;
         private const float LastStandLimit = 30f;
         private const float DazedSeconds = 1.5f;
+        private const float GetUpLimit = 10f;
         private const float StaleSeconds = 3f;
         private const float LastStandSeconds = 300f;
         private const float MoodSampleSeconds = 60f;
@@ -104,6 +105,8 @@ namespace CasualtiesUnescaped
         private float _moodTimer;
         private float _lastStandTime;
         private float _ignoredUntil;
+        private bool _guarding;
+        private float _guardLimit;
 
         private bool _covered;
         private float _savedCoeff = 1f;
@@ -130,8 +133,14 @@ namespace CasualtiesUnescaped
 
         internal bool IsLastStand => _phase == Phase.LastStand;
 
-        /// <summary>Bots leave the player alone: while dying, during a last stand, and for a few seconds once they are up.</summary>
-        internal bool BotsIgnore => _config.LastStandTruce.Value > 0f && (IsDying || IsLastStand || Time.unscaledTime < _ignoredUntil);
+        /// <summary>
+        /// Knocked out, not asleep: nothing from outside can hurt the player until they are up again. What is already
+        /// wrong with them goes on, so blood loss can still end in dying.
+        /// </summary>
+        internal bool Guarding => _guarding;
+
+        /// <summary>Bots leave the player alone: while out or dying, during a last stand, and for a few seconds once they are up.</summary>
+        internal bool BotsIgnore => _guarding || Time.unscaledTime < _ignoredUntil || (_config.LastStandTruce.Value > 0f && (IsDying || IsLastStand));
 
         /// <summary>True for five minutes after a last stand.</summary>
         internal bool LastStandActive => _lastStandTime > 0f;
@@ -147,6 +156,7 @@ namespace CasualtiesUnescaped
             }
 
             _covered = false;
+            _guarding = false;
             _phase = Phase.None;
             _player = player;
             _health = player == null ? null : player.ActiveHealthController;
@@ -193,7 +203,7 @@ namespace CasualtiesUnescaped
                 return false;
             }
 
-            if (!Enabled || !health.IsAlive || health.DamageCoeff <= 0f || !CanStop(type))
+            if (!Enabled || !health.IsAlive || (health.DamageCoeff <= 0f && !_guarding) || !CanStop(type))
             {
                 return true;
             }
@@ -274,6 +284,7 @@ namespace CasualtiesUnescaped
                     // Died by some other way, for example another mod.
                     _phase = Phase.None;
                     _covered = false;
+                    _guarding = false;
                     _mind.Held = false;
                     return;
                 }
@@ -282,10 +293,13 @@ namespace CasualtiesUnescaped
                 _lastStandTime = Mathf.Max(0f, _lastStandTime - Time.deltaTime);
                 if (_phase == Phase.None)
                 {
+                    TickGuard(now, down);
                     WatchForDying();
                     return;
                 }
 
+                // The phase has its own protection, which takes over from this one.
+                _guarding = false;
                 KeepCovered();
                 if (_hitAgain && _phase != Phase.Stopped)
                 {
@@ -318,6 +332,11 @@ namespace CasualtiesUnescaped
 
                         break;
                 }
+
+                if (_phase == Phase.None && _health.IsAlive)
+                {
+                    TickGuard(now, down);
+                }
             }
             catch (Exception exception)
             {
@@ -344,7 +363,41 @@ namespace CasualtiesUnescaped
                 _phase = Phase.None;
             }
 
+            _guarding = false;
+            Attempt("ending the protection", Uncover);
             _mind.Held = false;
+        }
+
+        private void TickGuard(float now, bool down)
+        {
+            // A nap is your own choice, and must not be a way to become untouchable.
+            bool knockedOut = !_mind.Conscious && !_mind.Napping;
+            if (knockedOut)
+            {
+                _guardLimit = now + GetUpLimit;
+            }
+
+            bool wanted = !_broken && _config.UnconsciousProtection.Value && (knockedOut || (_guarding && down && now < _guardLimit)) && IsSafePlace();
+            if (_guarding)
+            {
+                if (wanted)
+                {
+                    KeepCovered();
+                    return;
+                }
+
+                _guarding = false;
+                _ignoredUntil = Mathf.Max(_ignoredUntil, now + _config.LastStandTruce.Value);
+                Uncover();
+                return;
+            }
+
+            // Not in the middle of a fall, the ground still counts. And not while someone else protects the player.
+            if (wanted && !LimpFromFall && _health.DamageCoeff > 0f)
+            {
+                Cover(_health.DamageCoeff);
+                _guarding = true;
+            }
         }
 
         /// <summary>Dying from blood loss, not from a hit.</summary>
@@ -358,7 +411,7 @@ namespace CasualtiesUnescaped
             }
 
             // Someone else protects the player, for example a cutscene. Wait for it to end.
-            if (_health.DamageCoeff <= 0f)
+            if (_health.DamageCoeff <= 0f && !_guarding)
             {
                 return;
             }
@@ -484,6 +537,7 @@ namespace CasualtiesUnescaped
         private void Die()
         {
             _phase = Phase.None;
+            _guarding = false;
             _killing = true;
             bool god = false;
             bool alive = true;

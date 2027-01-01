@@ -69,6 +69,9 @@ namespace CasualtiesUnescaped.Coop
         /// <summary>A Fika raid, or the way to one, with the add-on in place.</summary>
         internal static bool Active => _network != null;
 
+        /// <summary>Someone else's game runs the raid and its bots.</summary>
+        internal static bool IsGuest => _network != null && !_network.IsHost;
+
         /// <summary>The player of this game is only a placeholder.</summary>
         internal static bool IsHeadless => _network != null && _network.IsHeadless;
 
@@ -141,6 +144,7 @@ namespace CasualtiesUnescaped.Coop
             Silent.Clear();
             Puddles.Clear();
             CuTruce.ClearRemote();
+            CuHunters.Reset();
             Local.Reset();
             _asked = false;
         }
@@ -164,6 +168,12 @@ namespace CasualtiesUnescaped.Coop
         internal static Player FindPlayer(int id)
         {
             return _network?.Find(id);
+        }
+
+        /// <summary>Negative when there is none.</summary>
+        internal static int IdOf(Player player)
+        {
+            return _network == null ? -1 : _network.IdOf(player);
         }
 
         internal static bool IsRemote(Player player, out CuRemoteBody body)
@@ -637,6 +647,16 @@ namespace CasualtiesUnescaped.Coop
 
             CuVitalsSystem vitals = CasualtiesUnescapedPlugin.Vitals;
             Player local = vitals?.LocalPlayer;
+            if (message.Kind == CuMessageKind.Horror)
+            {
+                if (!_network.IsHost && local != null && _network.IdOf(local) == message.Player)
+                {
+                    CuHunters.SetFromHost(message.Flag);
+                }
+
+                return;
+            }
+
             if (local != null && _network.IdOf(local) == message.Player)
             {
                 return;

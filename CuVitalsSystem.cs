@@ -268,6 +268,11 @@ namespace CasualtiesUnescaped
                 return;
             }
 
+            if (_dying.Guarding)
+            {
+                return;
+            }
+
             _surgery.Jolt();
 
             // Barbed wire tears the skin, nothing deeper.
@@ -855,7 +860,7 @@ namespace CasualtiesUnescaped
         /// <summary>Stands still while someone else protects the player, for example a cutscene.</summary>
         private void TickBlood(Player player, float stamina)
         {
-            if (_dying.IsDying || player.ActiveHealthController.DamageCoeff > 0f)
+            if (_dying.IsDying || _dying.Guarding || player.ActiveHealthController.DamageCoeff > 0f)
             {
                 _vitals.Blood.Tick(_vitals, stamina, _consciousness.Level, _dying.IsDying, Time.deltaTime);
             }
@@ -875,7 +880,7 @@ namespace CasualtiesUnescaped
             _vitals.Skull.Tick(player, _vitals, Time.deltaTime);
 
             // Like the blood, drugs stand still while someone else protects the player.
-            if (player.ActiveHealthController.DamageCoeff > 0f)
+            if (_dying.Guarding || player.ActiveHealthController.DamageCoeff > 0f)
             {
                 _vitals.Drugs.Tick(_vitals, _consciousness.Knock, Time.deltaTime);
             }
@@ -1322,6 +1327,7 @@ namespace CasualtiesUnescaped
         {
             SetGroup(CuGroups.Cold, LevelBelow(_vitals.Temperature, ColdThresholds), health);
             SetGroup(CuGroups.Heat, LevelAbove(_vitals.Temperature, HeatThresholds), health);
+            SetGroup(CuGroups.Horrified, CuHunters.Horrified && _config.HorrifiedEnemies.Value > 0f && _consciousness.Conscious && !_dying.BotsIgnore ? 1 : 0, health);
             SetGroup(CuGroups.Trauma, LevelAbove(_vitals.Trauma, TraumaThresholds), health);
             SetGroup(CuGroups.Depression, LevelBelow(_vitals.Mood, DepressionThresholds), health);
             SetGroup(CuGroups.Happiness, LevelAbove(_vitals.Mood, HappinessThresholds), health);
@@ -1499,9 +1505,14 @@ namespace CasualtiesUnescaped
 
             float falloff = radius <= 0f ? 1f : 1f - Mathf.Clamp01(distance / radius);
             float loudness = falloff * falloff;
-            _vitals.HurtInside(InsideFromBlast * loudness);
             float ears = CuHearing.HasHeadset(local) ? 1f - _config.HeadsetProtection.Value : 1f;
             _vitals.AddNoise(_config.ExplosionHearingDamage.Value * loudness * ears, _config.ExplosionTrauma.Value * loudness);
+            if (_dying.Guarding)
+            {
+                return;
+            }
+
+            _vitals.HurtInside(InsideFromBlast * loudness);
             _consciousness.Knock(BlastKnock * loudness);
             if (IsTracking && !JustStarted && !_dying.IsDying && !_dying.IsLastStand)
             {

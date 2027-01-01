@@ -42,6 +42,8 @@ namespace CasualtiesUnescaped
                 CasualtiesUnescapedPlugin.Vitals?.EmergencyWake();
             }
 
+            CuHunters.Tick(CasualtiesUnescapedPlugin.Vitals, CasualtiesUnescapedPlugin.Settings);
+
             try
             {
                 CasualtiesUnescapedPlugin.Soundtrack?.Tick(CasualtiesUnescapedPlugin.Vitals);

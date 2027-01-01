@@ -34,6 +34,14 @@ namespace CasualtiesUnescaped.Effects
     {
     }
 
+    public interface ICuHorrified : IHealthEffect
+    {
+    }
+
+    public sealed class CuHorrified : CuEffect, ICuHorrified, IEffectTriggersUIPanel
+    {
+    }
+
     public interface ICuFeelingDown : IHealthEffect
     {
     }
