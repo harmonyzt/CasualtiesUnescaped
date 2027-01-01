@@ -14,7 +14,7 @@
 
 
 #### Trailer
-https://www.youtube.com/watch?v=SRo4hFpwMts
+https://www.youtube.com/watch?v=I3zYber73QI
 
 Casualties Unescaped brings the health system of **Casualties: Unknown** to SPT - of course, with sprinkles on top (just how I like).
 
@@ -284,36 +284,6 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 - **Fika** - Get the Fika Sync in the addons tab for this mod to work properly!
 - **[Smoker](https://github.com/JoelHauser/Smoker)** - Cigarettes and cigars get effects of their own, see Drugs and alcohol. They no longer give energy, and their painkiller is weak against this mod's pain.
 - **[Seasons Restored](https://sp-mod.com/mod/3669/seasons-restored)** - Recommended. Temperature follows its seasons. Without it, it's always autumn.
-
-#### 1.1.2
-
-**Added**
-- Drinks no longer give energy and food no longer gives water. What they cost stays, so croutons will make you thirsty. Can be turned off (Survival > Plain Food and Drink)
-- "FOCUSED": When 4 or more bots are hunting you at once. Less pain, fast stamina and no running out of energy for as long as it lasts (Mind > Focused Enemies)
-- While you are unconscious nothing can hurt you and bots ignore you, like in a last stand. Can be turned off (Dying > Unconscious Protection)
-- Being Depressed or Miserable makes you slower to open the inventory, reload, heal from a quick slot and start walking. Now and then you refuse with a "No", and the second try always works (Mind > Low Mood Delays, Low Mood Refusals)
-- Heatstroke damages your brain, as in C:U (Brain Damage > Heatstroke Damage)
-- Unchipped mode: effects your PMC could not feel are hidden but still work. The switch is on the PMC/SCAV screen and is remembered (General > Unchipped)
-- C:U Style of borders (General > Moodle HUD Style)
-- A minigame for putting on splints. Can be turned off (Wounds > Splint Minigame)
-- Bleeding has its own icon for each stage, and the last one runs over the border
-- Support for the Smoker mod: a nicotine buzz, and lightheadedness and nicotine poisoning if you smoke too many in a row. Smoking with hurt lungs or broken ribs is a bad idea (Mind > Smoking)
-
-**Changed**
-- Hemothorax comes from internal bleeding that fills your lungs, no longer from low chest health.
-- Winters are colder and summers are hotter, and both get to you faster. The settings for them have new names, so set yours again if you changed them
-- Extra weight goes away faster.
-- A last stand is rarer: 20% in a neutral mood.
-- Splints no longer fix a fracture at once. They stay on the limb while it mends, about 10 minutes (Wounds > Splint Healing Minutes)
-- The sewing minigame is now on by default. Its setting has a new name, Wounds > Sewing Minigame
-- "Amputated" is now called "Lost limb" with new description.
-- Default border color for the effects row.
-- Redrawn icons: concussion, unconscious, hangover, low mood, infection and sepsis.
-- Arterial bleeding no longer has its own icon in the effects row. It counts toward Bleeding, and the health screen still shows it on the limb
-- Effect descriptions now tell you how you feel, and much less what to do about it.
-
-**Fixed**
-- Getting chubby from normal meals. Only what you eat past full now adds weight
 
 ### Installation
 
