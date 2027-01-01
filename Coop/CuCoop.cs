@@ -647,7 +647,7 @@ namespace CasualtiesUnescaped.Coop
 
             CuVitalsSystem vitals = CasualtiesUnescapedPlugin.Vitals;
             Player local = vitals?.LocalPlayer;
-            if (message.Kind == CuMessageKind.Horror)
+            if (message.Kind == CuMessageKind.Focus)
             {
                 if (!_network.IsHost && local != null && _network.IdOf(local) == message.Player)
                 {

@@ -34,11 +34,11 @@ namespace CasualtiesUnescaped.Effects
     {
     }
 
-    public interface ICuHorrified : IHealthEffect
+    public interface ICuFocused : IHealthEffect
     {
     }
 
-    public sealed class CuHorrified : CuEffect, ICuHorrified, IEffectTriggersUIPanel
+    public sealed class CuFocused : CuEffect, ICuFocused, IEffectTriggersUIPanel
     {
     }
 

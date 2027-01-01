@@ -23,7 +23,11 @@ namespace CasualtiesUnescaped
         internal Sprite Icon;
 
         /// <summary>The picture brings its own coloured square, as Tarkov's do.</summary>
-        internal bool FillsFrame;
+        /// <summary>A second picture that lies over the border, or null.</summary>
+        internal string OverFile;
+
+        /// <summary>The same for the square border.</summary>
+        internal string OverSquareFile;
 
         internal int Mood;
         internal int Count = 1;
@@ -57,14 +61,14 @@ namespace CasualtiesUnescaped
 
         private static readonly Slot[] Main =
         {
-            new Slot(CuGroups.Horrified, 1), new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
+            new Slot(CuGroups.Focused, 1), new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
             new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2), new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3),
             new Slot(CuGroups.LungFailure, 1), new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
             new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4), new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover),
             new Slot(CuGroups.Stimulated), new Slot(CuGroups.Clotting, 2), new Slot(CuGroups.AdrenalineCrash), new Slot(CuGroups.Obdolbos), new Slot(CuGroups.Hollow),
             new Slot(CuGroups.Sj12), new Slot(CuGroups.Sj6), new Slot(CuGroups.Concussion, 1), new Slot(CuGroups.Consciousness), new Slot(CuGroups.Asleep),
-            new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3), new Slot(CuGroups.Arterial, 1), new Slot(CuGroups.Bleeding, 3),
-            new Slot(CuGroups.Exertion, 4), new Slot(CuGroups.Spine), new Slot(CuGroups.Ribs), new Slot(CuGroups.Fracture), new Slot(CuGroups.ArmorTrauma),
+            new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3), new Slot(CuGroups.Bleeding, 3),
+            new Slot(CuGroups.Exertion, 4), new Slot(CuGroups.Spine), new Slot(CuGroups.Ribs), new Slot(CuGroups.Fracture), new Slot(CuGroups.Splinted), new Slot(CuGroups.ArmorTrauma),
             new Slot(CuGroups.Infection), new Slot(CuGroups.Sepsis, 3), new Slot(CuGroups.Fatigue, 4), new Slot(CuGroups.Hunger, 4), new Slot(CuGroups.Overfed),
             new Slot(CuGroups.Thirst, 4), new Slot(CuGroups.Overhydrated, 3), new Slot(CuGroups.Vomiting), new Slot(CuGroups.Sickness, 4), new Slot(CuGroups.Heat, 4),
             new Slot(CuGroups.Cold, 4), new Slot(CuGroups.Depression), new Slot(CuGroups.Happiness), new Slot(CuGroups.AlmostHome), new Slot(CuGroups.ComfortFood),
@@ -119,7 +123,7 @@ namespace CasualtiesUnescaped
             foreach (CuMoodleEntry entry in _game)
             {
                 bool said = Replaced.TryGetValue(entry.Key, out Type[] group)
-                            && (vitals.ActiveTier(group) != 0 || (group == CuGroups.Bleeding && vitals.ActiveTier(CuGroups.Arterial) != 0));
+                            && vitals.ActiveTier(group) != 0;
                 if (!said)
                 {
                     _entries.Add(entry);
@@ -140,6 +144,11 @@ namespace CasualtiesUnescaped
                 }
 
                 Type type = slot.Group[tier - 1];
+                if (CuUnchipped.Hides(type.Name))
+                {
+                    continue;
+                }
+
                 CuEffectInfo info = CuEffectCatalog.InfoFor(type);
                 if (info == null)
                 {
@@ -154,8 +163,9 @@ namespace CasualtiesUnescaped
                     Name = info.DisplayName,
                     Text = info.Description + Extra(slot.Group, vitals),
                     IconFile = info.IconFile,
-                    FillsFrame = info.IconFile == CuEffectCatalog.ArterialIcon,
-                    Count = slot.Group == CuGroups.Arterial ? vitals.Vitals.Arteries.Count : 1,
+                    OverFile = type == typeof(CuCatastrophicBleeding) ? CuEffectCatalog.BleedingOver : null,
+                    OverSquareFile = type == typeof(CuCatastrophicBleeding) ? CuEffectCatalog.BleedingOverSquare : null,
+                    Count = 1,
                     Mood = CuMoods.For(type.Name),
                     Critical = slot.CriticalFrom > 0 && tier >= slot.CriticalFrom && IsCritical(slot.Group, vitals.Vitals)
                 });
@@ -177,7 +187,12 @@ namespace CasualtiesUnescaped
                 return $" ({TimeSpan.FromSeconds(left):mm\\:ss})";
             }
 
-            if (group == CuGroups.BrainBleed && vitals.Skull.Clotted)
+            if (group == CuGroups.Splinted)
+            {
+                return $" ({TimeSpan.FromSeconds(vitals.Splints.SecondsLeft(CasualtiesUnescapedPlugin.Settings.SplintMinutes.Value)):mm\\:ss})";
+            }
+
+            if (group == CuGroups.BrainBleed && vitals.Skull.Clotted && !CuUnchipped.On)
             {
                 return " It has clotted and is easing off.";
             }

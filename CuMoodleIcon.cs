@@ -13,8 +13,10 @@ namespace CasualtiesUnescaped
         /// <summary>Outer side of the frame, the same for every icon.</summary>
         internal const float Size = 44f;
 
-        private const float FrameWidth = 2f;
-        private static readonly Color FrameColor = new Color(0.5f, 0.5f, 0.5f);
+        // Like the edge of a backpack grid in Tarkov: a thin grey line, and a dark one inside it.
+        private const float LineWidth = 1f;
+        private static readonly Color FrameColor = new Color(0.44f, 0.47f, 0.48f);
+        private static readonly Color InnerColor = new Color(0.06f, 0.07f, 0.075f);
 
         private const float SettleSpeed = 12f;
         private const float DropHeight = 60f;
@@ -24,6 +26,12 @@ namespace CasualtiesUnescaped
         // This mod's icons are drawn on a canvas of 24 by 22 with room for a border around them.
         private const float OwnIconSize = 46f;
 
+        // In the round frame it is a little smaller, so that lines which reach the edge end under the ring.
+        private const float RoundIconSize = 42f;
+
+        // Tarkov's own square pictures have to fit inside the circle.
+        private const float RoundSquareSize = 28f;
+
         // C:U's glow is 20 by 120 pixels on a square 22 high, centred on it. Its lower half is empty.
         private const float GlowWidth = Size * 20f / 22f;
         private const float GlowHeight = Size * 120f / 22f;
@@ -31,7 +39,11 @@ namespace CasualtiesUnescaped
         private readonly GameObject _object;
         private readonly RectTransform _rect;
         private readonly Image _frame;
+        private readonly Image _inner;
         private readonly Image _background;
+        private readonly Mask _disc;
+        private readonly Image _ring;
+        private readonly Image _over;
         private readonly Image _glyph;
         private readonly Image _glow;
         private readonly TextMeshProUGUI _count;
@@ -49,7 +61,9 @@ namespace CasualtiesUnescaped
         private float _lift = DropHeight;
         private float _scale = DropScale;
         private float _hidden = HiddenSeconds;
-        private float _inside = Size - FrameWidth * 2f;
+        private float _line = LineWidth;
+        private float _inside = Size - LineWidth * 4f;
+        private bool _round;
         private bool _own = true;
         private int _shownCount = 1;
 
@@ -66,12 +80,24 @@ namespace CasualtiesUnescaped
             _object = _frame.gameObject;
             _rect = _frame.rectTransform;
 
+            _inner = NewImage("Inner", _rect, new Vector2(Size - _line * 2f, Size - _line * 2f), null);
             _background = NewImage("Background", _rect, new Vector2(_inside, _inside), null);
+
+            // Only for the round frame, where the picture of the background is a disc.
+            _disc = _background.gameObject.AddComponent<Mask>();
+            _disc.enabled = false;
 
             // Nothing of the icon may lie on the frame or outside it.
             _background.gameObject.AddComponent<RectMask2D>();
             _glyph = NewImage("Icon", _background.rectTransform, new Vector2(OwnIconSize, OwnIconSize), null);
             _glyph.preserveAspect = true;
+
+            _ring = NewImage("Ring", _rect, new Vector2(Size, Size), null);
+            _ring.enabled = false;
+
+            // The part of an icon that runs over the border.
+            _over = NewImage("Over", _rect, new Vector2(OwnIconSize, OwnIconSize), null);
+            _over.enabled = false;
 
             _glow = NewImage("Glow", _rect, new Vector2(GlowWidth, GlowHeight), glow);
             _glow.enabled = false;
@@ -131,14 +157,23 @@ namespace CasualtiesUnescaped
             }
         }
 
-        internal void Show(CuMoodleEntry entry, Sprite background, Sprite icon)
+        /// <param name="over">What lies over the border, or null.</param>
+        /// <param name="ring">C:U's round border, or null for the square one.</param>
+        internal void Show(CuMoodleEntry entry, Sprite background, Sprite icon, Sprite over, Sprite ring)
         {
             Entry = entry;
             _background.sprite = background;
             _glyph.sprite = icon;
+            _over.sprite = over;
+            _ring.sprite = ring;
+            _round = ring != null;
+            _ring.enabled = _round;
+            _disc.enabled = _round && background != null;
+            _frame.enabled = _inner.enabled = !_round;
+            FitBackground();
 
             // Tarkov's pictures bring their own coloured square, which fills the frame.
-            _own = entry.Icon == null && !entry.FillsFrame;
+            _own = entry.Icon == null;
             _glyph.preserveAspect = _own;
             FitGlyph();
             ShowHint(entry.Hint);
@@ -165,6 +200,10 @@ namespace CasualtiesUnescaped
             var color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - _hidden * 2f));
             _background.color = _background.sprite == null ? new Color(0.12f, 0.12f, 0.12f, color.a) : color;
             _frame.color = new Color(FrameColor.r, FrameColor.g, FrameColor.b, color.a);
+            _inner.color = new Color(InnerColor.r, InnerColor.g, InnerColor.b, color.a);
+            _ring.color = color;
+            _over.enabled = _over.sprite != null;
+            _over.color = color;
             _glyph.enabled = _glyph.sprite != null;
             _glyph.color = color;
             _cap.color = new Color(0.8f, 0.8f, 0.8f, color.a);
@@ -191,19 +230,34 @@ namespace CasualtiesUnescaped
                 return;
             }
 
-            float inside = Size - 2f * Mathf.Max(1f, Mathf.Round(FrameWidth * pixels)) / pixels;
-            if (Mathf.Abs(inside - _inside) > 0.001f)
+            float line = Mathf.Max(1f, Mathf.Round(LineWidth * pixels)) / pixels;
+            if (Mathf.Abs(line - _line) > 0.001f)
             {
-                _inside = inside;
-                _background.rectTransform.sizeDelta = new Vector2(inside, inside);
+                _line = line;
+                _inside = Size - line * 4f;
+                _inner.rectTransform.sizeDelta = new Vector2(Size - line * 2f, Size - line * 2f);
+                FitBackground();
                 FitGlyph();
             }
         }
 
+        private void FitBackground()
+        {
+            float side = _round ? Size : _inside;
+            _background.rectTransform.sizeDelta = new Vector2(side, side);
+        }
+
         private void FitGlyph()
         {
-            float side = _own ? OwnIconSize : _inside;
+            float own = _round ? RoundIconSize : OwnIconSize;
+            float side = _own ? own : _round ? RoundSquareSize : _inside;
             _glyph.rectTransform.sizeDelta = new Vector2(side, side);
+            if (_over.sprite != null)
+            {
+                // As wide as the icon's own canvas, and as much higher as it has to be.
+                Rect picture = _over.sprite.rect;
+                _over.rectTransform.sizeDelta = new Vector2(own, own * picture.height / picture.width);
+            }
         }
 
         internal void Destroy()

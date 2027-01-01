@@ -80,8 +80,10 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> StartMood;
         internal readonly ConfigEntry<float> MoodRate;
         internal readonly ConfigEntry<bool> IconBackgrounds;
+        internal readonly ConfigEntry<bool> Unchipped;
         internal readonly ConfigEntry<bool> MoodleHud;
         internal readonly ConfigEntry<float> MoodleHudScale;
+        internal readonly ConfigEntry<CuMoodleStyle> MoodleHudStyle;
         internal readonly ConfigEntry<float> NativeDrain;
         internal readonly ConfigEntry<float> WeightPerFood;
         internal readonly ConfigEntry<float> WeightBurn;
@@ -104,6 +106,8 @@ namespace CasualtiesUnescaped
 
         internal readonly ConfigEntry<float> ScreenEffectStrength;
         internal readonly ConfigEntry<float> LowMoodStart;
+        internal readonly ConfigEntry<float> LowMoodDelays;
+        internal readonly ConfigEntry<float> LowMoodRefusals;
 
         internal readonly ConfigEntry<bool> ForcedSleep;
         internal readonly ConfigEntry<bool> LimpBody;
@@ -117,7 +121,7 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<bool> DyingEnabled;
         internal readonly ConfigEntry<float> LastStandTruce;
         internal readonly ConfigEntry<bool> UnconsciousProtection;
-        internal readonly ConfigEntry<float> HorrifiedEnemies;
+        internal readonly ConfigEntry<float> FocusedEnemies;
         internal readonly ConfigEntry<float> HeadshotSurvival;
 
         internal readonly ConfigEntry<bool> BrainFits;
@@ -133,6 +137,8 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<bool> VisibleVomit;
 
         internal readonly ConfigEntry<bool> SurgeryMinigame;
+        internal readonly ConfigEntry<bool> SplintMinigame;
+        internal readonly ConfigEntry<float> SplintMinutes;
         internal readonly ConfigEntry<float> SurgeryHandShake;
         internal readonly ConfigEntry<float> SurgeryMouseSpeed;
         internal readonly ConfigEntry<bool> GlassEnabled;
@@ -259,12 +265,21 @@ namespace CasualtiesUnescaped
             MoodRate = BindFloat(config, MindSection, "Mood Rate", 1f, "How fast hunger, pain, sickness and the like wear mood down. 1 = as in C:U.", 0f, 20f);
             IconBackgrounds = config.Bind(GeneralSection, "Icon Backgrounds", true,
                 "Coloured backgrounds behind HUD effect icons: black to red circles are bad, green squares are good.");
+            LowMoodDelays = BindFloat(config, MindSection, "Low Mood Delays", 1f,
+                "From Depressed on, opening the inventory, reloading, healing from a quick slot and the first step take a moment. 2 = twice as long. 0 turns it off.", 0f, 3f);
+            LowMoodRefusals = BindFloat(config, MindSection, "Low Mood Refusals", 1f,
+                "From Depressed on, you sometimes refuse to do those things and say so, which bots can hear. The second try always works. 2 = twice as often. 0 turns it off.", 0f, 3f);
+            Unchipped = config.Bind(GeneralSection, "Unchipped", false,
+                "Hides the effects that your PMC could not feel, like a brain bleed, an infection or low blood pressure, from the effects row and the health screen. "
+                + "They still do everything they do. The same switch is on the screen where you choose between PMC and SCAV.");
             MoodleHud = config.Bind(GeneralSection, "Own Moodle HUD", true,
                 "Shows every effect in a row at the bottom centre of the raid screen, with C:U's tooltips. Hides Tarkov's own "
                 + "effect icons there; the inventory and health screens keep theirs. Off: Tarkov's icons come back.");
             HealthScreenValues = config.Bind(GeneralSection, "Health Screen Values", true,
                 "In a raid, the temperature and blood pressure on the inventory's health screen are this mod's. Off: Tarkov's own.");
             MoodleHudScale = BindFloat(config, GeneralSection, "Moodle HUD Scale", 1f, "Size of that row. 1 = icons 44 pixels high on a 1080p screen.", 0.5f, 2.5f);
+            MoodleHudStyle = config.Bind(GeneralSection, "Moodle HUD Style", CuMoodleStyle.Tarkov,
+                "The border around each icon of that row. Tarkov: square, with the thin grey line of its item grids. CasualtiesUnknown: the white circle of C:U.");
             NativeDrain = BindFloat(config, SurvivalSection, "Food and Water Drain", 0.6f,
                 "Multiplies how fast Tarkov itself uses up energy and hydration. 1 = plain Tarkov, about 26 and 31 minutes for "
                 + "100 points. Food, stims, injuries and the extra costs of moodles are not changed.", 0.1f, 1.5f);
@@ -292,8 +307,8 @@ namespace CasualtiesUnescaped
             CloseKillRange = BindFloat(config, MindSection, "Close Kill Range", 10f,
                 "Killing someone within this many metres affects your mood, for the first 3 in a raid. 0 turns it off.", 0f, 50f);
             CloseKillDelay = BindFloat(config, MindSection, "Close Kill Delay", 8f, "Seconds until a close kill sinks in.", 0f, 120f);
-            HorrifiedEnemies = BindFloat(config, MindSection, "Horrified Enemies", 4f,
-                "From this many bots hunting you at the same time on, you are HORRIFIED. It is only a warning. A bot counts while you are its target and its group saw or heard you "
+            FocusedEnemies = BindFloat(config, MindSection, "Focused Enemies", 4f,
+                "From this many bots hunting you at the same time on, you are FOCUSED: adrenaline dulls your pain, your stamina comes back fast and you cannot get too tired to go on. A bot counts while you are its target and its group saw or heard you "
                 + "in the last 20 seconds. 0 turns it off.", 0f, 20f);
             BodyMoodLoss = BindFloat(config, MindSection, "First Body Mood Drop", 3.5f, "Mood lost at the first close kill. 3.5 = as in C:U.", 0f, 100f);
             BodyNausea = BindFloat(config, MindSection, "First Body Sickness", 6f, "Sickness added at the first close kill. Feeds the sickness chain.", 0f, 50f);
@@ -395,12 +410,19 @@ namespace CasualtiesUnescaped
             DespairMood = BindFloat(config, MusicSection, "Despair Mood", -81.5f, "The despair track plays at or below this mood. Miserable starts at -75.", -100f, 0f);
             HearingNoise = BindFloat(config, MusicSection, "Hearing Noise", 1f, "Volume of the rushing noise while your hearing is damaged. 0 turns it off.", 0f, 1f);
 
-            SurgeryMinigame = config.Bind(WoundsSection, "Surgery Minigame", false,
-                "Off by default. Sew the wound yourself while a surgery kit is in use: hold the left mouse button and follow the dots. Clean work "
+            // Was "Surgery Minigame", off by default. A new name, so that its saved "false" is not kept.
+            SurgeryMinigame = config.Bind(WoundsSection, "Sewing Minigame", true,
+                "Sew the wound yourself while a surgery kit is in use: hold the left mouse button and follow the dots. Clean work "
                 + "hurts less, torn stitches can bleed and get infected. The right mouse button closes it, and the operation goes on "
                 + "as usual. You can walk meanwhile, but not look around.");
-            SurgeryHandShake = BindFloat(config, WoundsSection, "Surgery Hand Shake", 1f, "How much pain shakes your hand in the surgery minigame. 0 is a steady hand.", 0f, 3f);
-            SurgeryMouseSpeed = BindFloat(config, WoundsSection, "Surgery Mouse Speed", 1f, "How far your hand moves with the mouse in the surgery minigame.", 0.1f, 5f);
+            SurgeryHandShake = BindFloat(config, WoundsSection, "Surgery Hand Shake", 1f, "How much pain shakes your hand in the sewing and splint minigames. 0 is a steady hand.", 0f, 3f);
+            SurgeryMouseSpeed = BindFloat(config, WoundsSection, "Surgery Mouse Speed", 1f, "How far your hand moves with the mouse in the sewing and splint minigames.", 0.1f, 5f);
+            SplintMinigame = config.Bind(WoundsSection, "Splint Minigame", true,
+                "Strap a splint on yourself: pull each strap through its buckle and let go in the green. Good work mends up to a fifth faster, "
+                + "bad work up to a fifth slower. The right mouse button leaves it as it is. Only for splints, not for medkits.");
+            SplintMinutes = BindFloat(config, WoundsSection, "Splint Healing Minutes", 10f,
+                "How long a fracture takes to mend once it is splinted. Until then half of its penalties stay, but walking no longer hurts. "
+                + "Surgery kits and medkits still fix it at once. 0: splints do too, as in plain Tarkov.", 0f, 60f);
             GlassEnabled = config.Bind(WoundsSection, "Broken Glass", true,
                 "Broken glass can cut you: pieces left in a window frame you go through, and shards you lie on, crawl over or fall onto.");
             GlassChance = BindFloat(config, WoundsSection, "Broken Glass Chance", 1f,

@@ -20,6 +20,8 @@ namespace CasualtiesUnescaped
         private const float WidestRow = 0.5f;
         private const float ListInterval = 0.1f;
         private const int MaxFailures = 3;
+        private const float RetrySeconds = 20f;
+        private const float HiddenNoteSeconds = 20f;
 
         private readonly CuConfig _config;
         private readonly ManualLogSource _log;
@@ -41,6 +43,8 @@ namespace CasualtiesUnescaped
         private Sprite _glow;
         private float _nextList;
         private int _failures;
+        private float _retryAt;
+        private float _hiddenSince;
         private bool _running;
 
         internal CuMoodleHud(CuConfig config, ManualLogSource log)
@@ -57,9 +61,22 @@ namespace CasualtiesUnescaped
 
         internal void Tick(CuVitalsSystem vitals)
         {
-            if (vitals == null || !_config.MoodleHud.Value || !_config.Enabled.Value || _failures >= MaxFailures || !vitals.IsTracking)
+            if (vitals == null || !_config.MoodleHud.Value || !_config.Enabled.Value || !vitals.IsTracking)
             {
+                if (_running && vitals != null && vitals.LocalPlayer == null)
+                {
+                    _log.LogInfo("Casualties Unescaped: the player is gone, the moodle row ends.");
+                }
+
+                // Between raids. The next one starts with a clean slate.
+                _failures = 0;
+                _hiddenSince = 0f;
                 Stop();
+                return;
+            }
+
+            if (_failures >= MaxFailures && Time.unscaledTime < _retryAt)
+            {
                 return;
             }
 
@@ -84,8 +101,9 @@ namespace CasualtiesUnescaped
             }
 
             bool inventory = vitals.LocalPlayer.IsInventoryOpened;
-            bool gameplay = _cursor.InGameplay;
+            bool gameplay = _cursor.InGameplay || _cursor.Locked;
             bool visible = inventory || gameplay;
+            NoteHidden(vitals, visible);
             _cursor.Tick(visible && !inventory && gameplay && vitals.BlocksInput);
             _raycaster.enabled = _cursor.Held;
             if (_shield.activeSelf != _cursor.Held)
@@ -106,13 +124,35 @@ namespace CasualtiesUnescaped
             }
         }
 
+        /// <summary>Says in the log why the row is hidden for long, which a menu explains and nothing else should.</summary>
+        private void NoteHidden(CuVitalsSystem vitals, bool visible)
+        {
+            if (visible)
+            {
+                _hiddenSince = 0f;
+            }
+            else if (_hiddenSince == 0f)
+            {
+                _hiddenSince = Time.unscaledTime;
+            }
+            else if (_hiddenSince > 0f && Time.unscaledTime - _hiddenSince > HiddenNoteSeconds)
+            {
+                _hiddenSince = -1f;
+                _log.LogInfo($"Casualties Unescaped: the moodle row has been hidden for {HiddenNoteSeconds} s. Cursor: {_cursor.State}. BTR: {vitals.LocalPlayer.BtrState}. Moodles: {_list.Entries.Count}.");
+            }
+        }
+
         /// <summary>After an error: everything of the game's goes back at once. Gives up after a few.</summary>
         internal void Fail()
         {
             _failures++;
-            if (_failures == MaxFailures)
+            if (_failures >= MaxFailures)
             {
-                _log.LogWarning("Casualties Unescaped: the moodle row keeps failing and stays off. Tarkov's own icons are back.");
+                _retryAt = Time.unscaledTime + RetrySeconds;
+                if (_failures == MaxFailures)
+                {
+                    _log.LogWarning("Casualties Unescaped: the moodle row keeps failing. Tarkov's own icons are back, and it tries again every now and then.");
+                }
             }
 
             Dispose();
@@ -173,6 +213,7 @@ namespace CasualtiesUnescaped
         /// <summary>Makes the icons match the list. One that stays keeps its movement.</summary>
         private void Match()
         {
+            bool round = _config.MoodleHudStyle.Value == CuMoodleStyle.CasualtiesUnknown;
             List<CuMoodleEntry> entries = _list.Entries;
             for (int i = _icons.Count - 1; i >= 0; i--)
             {
@@ -200,13 +241,17 @@ namespace CasualtiesUnescaped
                 }
 
                 _icons.Insert(i, shown);
-                shown.Show(entry, Background(entry), entry.Icon != null ? entry.Icon : IconFrom(entry.IconFile));
+                string over = round ? entry.OverFile : entry.OverSquareFile;
+                shown.Show(entry, Background(entry, round), entry.Icon != null ? entry.Icon : IconFrom(entry.IconFile), over == null ? null : IconFrom(over),
+                    round ? CasualtiesUnescapedPlugin.IconBackgrounds?.Ring : null);
             }
         }
 
-        private static Sprite Background(CuMoodleEntry entry)
+        private static Sprite Background(CuMoodleEntry entry, bool round)
         {
-            return CasualtiesUnescapedPlugin.IconBackgrounds?.Inside(entry.Mood < 0 ? 0 : entry.Mood);
+            int mood = entry.Mood < 0 ? 0 : entry.Mood;
+            CuIconBackgrounds backgrounds = CasualtiesUnescapedPlugin.IconBackgrounds;
+            return round ? backgrounds?.Disc(mood) : backgrounds?.Inside(mood);
         }
 
         private void Arrange(bool inventory)

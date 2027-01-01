@@ -39,7 +39,9 @@ Casualties Unescaped brings the health system of **Casualties: Unknown** to SPT 
 
 Damage that should have killed you puts you on the ground for up to 19 seconds instead. Once per raid you may get a **last stand** and stand back up, with your wounds closed and your blood partly back. Bots ignore you while you are down, and for 4 seconds after you get up.
 
-Your mood decides the odds here - by default it's about 40%, very happy is close to certain, and from Gloomy down it is zero. What counts is how you felt about 10 minutes earlier, so eat your chocolate in time.
+The same goes for being knocked out: nothing can hurt you and bots ignore you until you are back on your feet. Wounds you already have keep bleeding, though, and sleeping does not count.
+
+Your mood decides the odds here - by default it's about 20%, very happy is close to certain, and from Gloomy down it is zero. What counts is how you felt about 10 minutes earlier, so eat your chocolate in time.
 
 A deadly headshot has its own roll. You wake up from about 4 in 10, with a damaged brain.
 
@@ -47,11 +49,13 @@ A deadly headshot has its own roll. You wake up from about 4 in 10, with a damag
 
 Bleeds take your blood, not your limb health. Low blood means low pressure and low oxygen, then your heart loses its rhythm, and then it stops. Blood comes back slowly once the bleeding stops, faster on a full stomach.
 
+Internal bleeding slowly fills your lungs. That is a hemothorax: you get less air, and once there is too much blood in there, you throw it up.
+
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/pain.png?raw=true) Pain and surgery
 
 Pain fades with time, painkillers and adrenaline dull it. Surgery (CMS, SurvKit <- this would be your best pick) hurts, a lot. Sew too much in a row and you'll pass out from shock.
 
-Optional, off by default (Wounds > Surgery Minigame in the settings): while a surgery kit is in use you sew the wound yourself: hold LMB and follow the dots. Pain shakes your hand, so take painkillers first. Clean work hurts less and wears you down less, so you can sew more limbs in a row. Torn stitches can bleed and get infected. RMB closes it and the kit does the rest.
+While a surgery kit is in use you sew the wound yourself (Wounds > Sewing Minigame turns it off): hold LMB and follow the dots. Pain shakes your hand, so take painkillers first. Clean work hurts less and wears you down less, so you can sew more limbs in a row. Torn stitches can bleed and get infected. RMB closes it and the kit does the rest.
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/infected.png?raw=true) Infection
 
@@ -69,10 +73,16 @@ A stopped bullet still hits you. Expect pain and lost breath. Take too many to t
 - Broken windows and glass on the ground can cut you. Put your face in it and it can cost you an eye, so wear glasses.
 - Barbed wire can also tear you, and turn a light bleed into a heavy one.
 
+#### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/splinted.png?raw=true) Splints
+
+A splint no longer fixes a fracture at once. It stays on the limb while the bone mends, which takes about 10 minutes. Until then you have half the penalties, and walking doesn't hurt. Break the limb again and the splint is gone. Surv12 and the Grizzly still fix a fracture at once.
+
+You strap the splint on yourself: Good work mends up to a fifth faster, sloppy work up to a fifth slower. RMB leaves it as it is. Wounds > Splint Minigame turns this off, and Splint Healing Minutes at 0 brings Tarkov's instant splints back.
+
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brainbleed.png?raw=true) Brain damage
 
 - A hard hit on the helmet, a close blast or a fall on your head can start a brain bleed. You feel fine for a minute or two, then the headache starts. Zagustin or AHF1-M stop it, lying down slows it.
-- Severe sepsis and alcohol poisoning damage your brain for as long as they last.
+- Severe sepsis, alcohol poisoning and heatstroke damage your brain for as long as they last. Heatstroke is by far the fastest.
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/arterialbleed.png?raw=true) Arterial bleeding
 
@@ -89,8 +99,8 @@ Press `J` to sleep once you are tired enough. A sleep cycle is about 25 seconds.
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hot.png?raw=true) Cold and heat
 
-- Cold takes many minutes to get to you. Wet clothes, wind and snowstorms speed it up, a building warms you up again.
-- Heat comes from summer sun, full gear and running. After a heatstroke you stop sweating, so get into the shade or it will kill you.
+- Winters are harsh. Even in full gear you are cold after 15 to 30 minutes outside, and a snowstorm can kill you. Wet clothes and wind speed it up, a building warms you up again in a few minutes.
+- So are summer afternoons. Running around in the sun in full gear ends in a heatstroke within 15 minutes, so take it slow or leave the armor at home. After a heatstroke you stop sweating, so get into the shade or it will kill you.
 - Any drink cools you a little, cans the most.
 
 ### Effects Wiki
@@ -105,12 +115,14 @@ Every effect in the mod, from mild to worst.
 
 {.is-info}
 
+**Unchipped** - Tick UNCHIPPED on the screen where you choose between PMC and SCAV, and the effects row and health screen stop showing what your PMC could not feel. It still happens to you.
+
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/cold.png?raw=true) Temperature and water
 
 | | Effect | Why you have it | What it does | What helps |
 | --- | --- | --- | --- | --- |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/cold.png?raw=true) | **Chilly**, **Cold**, **Hypothermia**, **Freezing to death** | Body at 35.5, 34, 32.5 and 28 °C. Cold air, wind, snow, wet clothes | Slows you down, 40% slower at the end. The last two drain health | Get indoors, dry off, wear more gear |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hot.png?raw=true) | **Warm**, **Hot**, **Hyperthermia**, **Heatstroke** | Body at 38, 39, 40.25 and 41.5 °C. Sun, full gear, running, adrenaline | Drains water, then health. Heatstroke kills quickly | Stop running, find shade or water, take gear off, drink |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hot.png?raw=true) | **Warm**, **Hot**, **Hyperthermia**, **Heatstroke** | Body at 38, 39, 40.25 and 41.5 °C. Sun, full gear, running, adrenaline | Drains water, then health. Heatstroke damages your brain and kills quickly | Stop running, find shade or water, take gear off, drink |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/wet.png?raw=true) | **Damp**, **Wet**, **Soaked**, **Water-logged** | Rain, water, sweat | Makes you colder and lowers your mood. Water-logged slows you by 10% | Stay out of the rain and wait |
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/happy.png?raw=true) Mind
@@ -118,8 +130,9 @@ Every effect in the mod, from mild to worst.
 | | Effect | Why you have it | What it does | What helps |
 | --- | --- | --- | --- | --- |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/happy.png?raw=true) | **Satisfied**, **Excited**, **Happy**, **Gleeful** | Food, sweets, alcohol, an extract nearby | Better odds of a last stand | Keep it up |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/depression.png?raw=true) | **Feeling down**, **Gloomy**, **Depressed**, **Miserable** | Killing someone up close, hunger, thirst, pain, blood loss, trauma | Up to 20% less ergonomics, you tire faster, the screen turns grim. From Gloomy on there is no last stand | Food, sweets, alcohol, fixing what is wrong |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/depression.png?raw=true) | **Feeling down**, **Gloomy**, **Depressed**, **Miserable** | Killing someone up close, hunger, thirst, pain, blood loss, trauma | Up to 20% less ergonomics, you tire faster, the screen turns grim. From Gloomy on there is no last stand. From Depressed on, you are slow to open the inventory, reload, heal and start walking, and sometimes you just say no | Food, sweets, alcohol, fixing what is wrong |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/trauma.png?raw=true) | **Anxious**, **Scared**, **Traumatized**, **Shell shocked** | Getting hit, explosions, long severe pain | Up to 25% less ergonomics, and it drags your mood down | Time. Alcohol speeds it up |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/focused.png?raw=true) | **FOCUSED** | 4 or more bots are hunting you right now | Adrenaline stays up and dulls your pain, stamina comes back fast, and you cannot run out of energy. But your heart races, and the pain returns when it is over | Get away from them, or thin them out |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/almosthome.png?raw=true) | **Almost home** | An extract you can use is within 40 m | Lifts your mood, once per raid | Just leave already |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/comfortfood.png?raw=true) | **Comfort food** | Alyonka, Slickers, sugar, condensed milk, juice, ice green tea, TarCola, RatCola, milk | Lifts your mood. Each one in a row does less | Wait about 10 minutes between treats |
 
@@ -129,10 +142,12 @@ Every effect in the mod, from mild to worst.
 | --- | --- | --- | --- | --- |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hunger.png?raw=true) | **Peckish**, **Hungry**, **Very hungry**, **Starving** | Energy at 75, 55, 35 and 15. Earlier in a bad mood | Lowers mood, slows blood recovery. Starving drains health | Eat |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/thirst.png?raw=true) | **Thirsty**, **Dehydrated**, **Parched**, **Desiccated** | Hydration at 70, 55, 37.5 and 17.5 | Lowers mood and blood pressure. The last two drain health, and an empty bar thickens your blood | Drink |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hunger.png?raw=true) | **Full**, **Stuffed** | Eating past 100 | Keeps your mood up. Stuffed makes you a little slower, and eating even more makes you sick | Stop eating |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hunger.png?raw=true) | **Full**, **Stuffed** | Eating past 100 | Keeps your mood up, but adds weight. Stuffed makes you a little slower, and eating even more makes you sick | Stop eating |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/overhydrated.png?raw=true) | **Slightly overhydrated**, **Overhydrated**, **Water intoxication** | Drinking past 100, 125 and 175 | Water intoxication hurts your head, your health and your brain | Stop drinking and wait |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/underweight.png?raw=true) | **Slim**, **Underweight**, **Very underweight**, **Emaciated** | Not eating enough, across raids | Less ergonomics, slower at the end, colder | Eat more |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/overweight.png?raw=true) | **Chubby**, **Overweight**, **Very overweight**, **Obese** | Eating too much, across raids | Up to 15% slower, warmer | Eat less |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/underweight.png?raw=true) | **Slim**, **Underweight**, **Very underweight**, **Emaciated** | Running around hungry (energy below 50), across raids | Less ergonomics, slower at the end, colder | Eat more |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/overweight.png?raw=true) | **Chubby**, **Overweight**, **Very overweight**, **Obese** | Eating past 100, across raids. A meal that fits adds nothing | Up to 15% slower, warmer | Stop overeating. It goes away with the energy you use |
+
+Drinks give you no energy and food gives you no water, whatever the item says. What they cost stays: croutons still make you thirsty.
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/tired.png?raw=true) Energy and sleep
 
@@ -151,7 +166,7 @@ Every effect in the mod, from mild to worst.
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/shock.png?raw=true) | **Shock** | Extreme pain, or too much surgery in a row                            | You are close to passing out | Painkillers before surgery, breaks between limbs |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/bleeding.png?raw=true) | **Minor bleeding**, **Bleeding**, **Heavy bleeding**, **Catastrophic bleeding** | Open light and heavy bleeds, added together                           | Drains blood and lets infection in | Bandages, hemostats, tourniquets |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/arterialbleed.png?raw=true) | **Arterial bleeding** | Some heavy bleeds on arms and legs, mostly from bullets and fragments | Drains half as much again as a heavy bleed | Anything that stops a heavy bleed |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/internalbleed.png?raw=true) | **Internal bleeding**, **Severe internal bleeding**, **Massive internal bleeding** | Fractures, blasts, hard hits on armor, broken ribs                    | Loses blood that no bandage can stop. You throw up blood | Zagustin removes most of it. Otherwise it fades slowly |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/internalbleed.png?raw=true) | **Internal bleeding**, **Severe internal bleeding**, **Massive internal bleeding** | Fractures, blasts, hard hits on armor, broken ribs                    | Loses blood that no bandage can stop. It runs into your lungs | Zagustin removes most of it. Otherwise it fades slowly |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/infected.png?raw=true) | **Infection**, **Painful infection**, **Severe infection**, **Life-threatening infection** | Leaving bleeds open, or a fresh wound that got infected                                                   | Pain, then health loss | Close the bleeds. Augmentin, Vaseline and Golden Star also clean fresh wounds |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/sepsis.png?raw=true) | **Sepsis**, **Severe sepsis**, **Septic shock** | An infection nobody treated                                           | Slower, weaker, losing health. The last two damage your brain | Augmentin, right now |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/armortrauma.png?raw=true) | **Armor bruising**, **Blunt trauma**, **Severe blunt trauma** | Bullets your armor stopped                                            | Pain and lost breath. At the worst stage chest hits can break ribs | Time without getting shot |
@@ -160,12 +175,13 @@ Every effect in the mod, from mild to worst.
 
 | | Effect | Why you have it | What it does | What helps |
 | --- | --- | --- | --- | --- |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brokenbone.png?raw=true) | **Fractured bone** | Bullets, falls | 12% slower, 10% less ergonomics. Walking on a broken leg hurts | Splint, surgery kit |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/amputation.png?raw=true) | **Amputated** | An arm or leg at zero health | 20% slower, 20% less ergonomics | Surgery kit |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brokenbone.png?raw=true) | **Fractured bone** | Bullets, falls | 12% slower, 10% less ergonomics. Walking on a broken leg hurts | Splint (slow), Surv12 or Grizzly (at once) |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/splinted.png?raw=true) ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/splinted_foam.png?raw=true) | **Splinted limb** | A splint on a fracture | 6% slower, 5% less ergonomics | Mends in about 10 minutes |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/amputation.png?raw=true) | **Lost limb** | An arm or leg at zero health | 20% slower, 20% less ergonomics | Surgery kit |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brokenribs.png?raw=true) | **Broken ribs** | Hard chest hits, bad falls, blasts | Less air, weak arms, running hurts | Mends in about 12 minutes, twice as fast lying down |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brokenspine.png?raw=true) | **Broken spine** | Bad falls, rarely heavy hits and blasts | No sprinting, jumping or climbing, and 65% slower | Mends in about 15 minutes, twice as fast lying down |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/concussion.png?raw=true) | **Concussed** | Head at 20% health or less | Knocks you out for 30 seconds, then you stay groggy | Heal the head |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hemothorax.png?raw=true) | **Hemothorax** | Chest at 45% health or less | 15% slower, losing health | Heal the chest |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hemothorax.png?raw=true) | **Hemothorax** | Internal bleeding filled your lungs with blood | Less oxygen, a hurting chest, 15% slower, losing health. When they are full you throw the blood up, which buys you some time | Zagustin against the internal bleeding, then time |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/thoraxdestroyed.png?raw=true) | **Lung failure** | Chest at 15% health or less | 35% slower, losing health fast | Heal the chest, now |
 
 #### ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/eyedebris.png?raw=true) Eyes, ears and stomach
@@ -199,8 +215,8 @@ Every effect in the mod, from mild to worst.
 | | Effect | Why you have it | What it does | What helps |
 | --- | --- | --- | --- | --- |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/confused.png?raw=true) | **Confused**, **Very confused**, **Fainting** | Pain, sickness, tiredness, low oxygen, a hurt head | Dark, blurry view | Fix the cause |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/unconscious.png?raw=true) | **Incapacitated**, **Unconscious** | The same, but worse | You lie limp on the ground | Wait and hope nobody comes by |
-| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/braindamage.png?raw=true) | **Cognitive impairment**, **Neurological damage**, **Severe neurophysiological deterioration**, **Comatose** | Brain health at 95, 80, 60 and 30. Headshots, dying, low oxygen, sepsis, alcohol poisoning | Double vision, garbled text, reversed walking, phantom shots, a finger that pulls the trigger | Heals very slowly. Propital or eTG-change, **once** |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/unconscious.png?raw=true) | **Incapacitated**, **Unconscious** | The same, but worse | You lie limp on the ground. Nothing can hurt you and bots ignore you | Wait |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/braindamage.png?raw=true) | **Cognitive impairment**, **Neurological damage**, **Severe neurophysiological deterioration**, **Comatose** | Brain health at 95, 80, 60 and 30. Headshots, dying, low oxygen, sepsis, alcohol poisoning, heatstroke | Double vision, garbled text, reversed walking, phantom shots, a finger that pulls the trigger | Heals very slowly. Propital or eTG-change, **once** |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/brainbleed.png?raw=true) | **Splitting headache**, **Brain bleed** | A hard hit on the head, one to two and a half minutes ago | Pain, confusion, brain damage | Zagustin or AHF1-M. Lying down slows it |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/braindamage.png?raw=true) | **Stroke** | Thick blood | A flash, then slower and weaker | Thin your blood with Perfotoran |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/rnrs.png?raw=true) | **Rapid neuron regeneration sickness** | Propital or eTG-change on a damaged brain | Sick for 20 minutes. Another dose in that time costs you both eyes | Wait it out |
@@ -233,11 +249,14 @@ Every effect in the mod, from mild to worst.
 | Die like in normal Tarkov | Dying > Enabled |
 | Survive more or fewer headshots | Dying > Headshot Survival Chance |
 | Get more or less time after a last stand | Dying > Last Stand Truce |
+| Be vulnerable while unconscious | Dying > Unconscious Protection |
 | Bleed slower | Blood > Blood Loss Speed |
 | Get hungry and thirsty slower | Survival > Food and Water Drain |
 | Change the sleep key, or stop falling asleep on the spot | Sleep > Sleep Key, Forced Sleep |
 | Stay awake longer | Sleep > Energy Loss Rate |
-| Change how fast cold and heat build up | Temperature > Cold Buildup Minutes, Heat Buildup Minutes |
+| Change how fast cold and heat build up | Temperature > Minutes Until Cold, Minutes Until Hot |
+| Make winters and summers milder | Temperature > Winter Average, Summer Average |
+| Get energy from drinks and water from food again | Survival > Plain Food and Drink |
 | Keep my finger off the trigger | Brain Damage > Random Trigger Presses |
 | Read the text again | Brain Damage > Scramble Game Text |
 | See no vomit | Vomit > Visible Vomit, Drag View |
@@ -245,16 +264,53 @@ Every effect in the mod, from mild to worst.
 | Keep my eyes, ribs, spine and arteries | Wounds > Eye Loss, Broken Ribs, Broken Spine and Arterial Bleed Chance at 0 |
 | Keep fresh wounds from getting infected | Wounds > Fresh Wound Infection Chance at 0 |
 | Turn off glass and wire | Wounds > Broken Glass, Barbed Wire |
+| Change how many bots make me focused, or turn it off | Mind > Focused Enemies |
+| Keep my brain safe from heatstroke | Brain Damage > Heatstroke Damage at 0 |
+| Stop a low mood from slowing me down or refusing | Mind > Low Mood Delays, Low Mood Refusals at 0 |
 | Turn off drunkenness | Mind > Drunkenness |
 | Heal without getting drugged | Mind > Medkit Painkillers at 0 |
 | Turn down the music and sounds | Soundtrack > Enabled, Volume, Hearing Noise |
 | Resize the effects row | General > Moodle HUD Scale |
+| Play without being told what I can't feel | UNCHIPPED on the PMC/SCAV screen, or General > Unchipped |
+| Get the round white borders of C:U | General > Moodle HUD Style |
 
 ### Compatibility
 
 - **Bring Back Concussion** - Anything to do with head damage is left to that mod.
+- **Continuous Healing** - Should work, not tested in a raid. With its Heal Limbs setting on, one click operates on every destroyed limb in a row, and a second CMS in a row knocks you out. Take painkillers first, or turn Heal Limbs off.
 - **Fika** - Get the Fika Sync in the addons tab for this mod to work properly!
 - **[Seasons Restored](https://sp-mod.com/mod/3669/seasons-restored)** - Recommended. Temperature follows its seasons. Without it, it's always autumn.
+
+### Changelog
+
+#### 1.1.2
+
+**Added**
+- Drinks no longer give energy and food no longer gives water. What they cost stays, so croutons will make you thirsty. Can be turned off (Survival > Plain Food and Drink)
+- "FOCUSED": When 4 or more bots are hunting you at once. Less pain, fast stamina and no running out of energy for as long as it lasts (Mind > Focused Enemies)
+- While you are unconscious nothing can hurt you and bots ignore you, like in a last stand. Can be turned off (Dying > Unconscious Protection)
+- Being Depressed or Miserable makes you slower to open the inventory, reload, heal from a quick slot and start walking. Now and then you refuse with a "No", and the second try always works (Mind > Low Mood Delays, Low Mood Refusals)
+- Heatstroke damages your brain, as in C:U (Brain Damage > Heatstroke Damage)
+- Unchipped mode: effects your PMC could not feel are hidden but still work. The switch is on the PMC/SCAV screen and is remembered (General > Unchipped)
+- C:U Style of borders (General > Moodle HUD Style)
+- A minigame for putting on splints. Can be turned off (Wounds > Splint Minigame)
+- Bleeding has its own icon for each stage, and the last one runs over the border
+
+**Changed**
+- Hemothorax comes from internal bleeding that fills your lungs, no longer from low chest health.
+- Winters are colder and summers are hotter, and both get to you faster. The settings for them have new names, so set yours again if you changed them
+- Extra weight goes away faster.
+- A last stand is rarer: 20% in a neutral mood.
+- Splints no longer fix a fracture at once. They stay on the limb while it mends, about 10 minutes (Wounds > Splint Healing Minutes)
+- The sewing minigame is now on by default. Its setting has a new name, Wounds > Sewing Minigame
+- "Amputated" is now called "Lost limb" with new description.
+- Default border color for the effects row.
+- Redrawn icons: concussion, unconscious, hangover, low mood, infection and sepsis.
+- Arterial bleeding no longer has its own icon in the effects row. It counts toward Bleeding, and the health screen still shows it on the limb
+- Effect descriptions now tell you how you feel, and much less what to do about it.
+
+**Fixed**
+- Getting chubby from normal meals. Only what you eat past full now adds weight
 
 ### Installation
 
@@ -271,5 +327,6 @@ Remove `BepInEx/plugins/CasualtiesUnescaped`. Keep Effects Manager Framework if 
 - **Orsoniks** - For [Casualties: Unknown](https://store.steampowered.com/app/4576490), the game this mod is based on. The sounds, music and screen textures come from it. If you like this mod, go play it!
 - **[Casualties Unknown DB](https://casualtiesunknowndb.com/moodles)** - For the list of moodles.
 - **[NVorbis](https://github.com/NVorbis/NVorbis)** (MIT) - Plays the .ogg files because I am a fat chud.
+- You for playing it.
 
 {.endtabset}

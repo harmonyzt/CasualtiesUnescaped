@@ -394,7 +394,7 @@ namespace CasualtiesUnescaped
                 }
             });
             Attempt("letting go of the trigger", () => LetGo(player));
-            Attempt("stopping the treatment", () => player.HealthController.CancelApplyingItem());
+            Attempt("stopping the treatment", () => StopTreatment(player));
 
             try
             {
@@ -477,6 +477,8 @@ namespace CasualtiesUnescaped
                 }
             });
 
+            Attempt("stopping the treatment", () => StopTreatment(player));
+
             string reason = allowLimp ? Unsuitable(player) : "turned off in the settings";
             if (reason != null)
             {
@@ -487,7 +489,6 @@ namespace CasualtiesUnescaped
             try
             {
                 player.CurrentManagedState?.Cancel();
-                Attempt("stopping the treatment", () => player.HealthController.CancelApplyingItem());
                 Player.AbstractHandsController hands = player.HandsController;
                 if (!HandsEmpty(player))
                 {
@@ -584,6 +585,17 @@ namespace CasualtiesUnescaped
 
             string state = player.CurrentStateName.ToString();
             return state.StartsWith("Climb", StringComparison.Ordinal) || state.StartsWith("Vaulting", StringComparison.Ordinal) ? "climbing" : null;
+        }
+
+        /// <summary>
+        /// Only with the item in hand: Continuous Healing remembers every cancel until the next treatment, and bots get it too.
+        /// </summary>
+        private static void StopTreatment(Player player)
+        {
+            if (player.HandsController?.TryCast<Player.MedsController>() != null)
+            {
+                player.HealthController.CancelApplyingItem();
+            }
         }
 
         private static bool HandsEmpty(Player player)

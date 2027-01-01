@@ -18,6 +18,22 @@ namespace CasualtiesUnescaped.Effects
     {
     }
 
+    public interface ICuSplinted : IHealthEffect
+    {
+    }
+
+    public sealed class CuSplinted : CuEffect, ICuSplinted, IEffectTriggersUIPanel
+    {
+    }
+
+    public interface ICuFoamSplinted : IHealthEffect
+    {
+    }
+
+    public sealed class CuFoamSplinted : CuEffect, ICuFoamSplinted, IEffectTriggersUIPanel
+    {
+    }
+
     public interface ICuBrokenRibs : IHealthEffect
     {
     }

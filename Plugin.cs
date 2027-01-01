@@ -129,6 +129,7 @@ namespace CasualtiesUnescaped
             InstallPatch(typeof(MedkitDrugPatch));
             InstallPatch(typeof(IconBackgroundPatch));
             InstallPatch(typeof(HealthPanelCriticalPatch));
+            InstallPatch(typeof(SideScreenPatch));
             InstallPatch(typeof(OverfillPatch));
             InstallPatch(typeof(GlassStayPatch));
             InstallPatch(typeof(WirePatch));
@@ -177,6 +178,7 @@ namespace CasualtiesUnescaped
             _vitals?.AbandonDying();
             LastStandScreen?.End();
             LastStandScreen = null;
+            CuUnchippedSwitch.Dispose();
             Coop.CuCoop.Disconnect();
             Vitals = null;
             Soundtrack = null;

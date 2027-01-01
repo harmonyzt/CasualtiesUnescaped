@@ -67,7 +67,7 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuBrainBleed)] = Style.CriticalLoop,
 
             // Not deadly by itself, but whoever is after you is.
-            [typeof(CuHorrified)] = Style.CriticalLoop,
+            [typeof(CuFocused)] = Style.CriticalLoop,
 
             // Worst tier, but it will not kill you by itself.
             [typeof(CuInternalBleeding3)] = Style.Critical,
@@ -260,6 +260,11 @@ namespace CasualtiesUnescaped.Effects
         /// <summary>Call right after an effect was added. <paramref name="worse"/> is false while recovering.</summary>
         internal void Announce(Type effectType, IHealthEffect effect, bool worse, CuSeverityMode mode, bool inventoryOpen)
         {
+            if (CuUnchipped.Hides(effectType.Name))
+            {
+                return;
+            }
+
             if (effect == null || mode == CuSeverityMode.Off || !Styles.TryGetValue(effectType, out Style style))
             {
                 return;

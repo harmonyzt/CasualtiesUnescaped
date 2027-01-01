@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CasualtiesUnescaped
 {
     /// <summary>
-    /// Counts the bots that are after a player right now, for the HORRIFIED moodle.
+    /// Counts the bots that are after a player right now, for the FOCUSED moodle.
     /// <para>
     /// The game's own enemy lists are no use for that: a group of bots hardly ever takes a player off them again. A bot
     /// only counts while the player is its current target, and its group has seen or heard them a short while ago.
@@ -20,7 +20,7 @@ namespace CasualtiesUnescaped
         private const float FreshSeconds = 20f;
         private const float HoldSeconds = 5f;
 
-        // The host repeats itself, so that a lost or late message never leaves anyone horrified, or calm, for long.
+        // The host repeats itself, so that a lost or late message never leaves anyone focused, or not, for long.
         private const float RepeatSeconds = 5f;
         private const float RemoteSeconds = 12f;
 
@@ -33,7 +33,7 @@ namespace CasualtiesUnescaped
         private static bool _failed;
 
         /// <summary>Enough bots are after the local player.</summary>
-        internal static bool Horrified => Time.unscaledTime < _until;
+        internal static bool Focused => Time.unscaledTime < _until;
 
         internal static void Reset()
         {
@@ -43,9 +43,9 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>From the host, about the local player.</summary>
-        internal static void SetFromHost(bool horrified)
+        internal static void SetFromHost(bool focused)
         {
-            _until = horrified ? Time.unscaledTime + RemoteSeconds : 0f;
+            _until = focused ? Time.unscaledTime + RemoteSeconds : 0f;
         }
 
         internal static void Tick(CuVitalsSystem vitals, CuConfig config)
@@ -58,13 +58,13 @@ namespace CasualtiesUnescaped
             _next = Time.unscaledTime + Interval;
             try
             {
-                Look(vitals?.LocalPlayer, Mathf.RoundToInt(config.HorrifiedEnemies.Value));
+                Look(vitals?.LocalPlayer, Mathf.RoundToInt(config.FocusedEnemies.Value));
             }
             catch (Exception exception)
             {
                 _failed = true;
                 Reset();
-                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: counting the bots after you failed, no HORRIFIED from now on: {exception}");
+                CasualtiesUnescapedPlugin.LogSource?.LogError($"Casualties Unescaped: counting the bots after you failed, no FOCUSED from now on: {exception}");
             }
         }
 
@@ -91,10 +91,10 @@ namespace CasualtiesUnescaped
                 _until = Time.unscaledTime + HoldSeconds;
             }
 
-            if (Horrified != _was)
+            if (Focused != _was)
             {
-                _was = Horrified;
-                CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: {own} bots are after you, {(_was ? "horrified" : "no longer horrified")}.");
+                _was = Focused;
+                CasualtiesUnescapedPlugin.LogSource?.LogInfo($"Casualties Unescaped: {own} bots are after you, {(_was ? "focused" : "no longer focused")}.");
             }
 
             if (CuCoop.Active)
@@ -147,14 +147,14 @@ namespace CasualtiesUnescaped
                     continue;
                 }
 
-                bool horrified = CountFor(player) >= needed;
+                bool focused = CountFor(player) >= needed;
                 bool told = Told.TryGetValue(id, out float when);
-                if (horrified ? told && Time.unscaledTime - when < RepeatSeconds : !told || Time.unscaledTime - when < HoldSeconds)
+                if (focused ? told && Time.unscaledTime - when < RepeatSeconds : !told || Time.unscaledTime - when < HoldSeconds)
                 {
                     continue;
                 }
 
-                if (horrified)
+                if (focused)
                 {
                     Told[id] = Time.unscaledTime;
                 }
@@ -165,9 +165,9 @@ namespace CasualtiesUnescaped
 
                 CuCoop.Share(new CuMessage
                 {
-                    Kind = CuMessageKind.Horror,
+                    Kind = CuMessageKind.Focus,
                     Player = id,
-                    Flag = horrified
+                    Flag = focused
                 });
             }
         }

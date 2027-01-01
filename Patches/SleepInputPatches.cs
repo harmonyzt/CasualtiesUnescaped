@@ -85,7 +85,7 @@ namespace CasualtiesUnescaped.Patches
             try
             {
                 CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
-                return system != null && system.Surgery.Open && owner != null && system.IsLocal(owner.Player);
+                return system != null && (system.Surgery.Open || system.Splinting.Open) && owner != null && system.IsLocal(owner.Player);
             }
             catch (Exception exception)
             {
@@ -100,7 +100,22 @@ namespace CasualtiesUnescaped.Patches
             try
             {
                 CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
-                return system != null && system.Surgery.Blocks(command) && owner != null && system.IsLocal(owner.Player);
+                return system != null && (system.Surgery.Blocks(command) || system.Splinting.Blocks(command)) && owner != null && system.IsLocal(owner.Player);
+            }
+            catch (Exception exception)
+            {
+                LogOnce(exception);
+                return false;
+            }
+        }
+
+        /// <summary>A low mood holds this key back. Ask last, because asking is what makes you refuse.</summary>
+        internal static bool Unwilling(GamePlayerOwner owner, ECommand command)
+        {
+            try
+            {
+                CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
+                return system != null && owner != null && system.IsTracking && system.IsLocal(owner.Player) && system.Unwilling.HoldsBack(owner.Player, command);
             }
             catch (Exception exception)
             {
@@ -158,7 +173,7 @@ namespace CasualtiesUnescaped.Patches
             bool sick = CuVomitView.Blocks(__0) && SleepInput.ViewDragged(__instance);
             bool weak = __0 == ECommand.ToggleAlternativeShooting && SleepInput.Fits(__instance)?.ArmsWeak == true;
             if (!frozen && !sick && !weak && !SleepInput.TakenByHands(__instance, __0) && !SleepInput.TooBroken(__instance, __0)
-                && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)))
+                && (!SleepInput.Blocked(__instance) || SleepInput.IsAllowed(__0)) && !SleepInput.Unwilling(__instance, __0))
             {
                 return true;
             }
@@ -177,6 +192,7 @@ namespace CasualtiesUnescaped.Patches
             if (!SleepInput.Blocked(__instance))
             {
                 ApplyFit(SleepInput.Fits(__instance), __0);
+                HoldLegs(__instance, __0);
                 if (SleepInput.HandsBusy(__instance))
                 {
                     SlowLook(__0, 0f);
@@ -218,6 +234,30 @@ namespace CasualtiesUnescaped.Patches
                 for (int i = (int)EAxis.TurnX; axes != null && i <= (int)EAxis.LookY && i < axes.Length; i++)
                 {
                     axes[i] *= share;
+                }
+            }
+            catch (Exception exception)
+            {
+                SleepInput.LogOnce(exception);
+            }
+        }
+
+        /// <summary>A low mood: the first step takes a moment.</summary>
+        private static void HoldLegs(GamePlayerOwner owner, Il2CppStructArray<float> axes)
+        {
+            try
+            {
+                CuVitalsSystem system = CasualtiesUnescapedPlugin.Vitals;
+                if (axes == null || axes.Length < 2 || system == null || owner == null || !system.IsTracking || !system.IsLocal(owner.Player))
+                {
+                    return;
+                }
+
+                bool wanted = axes[0] != 0f || axes[1] != 0f;
+                if (system.Unwilling.HoldsLegs(wanted))
+                {
+                    axes[0] = 0f;
+                    axes[1] = 0f;
                 }
             }
             catch (Exception exception)

@@ -53,7 +53,7 @@ namespace CasualtiesUnescaped.NetworkEffects
     {
     }
 
-    public sealed class CuHorrified : CuNetworkEffect, ICuHorrified, IEffectTriggersUIPanel
+    public sealed class CuFocused : CuNetworkEffect, ICuFocused, IEffectTriggersUIPanel
     {
     }
 
@@ -250,6 +250,14 @@ namespace CasualtiesUnescaped.NetworkEffects
     }
 
     public sealed class CuFracturedBone : CuNetworkEffect, ICuFracturedBone, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuSplinted : CuNetworkEffect, ICuSplinted, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuFoamSplinted : CuNetworkEffect, ICuFoamSplinted, IEffectTriggersUIPanel
     {
     }
 

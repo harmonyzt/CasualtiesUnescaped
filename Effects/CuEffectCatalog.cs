@@ -19,7 +19,7 @@ namespace CasualtiesUnescaped.Effects
 
         internal static readonly Type[] Trauma = { typeof(CuAnxious), typeof(CuScared), typeof(CuTraumatized), typeof(CuShellShocked) };
 
-        internal static readonly Type[] Horrified = { typeof(CuHorrified) };
+        internal static readonly Type[] Focused = { typeof(CuFocused) };
 
         internal static readonly Type[] Depression = { typeof(CuFeelingDown), typeof(CuGloomy), typeof(CuDepressed), typeof(CuMiserable) };
 
@@ -109,7 +109,8 @@ namespace CasualtiesUnescaped.Effects
         internal static readonly Type[] Spine = { typeof(CuBrokenSpine) };
         internal static readonly Type[] BrainBleed = { typeof(CuSplittingHeadache), typeof(CuBrainBleed) };
 
-        /// <summary>On the limb itself, unlike all the others.</summary>
+        // On the limb itself, unlike all the others.
+        internal static readonly Type[] Splinted = { typeof(CuSplinted), typeof(CuFoamSplinted) };
         internal static readonly Type[] Arterial = { typeof(CuArterialBleeding) };
 
         internal static readonly Type[] AdrenalineCrash = { typeof(CuAdrenalineCrash) };
@@ -134,7 +135,7 @@ namespace CasualtiesUnescaped.Effects
             Overweight, Adrenaline, Sickness, Hearing, Amputation, Fracture, Concussion, Hemothorax, LungFailure, Consciousness, Asleep, BadSleep, Hypotension, Hypoxemia,
             BrainDamage, Arrhythmia, CardiacArrest, LastStand, Opioid, Withdrawal, Stimulated, DrugOverdose, Energized, InternalBleeding, Shock, Tachycardia, Bradycardia,
             Breathing, Vomiting, NeuronSickness, Blind, AdrenalineCrash, Obdolbos, Hollow, Sj12, Clotting, Embolism, Sj6, EyeDebris, ArmorTrauma, AlmostHome, ComfortFood,
-            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed, Horrified
+            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed, Focused, Splinted
         };
     }
 
@@ -160,6 +161,12 @@ namespace CasualtiesUnescaped.Effects
 
         /// <summary>Drawn in Tarkov's own style, with its own background and frame.</summary>
         internal const string ArterialIcon = "arterialbleed.png";
+
+        /// <summary>The blood of the last stage, which runs over the border of the moodle.</summary>
+        internal const string BleedingOver = "bleeding4_over.png";
+
+        /// <summary>The same for the square border.</summary>
+        internal const string BleedingOverSquare = "bleeding4_over_square.png";
 
         private static readonly Color ColdColor = new Color(0.55f, 0.80f, 1.00f);
         private static readonly Color HeatColor = new Color(1.00f, 0.62f, 0.32f);
@@ -215,7 +222,7 @@ namespace CasualtiesUnescaped.Effects
             Add<CuTraumatized, NetworkEffects.CuTraumatized>("Traumatized", "trauma.png", "You feel panicked and horrified. You want OUT of here.", TraumaColor);
             Add<CuShellShocked, NetworkEffects.CuShellShocked>("Shell shocked", "trauma.png", "Horrified. Helpless. Hopeless. You can't muster a single word.", TraumaColor);
 
-            Add<CuHorrified, NetworkEffects.CuHorrified>("HORRIFIED", IconOr("horrified.png", "trauma.png"), "CAN'T FOCUS. CAN'T THINK. NOTHING ELSE MATTERS.", CriticalColor);
+            Add<CuFocused, NetworkEffects.CuFocused>("FOCUSED", IconOr("focused.png", "trauma.png"), "Both of us die today. One, just a little later than the other.", CriticalColor);
 
             Add<CuFeelingDown, NetworkEffects.CuFeelingDown>("Feeling down", "depression.png", "Starting to realize the gravity of your situation.", DepressionColor);
             Add<CuGloomy, NetworkEffects.CuGloomy>("Gloomy", "depression.png", "Lacking the motivation to go on, struggling with emotions.", DepressionColor);
@@ -273,9 +280,9 @@ namespace CasualtiesUnescaped.Effects
             Add<CuAgony, NetworkEffects.CuAgony>("Agony", "pain.png", "Mind-shattering pain. Movement compromised.", PainColor);
 
             Add<CuMinorBleeding, NetworkEffects.CuMinorBleeding>("Minor bleeding", "bleeding.png", "Blood is oozing out of a relatively small wound.", BleedingColor);
-            Add<CuBleeding, NetworkEffects.CuBleeding>("Bleeding", "bleeding.png", "Blood is flowing out of a decently sized wound.", BleedingColor);
-            Add<CuHeavyBleeding, NetworkEffects.CuHeavyBleeding>("Heavy bleeding", "bleeding.png", "A large volume of blood is haemorrhaging out of your body.", BleedingColor);
-            Add<CuCatastrophicBleeding, NetworkEffects.CuCatastrophicBleeding>("Catastrophic bleeding", "bleeding.png",
+            Add<CuBleeding, NetworkEffects.CuBleeding>("Bleeding", "bleeding2.png", "Blood is flowing out of a decently sized wound.", BleedingColor);
+            Add<CuHeavyBleeding, NetworkEffects.CuHeavyBleeding>("Heavy bleeding", "bleeding3.png", "A large volume of blood is haemorrhaging out of your body.", BleedingColor);
+            Add<CuCatastrophicBleeding, NetworkEffects.CuCatastrophicBleeding>("Catastrophic bleeding", "bleeding4.png",
                 "As your life gushes out behind you, you remember that you are mortal.", BleedingColor);
 
             Add<CuInfection, NetworkEffects.CuInfection>("Infection", "infected.png", "The infection site is swollen and warm.", InfectionColor, energy: 0.03f);
@@ -299,6 +306,10 @@ namespace CasualtiesUnescaped.Effects
                 "One of your limbs is wrecked beyond use. Traumatizing.", InjuryColor, energy: 0.05f);
             Add<CuFracturedBone, NetworkEffects.CuFracturedBone>("Fractured bone", "brokenbone.png",
                 "You broke something, and it grinds with every move.", InjuryColor, energy: 0.03f);
+            Add<CuSplinted, NetworkEffects.CuSplinted>("Splinted limb", IconOr("splinted.png", "brokenbone.png"),
+                "A canvas sleeve and three straps hold the break still while it mends.", InjuryColor, energy: 0.015f);
+            Add<CuFoamSplinted, NetworkEffects.CuFoamSplinted>("Splinted limb", IconOr("splinted_foam.png", "brokenbone.png"),
+                "A strip of foam and aluminum, strapped on tight, holds the break still while it mends.", InjuryColor, energy: 0.015f);
             Add<CuBrokenRibs, NetworkEffects.CuBrokenRibs>("Broken ribs", IconOr("brokenribs.png", "brokenbone.png"),
                 "Your ribs are broken, and every breath stabs. You get less air, and your arms are weak.", InjuryColor, energy: 0.03f);
             Add<CuBrokenSpine, NetworkEffects.CuBrokenSpine>("Broken spine", IconOr("brokenspine.png", "brokenbone.png"),

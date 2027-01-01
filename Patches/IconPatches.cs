@@ -12,6 +12,13 @@ namespace CasualtiesUnescaped.Patches
         {
             try
             {
+                // The game switches an icon on again each time it fills one, so this needs no undoing.
+                if (__instance != null && CuUnchipped.Hides(variation?.Type?.Name))
+                {
+                    __instance.gameObject.SetActive(false);
+                    return;
+                }
+
                 // Only the HUD uses stacked icons; the inventory shares this method
                 if (__instance?.TryCast<StackedEffectIcon>() == null)
                 {

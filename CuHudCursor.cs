@@ -34,6 +34,19 @@ namespace CasualtiesUnescaped
             }
         }
 
+        /// <summary>The cursor is out of sight and captured, whatever the input manager says. Our own hold on it does not count.</summary>
+        internal bool Locked => !Held && !Cursor.visible && Cursor.lockState == CursorLockMode.Locked;
+
+        /// <summary>For the log.</summary>
+        internal string State
+        {
+            get
+            {
+                InputManager input = Find();
+                return $"visible {Cursor.visible}, {Cursor.lockState}, game wants {(input == null ? "nothing, no input manager" : input._shouldLockCursor.ToString())}";
+            }
+        }
+
         internal void Tick(bool show)
         {
             if (!show)

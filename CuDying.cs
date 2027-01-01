@@ -74,10 +74,9 @@ namespace CasualtiesUnescaped
         };
 
         /// <summary>
-        /// Mood, chance. Straight between the keys. The shape is C:U's lastLastChanceHappiness, but a neutral mood
-        /// gives 40% instead of 20%, and a bad one twice C:U's chance. Fixed on purpose, there is no setting.
+        /// Mood, chance. Straight between the keys. C:U's lastLastChanceHappiness: 20% in a neutral mood. Fixed on purpose, there is no setting.
         /// </summary>
-        private static readonly float[,] ChanceKeys = { { -30f, 0f }, { -10.02f, 0.2f }, { -10f, 0.4f }, { 0f, 0.4f }, { 10f, 0.5f }, { 70f, 1f } };
+        private static readonly float[,] ChanceKeys = { { -30f, 0f }, { -10.02f, 0.1f }, { -10f, 0.2f }, { 0f, 0.2f }, { 10f, 0.5f }, { 70f, 1f } };
 
         private readonly CuConfig _config;
         private readonly ManualLogSource _log;
@@ -673,6 +672,7 @@ namespace CasualtiesUnescaped
             }
 
             RemoveFracture(part);
+            _vitals.Splints.Mend(part);
             if (_health.IsBodyPartDestroyed(part))
             {
                 if (IsVital(part))

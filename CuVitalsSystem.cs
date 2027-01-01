@@ -129,10 +129,12 @@ namespace CasualtiesUnescaped
         private const float MessBleedChance = 0.25f;
 
         private readonly CuSurgery _surgery;
+        private readonly CuSplinting _splinting;
         private readonly CuConsciousness _consciousness = new CuConsciousness();
         private readonly CuLimpBody _limp;
         private readonly CuDying _dying;
         private readonly CuBrainFits _fits;
+        private readonly CuUnwilling _unwilling;
         private readonly CuConcussion _concussion = new CuConcussion();
         private readonly CuSpeakerBlock _voice;
         private readonly CuVomitView _vomitView;
@@ -172,9 +174,13 @@ namespace CasualtiesUnescaped
 
         internal CuBrainFits Fits => _fits;
 
+        internal CuUnwilling Unwilling => _unwilling;
+
         internal CuFall Fall => _fall;
 
         internal CuSurgery Surgery => _surgery;
+
+        internal CuSplinting Splinting => _splinting;
 
         internal CuEyeDebris EyeDebris => _eyes;
 
@@ -237,8 +243,10 @@ namespace CasualtiesUnescaped
             _log = log;
             _limp = new CuLimpBody(log);
             _surgery = new CuSurgery(config, log);
+            _splinting = new CuSplinting(config, log, _vitals);
             _dying = new CuDying(config, log, _vitals, _consciousness);
-            _fits = new CuBrainFits(config, log, _vitals);
+            _unwilling = new CuUnwilling(config, log);
+            _fits = new CuBrainFits(config, log, _vitals, _unwilling);
             _voice = new CuSpeakerBlock(log);
             _vomitView = new CuVomitView(log);
             _vomitFx = new CuVomitFx(log);
@@ -274,6 +282,7 @@ namespace CasualtiesUnescaped
             }
 
             _surgery.Jolt();
+            _splinting.Jolt();
 
             // Barbed wire tears the skin, nothing deeper.
             if (hit.DamageType == EDamageType.Barbed)
@@ -346,6 +355,7 @@ namespace CasualtiesUnescaped
 
         internal void OnSurgeryStarted(EBodyPart part, float seconds)
         {
+            _splinting.Drop();
             _consciousness.BeginOperation();
             if (_config.Enabled.Value && IsTracking && !_dying.IsDying && !_dying.IsLastStand)
             {
@@ -358,6 +368,11 @@ namespace CasualtiesUnescaped
         {
             _consciousness.EndOperation(_surgery.ShockFactor);
             float mess = _surgery.End();
+            if (completed)
+            {
+                _vitals.Splints.Mend(part);
+            }
+
             if (!completed || mess <= 0f || _player == null)
             {
                 return;
@@ -370,6 +385,30 @@ namespace CasualtiesUnescaped
             {
                 EffectsManager.ApplyBleed(_player.ActiveHealthController, part);
             }
+        }
+
+        internal void OnSplintStarted(EBodyPart part, CuSplintKind kind)
+        {
+            _splinting.Drop();
+            if (!_config.Enabled.Value || !IsTracking || _dying.IsDying || _dying.IsLastStand)
+            {
+                return;
+            }
+
+            _splinting.Begin(_vitals.Splints.Prepare(_player.ActiveHealthController, part), kind);
+        }
+
+        /// <param name="completed">False when it was cancelled: the limb is still broken.</param>
+        internal void OnSplintEnded(EBodyPart part, CuSplintKind kind, bool completed)
+        {
+            if (!completed || !_config.Enabled.Value)
+            {
+                _splinting.Drop();
+                return;
+            }
+
+            _vitals.Splints.Fasten(part, kind);
+            _splinting.Applied();
         }
 
         /// <summary>Called right before the game's own death code.</summary>
@@ -640,7 +679,7 @@ namespace CasualtiesUnescaped
                 }
             }
 
-            SetArteries(health, false);
+            SetOnLimbs(health, false);
             _active.Clear();
         }
 
@@ -668,6 +707,8 @@ namespace CasualtiesUnescaped
                 _voice.Release(false);
                 _fits.Clear();
                 _surgery.Drop();
+                _splinting.Drop();
+                _unwilling.Drop();
                 EndVomit();
                 _limp.Release(true);
                 _fall.Reset();
@@ -691,6 +732,11 @@ namespace CasualtiesUnescaped
             }
 
             _vitals.AdrenalineRising = _dying.LastStandActive;
+            if (Focused && !JustStarted)
+            {
+                _vitals.Focus(Time.deltaTime);
+            }
+
             TickArmor();
             TickBodyChemistry(player);
             _consciousness.Tick(_vitals, stamina, _vitals.Misery, SleepQuality(player), Time.deltaTime, _config);
@@ -705,7 +751,10 @@ namespace CasualtiesUnescaped
             _sway.Tick(player, _vitals.Alcohol.Sway, !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging && !_dying.IsDying && !_dying.IsLastStand);
 
             bool able = conscious && !_limp.IsDown && !_dying.IsDying && !_dying.IsLastStand && !_vitals.Regrowth.EyesGone;
+            _unwilling.Tick(player, able && !JustStarted && !Hollow.Active, ActiveTier(CuGroups.Depression));
             _surgery.Tick(player, able, _vitals.Pain, _consciousness.Level * 0.01f);
+            _splinting.KeepGoing();
+            _splinting.Tick(player, able, _vitals.Pain, _consciousness.Level * 0.01f);
 
             // Silent until the body is up again.
             _silent = !conscious || _dying.IsDying || _dying.IsLastStand || Hollow.Active || (_silent && _limp.IsDown);
@@ -1242,6 +1291,8 @@ namespace CasualtiesUnescaped
             _voice.Release(false);
             _fits.Clear();
             _surgery.Drop();
+            _splinting.Drop();
+            _unwilling.Drop();
             EndVomit();
             if (_limp.IsDown || !_consciousness.Conscious)
             {
@@ -1261,6 +1312,8 @@ namespace CasualtiesUnescaped
             _silent = false;
             _fits.Clear();
             _surgery.Drop();
+            _splinting.Drop();
+            _unwilling.Reset();
             EndVomit();
             _limp.Release(true);
             _fall.Reset();
@@ -1323,11 +1376,14 @@ namespace CasualtiesUnescaped
             }
         }
 
+        /// <summary>Many bots are after the player, who is awake and can do something about it.</summary>
+        private bool Focused => CuHunters.Focused && _config.FocusedEnemies.Value > 0f && _consciousness.Conscious && !_dying.BotsIgnore;
+
         private void ApplyTiers(ActiveHealthController health)
         {
             SetGroup(CuGroups.Cold, LevelBelow(_vitals.Temperature, ColdThresholds), health);
             SetGroup(CuGroups.Heat, LevelAbove(_vitals.Temperature, HeatThresholds), health);
-            SetGroup(CuGroups.Horrified, CuHunters.Horrified && _config.HorrifiedEnemies.Value > 0f && _consciousness.Conscious && !_dying.BotsIgnore ? 1 : 0, health);
+            SetGroup(CuGroups.Focused, Focused ? 1 : 0, health);
             SetGroup(CuGroups.Trauma, LevelAbove(_vitals.Trauma, TraumaThresholds), health);
             SetGroup(CuGroups.Depression, LevelBelow(_vitals.Mood, DepressionThresholds), health);
             SetGroup(CuGroups.Happiness, LevelAbove(_vitals.Mood, HappinessThresholds), health);
@@ -1337,7 +1393,7 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.Wetness, LevelAbove(_vitals.Wetness, WetnessThresholds), health);
             SetGroup(CuGroups.Pain, LevelAbove(_vitals.Pain, PainThresholds), health);
             SetGroup(CuGroups.Bleeding, _vitals.BleedingTier, health);
-            SetArteries(health, true);
+            SetOnLimbs(health, true);
             SetGroup(CuGroups.Infection, LevelAbove(_vitals.Infection, InfectionThresholds), health);
             SetGroup(CuGroups.Sepsis, LevelAbove(_vitals.Infection, SepsisThresholds), health);
             SetGroup(CuGroups.Exertion, LevelAbove(_vitals.Exertion, ExertionThresholds), health);
@@ -1578,11 +1634,17 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>
-        /// The one effect that sits on the limb it belongs to, next to Tarkov's own bleed. All others are on the head.
+        /// The two effects that sit on the limb they belong to, next to Tarkov's own. All others are on the head.
         /// </summary>
-        private void SetArteries(ActiveHealthController health, bool allowed)
+        private void SetOnLimbs(ActiveHealthController health, bool allowed)
         {
-            Type type = typeof(Effects.CuArterialBleeding);
+            SetOnLimbs(typeof(Effects.CuArterialBleeding), health, allowed, _vitals.Arteries.Torn);
+            SetOnLimbs(typeof(Effects.CuSplinted), health, allowed, _vitals.Splints.InCanvas);
+            SetOnLimbs(typeof(Effects.CuFoamSplinted), health, allowed, _vitals.Splints.InFoam);
+        }
+
+        private void SetOnLimbs(Type type, ActiveHealthController health, bool allowed, Func<EBodyPart, bool> wanted)
+        {
             if (!_byType.TryGetValue(type, out EffectRegistration registration))
             {
                 return;
@@ -1591,12 +1653,21 @@ namespace CasualtiesUnescaped
             bool any = false;
             foreach (EBodyPart part in CuArteries.Limbs)
             {
-                bool want = allowed && _vitals.Arteries.Torn(part);
+                bool want = allowed && wanted(part);
                 bool has = registration.Find(health, part) != null;
-                if (want && !has && registration.Add(health, part))
+                if (want && !has)
                 {
-                    has = true;
-                    _severity.Announce(type, registration.Find(health, part), true, _config.SeverityAnimations.Value, _player != null && _player.IsInventoryOpened);
+                    // The set first: adding an effect refreshes the penalties right away.
+                    bool added = _active.Add(type);
+                    has = registration.Add(health, part);
+                    if (has)
+                    {
+                        _severity.Announce(type, registration.Find(health, part), true, _config.SeverityAnimations.Value, _player != null && _player.IsInventoryOpened);
+                    }
+                    else if (added)
+                    {
+                        _active.Remove(type);
+                    }
                 }
                 else if (!want && has)
                 {
@@ -1630,7 +1701,7 @@ namespace CasualtiesUnescaped
                 SetGroup(group, 0, health);
             }
 
-            SetArteries(health, false);
+            SetOnLimbs(health, false);
 
             _active.Clear();
         }
@@ -1700,6 +1771,7 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuSepticShock), 0.70f);
             Apply(typeof(Effects.CuAmputated), 0.80f);
             Apply(typeof(Effects.CuFracturedBone), 0.88f);
+            Apply(Has(typeof(Effects.CuSplinted)) ? typeof(Effects.CuSplinted) : typeof(Effects.CuFoamSplinted), 0.94f);
             Apply(typeof(Effects.CuBrokenRibs), 0.90f);
             Apply(typeof(Effects.CuBrokenSpine), 0.35f);
             Apply(typeof(Effects.CuBrainBleed), 0.85f);
@@ -1780,6 +1852,7 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuSepticShock), -0.30f);
             Apply(typeof(Effects.CuAmputated), -0.20f);
             Apply(typeof(Effects.CuFracturedBone), -0.10f);
+            Apply(Has(typeof(Effects.CuSplinted)) ? typeof(Effects.CuSplinted) : typeof(Effects.CuFoamSplinted), -0.05f);
             Apply(typeof(Effects.CuBrokenRibs), -0.15f);
             Apply(typeof(Effects.CuBrokenSpine), -0.20f);
             Apply(typeof(Effects.CuHalfBlind), -0.08f);

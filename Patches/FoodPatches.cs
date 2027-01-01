@@ -296,6 +296,7 @@ namespace CasualtiesUnescaped.Patches
         {
             FoodHook.Progress(__instance);
             SurgeryHook.Progress(__instance);
+            SplintHook.Progress(__instance);
         }
     }
 
@@ -310,6 +311,7 @@ namespace CasualtiesUnescaped.Patches
         private static void Postfix(ActiveHealthController.MedEffect __instance)
         {
             SurgeryHook.End(__instance);
+            SplintHook.End(__instance);
             ItemHook.End(__instance, FoodHook.End(__instance));
         }
     }

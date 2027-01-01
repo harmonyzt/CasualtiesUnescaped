@@ -25,6 +25,13 @@ namespace CasualtiesUnescaped
         private readonly ManualLogSource _log;
         private readonly Sprite[] _sprites = new Sprite[Count];
         private readonly Sprite[] _insides = new Sprite[Count];
+        private readonly Sprite[] _discs = new Sprite[Count];
+        private Sprite _ring;
+
+        /// <summary>Pixels across C:U's round frame. About as large on the screen as the pixels of the icons.</summary>
+        private const int RoundSize = 28;
+
+        private const float RingWidth = 2f;
         private bool _loaded;
 
         internal CuIconBackgrounds(CuConfig config, ManualLogSource log)
@@ -85,6 +92,60 @@ namespace CasualtiesUnescaped
             return mood >= 0 && mood < Count ? _insides[mood] : null;
         }
 
+        /// <summary>The same as a circle, for C:U's round border.</summary>
+        internal Sprite Disc(int mood)
+        {
+            Load();
+            return mood >= 0 && mood < Count ? _discs[mood] : null;
+        }
+
+        /// <summary>C:U's round white border.</summary>
+        internal Sprite Ring
+        {
+            get
+            {
+                if (_ring == null)
+                {
+                    var white = new Color(0.965f, 0.949f, 0.918f);
+                    _ring = Round((x, y, fromCentre) => fromCentre >= RoundSize * 0.5f - RingWidth && fromCentre < RoundSize * 0.5f ? white : Color.clear);
+                }
+
+                return _ring;
+            }
+        }
+
+        private static Sprite Round(Func<int, int, float, Color> pixel)
+        {
+            Texture2D texture = NewSquare(RoundSize);
+            const float centre = (RoundSize - 1) * 0.5f;
+            for (int y = 0; y < RoundSize; y++)
+            {
+                for (int x = 0; x < RoundSize; x++)
+                {
+                    texture.SetPixel(x, y, pixel(x, y, Mathf.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre))));
+                }
+            }
+
+            return Finish(texture);
+        }
+
+        private static Texture2D NewSquare(int side)
+        {
+            var texture = new Texture2D(side, side, TextureFormat.RGBA32, false);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.hideFlags = HideFlags.HideAndDontSave;
+            return texture;
+        }
+
+        private static Sprite Finish(Texture2D texture)
+        {
+            texture.Apply(false);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
+
         private bool IsBackground(Sprite sprite)
         {
             foreach (Sprite background in _sprites)
@@ -127,10 +188,7 @@ namespace CasualtiesUnescaped
             const int last = InsideSize - 1;
             int left = (source.width - InsideSize) / 2;
             int bottom = (source.height - InsideSize) / 2;
-            var texture = new Texture2D(InsideSize, InsideSize, TextureFormat.RGBA32, false);
-            texture.filterMode = FilterMode.Point;
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.hideFlags = HideFlags.HideAndDontSave;
+            Texture2D texture = NewSquare(InsideSize);
             for (int y = 0; y < InsideSize; y++)
             {
                 for (int x = 0; x < InsideSize; x++)
@@ -141,10 +199,7 @@ namespace CasualtiesUnescaped
                 }
             }
 
-            texture.Apply(false);
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, InsideSize, InsideSize), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            return sprite;
+            return Finish(texture);
         }
 
         private void Load()
@@ -175,6 +230,8 @@ namespace CasualtiesUnescaped
                     _sprites[i] = sprite;
 
                     _insides[i] = CutInside(texture);
+                    Texture2D inside = _insides[i].texture;
+                    _discs[i] = Round((x, y, fromCentre) => fromCentre < RoundSize * 0.5f - 1f ? inside.GetPixel(x * InsideSize / RoundSize, y * InsideSize / RoundSize) : Color.clear);
                 }
                 catch (Exception exception)
                 {

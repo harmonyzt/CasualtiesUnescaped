@@ -31,6 +31,7 @@ namespace CasualtiesUnescaped
         private const float RestingDamage = 15f;
         private const float RestingInfection = 0.1f;
         private const float RestingFracture = 10f;
+        private const float RestingSplint = 5f;
         private const float RestingHeavyBleed = 12f;
         private const float RestingLightBleed = 5f;
         private const float RiseToRestingPerSecond = 0.6f;
@@ -74,6 +75,7 @@ namespace CasualtiesUnescaped
             internal float Health;
             internal bool Destroyed;
             internal bool Fractured;
+            internal bool Splinted;
             internal int Bleed;
         }
 
@@ -126,8 +128,14 @@ namespace CasualtiesUnescaped
             _adrenaline = Mathf.Clamp(_adrenaline + amount, 0f, 100f);
         }
 
+        /// <summary>It does not fall below this. Felt only after its usual onset.</summary>
+        internal void HoldAdrenaline(float least)
+        {
+            _adrenaline = Mathf.Max(_adrenaline, least);
+        }
+
         internal void Update(IHealthController health, float infection, bool moving, float headache, float chestPain, float backPain, float deltaTime, bool adrenalineRising,
-            CuConfig config)
+            CuSplints splints, CuConfig config)
         {
             bool numbed = EffectsManager.HasPainKiller(health);
             float worst = 0f;
@@ -143,6 +151,7 @@ namespace CasualtiesUnescaped
                     Health = health.GetBodyPartHealth(part).Normalized,
                     Destroyed = health.IsBodyPartDestroyed(part),
                     Fractured = EffectsManager.IsFractured(health, part),
+                    Splinted = splints.On(part),
                     Bleed = EffectsManager.HasEffect<IHeavyBleeding>(health, part) ? 2 : EffectsManager.IsBleeding(health, part) ? 1 : 0
                 };
 
@@ -226,6 +235,10 @@ namespace CasualtiesUnescaped
             if (now.Fractured)
             {
                 pain += RestingFracture;
+            }
+            else if (now.Splinted)
+            {
+                pain += RestingSplint;
             }
 
             if (now.Bleed > 0)

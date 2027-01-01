@@ -83,7 +83,15 @@ namespace CasualtiesUnescaped
 
             CuVitals vitals = system.Vitals;
             Write(row.Temperature, refresh, vitals.Temperature, "0.0", "\u00B0C", system.TemperatureTier);
-            Write(row.Pressure, refresh, vitals.Blood.Pressure, "0", " mmHg", system.PressureTier);
+            if (CuUnchipped.On)
+            {
+                // Nobody feels a number.
+                Write(row.Pressure, "?", 0);
+            }
+            else
+            {
+                Write(row.Pressure, refresh, vitals.Blood.Pressure, "0", " mmHg", system.PressureTier);
+            }
         }
 
         internal void Dispose()
@@ -121,6 +129,17 @@ namespace CasualtiesUnescaped
                 field.Written = value.ToString(format, System.Globalization.CultureInfo.InvariantCulture) + "<size=55%>" + unit + "</size>";
             }
 
+            Write(field, field.Written, tier);
+        }
+
+        private static void Write(Field field, string written, int tier)
+        {
+            if (field == null || field.Panel == null || field.Panel._currentValue == null)
+            {
+                return;
+            }
+
+            field.Written = written;
             TMP_Text text = field.Panel._currentValue;
             if (text.text != field.Written)
             {

@@ -41,7 +41,7 @@ namespace CasualtiesUnescaped.Effects
             Shift(CuGroups.Sepsis, 1);
             Shift(CuGroups.Arrhythmia, 1);
             Own[nameof(CuCardiacArrest)] = 3;
-            Own[nameof(CuHorrified)] = 3;
+            Own[nameof(CuFocused)] = 0;
             Own[nameof(CuStimulated)] = 6;
             Own[nameof(CuEnergized)] = 5;
             Own[nameof(CuDrugOverdose)] = 3;
@@ -81,6 +81,8 @@ namespace CasualtiesUnescaped.Effects
             Own[nameof(CuWaterIntoxication)] = 3;
             Own[nameof(CuAmputated)] = 3;
             Own[nameof(CuFracturedBone)] = 3;
+            Own[nameof(CuSplinted)] = 1;
+            Own[nameof(CuFoamSplinted)] = 1;
             Own[nameof(CuConcussed)] = 3;
             Own[nameof(CuHemothorax)] = 1;
             Own[nameof(CuLungFailure)] = 3;

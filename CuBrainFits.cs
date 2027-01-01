@@ -66,6 +66,7 @@ namespace CasualtiesUnescaped
         private readonly CuConfig _config;
         private readonly ManualLogSource _log;
         private readonly CuVitals _vitals;
+        private readonly CuUnwilling _unwilling;
         private readonly CuFlashScreen _flash;
         private readonly List<Fit> _queue = new List<Fit>();
 
@@ -84,8 +85,10 @@ namespace CasualtiesUnescaped
         private float _rushIn;
         private FlyingBulletSoundPlayer _flyby;
 
-        internal CuBrainFits(CuConfig config, ManualLogSource log, CuVitals vitals)
+        /// <param name="unwilling">A fit is not your own will, so a low mood does not stop it.</param>
+        internal CuBrainFits(CuConfig config, ManualLogSource log, CuVitals vitals, CuUnwilling unwilling)
         {
+            _unwilling = unwilling;
             _config = config;
             _log = log;
             _vitals = vitals;
@@ -407,7 +410,7 @@ namespace CasualtiesUnescaped
                 }
                 else
                 {
-                    owner.TranslateCommand(ECommand.ToggleInventory);
+                    _unwilling.PressThrough(owner, ECommand.ToggleInventory);
                 }
             }
             catch (Exception exception)
@@ -440,7 +443,7 @@ namespace CasualtiesUnescaped
                 }
 
                 ECommand command = UnityEngine.Random.value < 0.5f ? ECommand.ReloadWeapon : ECommand.CheckChamber;
-                player.GetComponent<GamePlayerOwner>()?.TranslateCommand(command);
+                _unwilling.PressThrough(player.GetComponent<GamePlayerOwner>(), command);
             }
             catch (Exception exception)
             {
@@ -637,12 +640,12 @@ namespace CasualtiesUnescaped
         }
 
         /// <summary>The game locks the cursor only while you are playing.</summary>
-        private static bool InMenu(Player player)
+        internal static bool InMenu(Player player)
         {
             return player.IsInventoryOpened || Cursor.lockState != CursorLockMode.Locked;
         }
 
-        private static bool HandsBusy(Player player)
+        internal static bool HandsBusy(Player player)
         {
             Player.AbstractHandsController hands = player.HandsController;
             if (hands == null || hands.IsInInteractionStrictCheck())

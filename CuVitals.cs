@@ -293,6 +293,8 @@ namespace CasualtiesUnescaped
 
         internal readonly CuArteries Arteries = new CuArteries();
 
+        internal readonly CuSplints Splints = new CuSplints();
+
         internal readonly CuHeadTrauma Skull = new CuHeadTrauma();
 
         /// <summary>0 to 100, as in C:U. Fades by itself, very slowly.</summary>
@@ -416,6 +418,17 @@ namespace CasualtiesUnescaped
             _pain.AddAdrenaline(amount);
         }
 
+        /// <summary>
+        /// C:U's FOCUSED, which comes with its last fights: adrenaline stays up, stamina keeps coming back, and nobody
+        /// gets too tired to go on. The price is a racing heart, and the pain that returns once the adrenaline fades.
+        /// </summary>
+        internal void Focus(float deltaTime)
+        {
+            _pain.HoldAdrenaline(FocusAdrenaline);
+            Fatigue = Mathf.Max(Fatigue, FocusEnergy);
+            WantedStaminaGain += FocusStaminaPerSecond * deltaTime;
+        }
+
         internal void EasePain(float amount)
         {
             _pain.Ease(amount);
@@ -453,6 +466,11 @@ namespace CasualtiesUnescaped
         {
             InternalBleeding = Mathf.Clamp(InternalBleeding + amount, 0f, 100f);
         }
+
+        // The first two are C:U's. There the stamina is full again at once.
+        private const float FocusAdrenaline = 60f;
+        private const float FocusEnergy = 15f;
+        private const float FocusStaminaPerSecond = 0.2f;
 
         /// <summary>True while a last stand keeps the adrenaline rising.</summary>
         internal bool AdrenalineRising;
@@ -526,6 +544,7 @@ namespace CasualtiesUnescaped
             Bones.Heal();
             Arteries.Reset();
             FreshWounds.Reset();
+            Splints.Reset();
             Skull.Reset();
             InternalBleeding = 0f;
             LungBlood = 0f;
@@ -1087,6 +1106,7 @@ namespace CasualtiesUnescaped
             Arteries.Tick(health, this, config);
             BleedingTier = BleedingTierFor(health);
             InternalBleeding = Mathf.Max(0f, InternalBleeding - 0.045f * deltaTime);
+            Splints.Tick(health, config.SplintMinutes.Value, deltaTime);
             bool broken = AnyBroken(health, Extremities);
             if (broken && !FracturedBone && _hasWounds)
             {
@@ -1102,7 +1122,7 @@ namespace CasualtiesUnescaped
             // Tarkov gives strong drinks its own painkiller. Both together would count twice.
             _pain.Dulling = Drugs.Stims.Dulling * (EffectsManager.HasPainKiller(health) ? 1f : Alcohol.PainShare);
             _pain.Update(health, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Skull.HeadAche, Thirst > 175f ? 50f : 0f),
-                Mathf.Max(ChestAche, Bones.ChestAche, LungBlood * 0.25f, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, config);
+                Mathf.Max(ChestAche, Bones.ChestAche, LungBlood * 0.25f, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, Splints, config);
             Pain = _pain.Felt;
 
             StomachDamage = DamagePercent(health, EBodyPart.Stomach);
