@@ -96,6 +96,11 @@ namespace CasualtiesUnescaped.Patches
         /// <summary>Drinks are only drinks and food is only food: the good half of the other one is left out, never the cost.</summary>
         private static bool Blocked(ActiveHealthController.MedEffect effect, bool energy)
         {
+            if (energy && effect._energyPoints > 0f && SmokerHook.IsPack(effect.MedItem))
+            {
+                return true;
+            }
+
             if (!CasualtiesUnescapedPlugin.Settings.PlainFoodAndDrink.Value)
             {
                 return false;
@@ -265,6 +270,7 @@ namespace CasualtiesUnescaped.Patches
                     return;
                 }
 
+                SmokerHook.OnUsed(effect, item);
                 float share = effect._wasInterrupted ? 0f : 1f;
                 if (item.TryCast<FoodDrink>() != null)
                 {

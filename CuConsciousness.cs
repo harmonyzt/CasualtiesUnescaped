@@ -273,7 +273,7 @@ namespace CasualtiesUnescaped
             _sleepDrain = 0f;
 
             float loss = EnergyLossPerSecond * config.EnergyLossRate.Value * (2f - Mathf.Clamp01(stamina)) * (1f + v.Sickness * 0.02f) * (1f + Mathf.Clamp01(misery))
-                         * (v.Drugs.Energized ? 0.55f : 1f) * v.Alcohol.TiredFactor;
+                         * (v.Drugs.Energized ? 0.55f : 1f) * v.Alcohol.TiredFactor * v.Smoking.TiredFactor;
             float energy = v.Fatigue - loss * dt;
             if (energy <= 0f)
             {

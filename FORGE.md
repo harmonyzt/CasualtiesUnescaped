@@ -241,6 +241,7 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hot.png?raw=true) | **SJ12 overheating** | SJ12 wearing off | You overheat for about 5 minutes | Cool down, drink |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/drunk.png?raw=true) | **Tipsy**, **Drunk**, **Wasted**, **Alcohol poisoning** | Beer, whiskey, vodka, moonshine | Less pain and a better mood, worse aim, faster bleeding. Wasted makes you see double and trip. Poisoning damages your brain | Stop drinking |
 | ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/hangover.png?raw=true) | **Hangover** | You sobered up | Headache, worse in daylight. Low mood, tired and thirsty faster | Water, or sleep |
+| ![](https://github.com/harmonyzt/CasualtiesUnescaped/blob/main/Resources/Icons/smoking.png?raw=true) | **Nicotine buzz**, **Lightheaded**, **Nicotine poisoning** | Cigarettes and cigars, only with the Smoker mod. Lightheaded from 3 in a row, poisoning from 7 or 8. A cigar counts as two and a half | The buzz lifts your mood, calms your nerves, holds back hunger and eases pain a little, but costs some oxygen and stamina. Too many make you shaky and sick, and poisoning makes you vomit and pass out. With broken ribs, a hemothorax or low oxygen every one of them hurts | Stop smoking and wait |
 
 {.is-warning}
 
@@ -268,6 +269,8 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 | Keep my brain safe from heatstroke | Brain Damage > Heatstroke Damage at 0 |
 | Stop a low mood from slowing me down or refusing | Mind > Low Mood Delays, Low Mood Refusals at 0 |
 | Turn off drunkenness | Mind > Drunkenness |
+| Turn off the effects of smoking | Mind > Smoking |
+| Smoke more before it makes me sick | Mind > Lightheaded After, Nicotine Poisoning After |
 | Heal without getting drugged | Mind > Medkit Painkillers at 0 |
 | Turn down the music and sounds | Soundtrack > Enabled, Volume, Hearing Noise |
 | Resize the effects row | General > Moodle HUD Scale |
@@ -279,9 +282,8 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 - **Bring Back Concussion** - Anything to do with head damage is left to that mod.
 - **Continuous Healing** - Should work, not tested in a raid. With its Heal Limbs setting on, one click operates on every destroyed limb in a row, and a second CMS in a row knocks you out. Take painkillers first, or turn Heal Limbs off.
 - **Fika** - Get the Fika Sync in the addons tab for this mod to work properly!
+- **[Smoker](https://github.com/JoelHauser/Smoker)** - Cigarettes and cigars get effects of their own, see Drugs and alcohol. They no longer give energy, and their painkiller is weak against this mod's pain.
 - **[Seasons Restored](https://sp-mod.com/mod/3669/seasons-restored)** - Recommended. Temperature follows its seasons. Without it, it's always autumn.
-
-### Changelog
 
 #### 1.1.2
 
@@ -295,6 +297,7 @@ Drinks give you no energy and food gives you no water, whatever the item says. W
 - C:U Style of borders (General > Moodle HUD Style)
 - A minigame for putting on splints. Can be turned off (Wounds > Splint Minigame)
 - Bleeding has its own icon for each stage, and the last one runs over the border
+- Support for the Smoker mod: a nicotine buzz, and lightheadedness and nicotine poisoning if you smoke too many in a row. Smoking with hurt lungs or broken ribs is a bad idea (Mind > Smoking)
 
 **Changed**
 - Hemothorax comes from internal bleeding that fills your lungs, no longer from low chest health.

@@ -89,6 +89,9 @@ namespace CasualtiesUnescaped.Effects
             Own[nameof(CuAlmostHome)] = 5;
             Own[nameof(CuComfortFood)] = 4;
             Own[nameof(CuHangover)] = 1;
+            Own[nameof(CuNicotineBuzz)] = 4;
+            Own[nameof(CuLightheaded)] = 1;
+            Own[nameof(CuNicotinePoisoning)] = 3;
         }
 
         /// <summary>Returns -1 when nothing is known about the effect.</summary>

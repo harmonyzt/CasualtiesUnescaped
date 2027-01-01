@@ -96,6 +96,7 @@ namespace CasualtiesUnescaped.Effects
             [typeof(CuComatose)] = Style.Critical,
             [typeof(CuArmorTrauma3)] = Style.Critical,
             [typeof(CuAlcoholPoisoning)] = Style.Critical,
+            [typeof(CuNicotinePoisoning)] = Style.Critical,
 
             // Getting worrying.
             [typeof(CuHighlyDrugged)] = Style.Mild,

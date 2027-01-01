@@ -99,6 +99,9 @@ namespace CasualtiesUnescaped
         internal readonly ConfigEntry<float> CannedFoodSickness;
         internal readonly ConfigEntry<float> MaskBreathing;
         internal readonly ConfigEntry<bool> Drunkenness;
+        internal readonly ConfigEntry<bool> SmokerSupport;
+        internal readonly ConfigEntry<float> LightheadedAfter;
+        internal readonly ConfigEntry<float> PoisonedAfter;
         internal readonly ConfigEntry<float> BodyMoodLoss;
         internal readonly ConfigEntry<float> BodyNausea;
         internal readonly ConfigEntry<float> BodySensitivityMultiplier;
@@ -301,6 +304,13 @@ namespace CasualtiesUnescaped
                 "How much gas masks and respirators lower your oxygen, most when out of breath. Other face covers barely count. " + "0 turns it off.", 0f, 2f);
             Drunkenness = config.Bind(MindSection, "Drunkenness", true,
                 "Beer, whiskey, vodka and moonshine make you drunk, and strong drinks leave you with a hangover. " + "Off: they only do what they do in plain Tarkov.");
+            SmokerSupport = config.Bind(MindSection, "Smoking", true,
+                "Only with the Smoker mod. Cigarettes and cigars lift your mood and hold back hunger, cost you some air and stamina, and too many in a row make you sick. "
+                + "Off: they only do what Smoker makes them do.");
+            LightheadedAfter = BindFloat(config, MindSection, "Lightheaded After", 3f,
+                "Cigarettes in a row until you feel lightheaded. A cigar counts as two and a half. 0 turns it off.", 0f, 30f);
+            PoisonedAfter = BindFloat(config, MindSection, "Nicotine Poisoning After", 7f,
+                "Cigarettes in a row until nicotine poisoning, or one more with some luck. 0 turns it off.", 0f, 30f);
             MedkitPainkillers = BindFloat(config, MindSection, "Medkit Painkillers", 1f,
                 "How strong the injections and pills are that you see while healing with the AI-2, IFAK, Salewa, Grizzly and "
                 + "car first aid kit. They ease pain and add up to an overdose. 0 turns them off.", 0f, 3f);

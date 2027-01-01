@@ -345,7 +345,7 @@ namespace CasualtiesUnescaped
             _surgery.Report();
             SurgeryKit used = KitOf(kit);
             _vitals.HurtPart(part, used.Pain * _surgery.PainFactor * share, used.PainLimit);
-            _consciousness.Operate(used.Shock, share, EffectsManager.HasPainKiller(_player.ActiveHealthController));
+            _consciousness.Operate(used.Shock, share, SmokerHook.HasRealPainkiller(_player.ActiveHealthController, out _));
         }
 
         private static SurgeryKit KitOf(string template)
@@ -632,6 +632,7 @@ namespace CasualtiesUnescaped
                 _vitals.EaseLungs();
                 _vitals.Drugs.Ease();
                 _vitals.Clots.Reset();
+                _vitals.Smoking.Ease();
                 _vitals.Skull.Reset();
                 _vitals.Vomit.Stop();
                 _consciousness.Reset();
@@ -748,7 +749,7 @@ namespace CasualtiesUnescaped
             _limp.Tick(player, _consciousness.Down || _fall.Active, _config.LimpBody.Value);
             _dying.LimpFromFall = _limp.IsFalling;
             TickVomitView(player, conscious);
-            _sway.Tick(player, _vitals.Alcohol.Sway, !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging && !_dying.IsDying && !_dying.IsLastStand);
+            _sway.Tick(player, Mathf.Max(_vitals.Alcohol.Sway, _vitals.Smoking.Sway), !JustStarted && conscious && !_limp.IsDown && !_vomitView.Dragging && !_dying.IsDying && !_dying.IsLastStand);
 
             bool able = conscious && !_limp.IsDown && !_dying.IsDying && !_dying.IsLastStand && !_vitals.Regrowth.EyesGone;
             _unwilling.Tick(player, able && !JustStarted && !Hollow.Active, ActiveTier(CuGroups.Depression));
@@ -921,6 +922,7 @@ namespace CasualtiesUnescaped
             if (JustStarted || _dying.IsDying || _dying.IsLastStand)
             {
                 _vitals.Vomit.Stop();
+                _lastStamina = -1f;
                 return;
             }
 
@@ -936,13 +938,15 @@ namespace CasualtiesUnescaped
 
             TickAlcohol(player);
             FollowStims();
+            TickSmoking(player);
             FollowClots(player.ActiveHealthController);
 
             _shakeTimer -= Time.deltaTime;
-            if (_vitals.Drugs.Shake > 0f && _shakeTimer <= 0f)
+            float shake = Mathf.Max(_vitals.Drugs.Shake, _vitals.Smoking.Shake);
+            if (shake > 0f && _shakeTimer <= 0f)
             {
                 _shakeTimer = 1f;
-                CuBodyActs.Shake(_vitals.Drugs.Shake * 0.3f, 2f);
+                CuBodyActs.Shake(shake * 0.3f, 2f);
             }
 
             if (_vitals.WantedStaminaLoss > 0f)
@@ -982,6 +986,8 @@ namespace CasualtiesUnescaped
                 RaiseStamina(player, _vitals.WantedStaminaGain);
                 _vitals.WantedStaminaGain = 0f;
             }
+
+            _lastStamina = player.Physical?.Stamina?.Current ?? -1f;
 
             if (!_consciousness.Conscious || _limp.IsDown)
             {
@@ -1025,6 +1031,49 @@ namespace CasualtiesUnescaped
                 _consciousness.KnockOut(alcohol.WantedKnockOut);
                 alcohol.WantedKnockOut = 0f;
             }
+        }
+
+        private float _lastStamina = -1f;
+
+        private void TickSmoking(Player player)
+        {
+            CuSmoking smoking = _vitals.Smoking;
+            if (!SmokerHook.Active)
+            {
+                smoking.Reset();
+                return;
+            }
+
+            smoking.Tick(_vitals, _consciousness.Conscious && !_limp.IsDown, _config, Time.deltaTime);
+            if (smoking.WantedKnockOut > 0f)
+            {
+                _consciousness.KnockOut(smoking.WantedKnockOut);
+                smoking.WantedKnockOut = 0f;
+            }
+
+            // Slower to get your breath back: a part of what came back since the last frame is taken again.
+            Stamina stamina = player.Physical?.Stamina;
+            if (stamina == null || stamina.ForceMode || smoking.StaminaFactor >= 1f || _lastStamina < 0f)
+            {
+                return;
+            }
+
+            float gained = stamina.Current - _lastStamina;
+            if (gained > 0f)
+            {
+                stamina.UpdateStamina(stamina.Current - gained * (1f - smoking.StaminaFactor));
+            }
+        }
+
+        /// <summary>Called by the Smoker hook once a cigarette or cigar is lit.</summary>
+        internal void OnSmoked(bool cigar)
+        {
+            if (_player == null || JustStarted || _dying.IsDying || _dying.IsLastStand)
+            {
+                return;
+            }
+
+            _vitals.Smoking.Smoke(cigar, _vitals, _config);
         }
 
         private float _nextDaylight;
@@ -1410,6 +1459,7 @@ namespace CasualtiesUnescaped
             SetGroup(CuGroups.ComfortFood, _vitals.Comfort.Left > 0f ? 1 : 0, health);
             SetGroup(CuGroups.Drunkenness, _vitals.Alcohol.Tier, health);
             SetGroup(CuGroups.Hangover, _vitals.Alcohol.HungOver ? 1 : 0, health);
+            SetGroup(CuGroups.Nicotine, _vitals.Smoking.Tier, health);
             SetGroup(CuGroups.Amputation, _vitals.Amputated ? 1 : 0, health);
             SetGroup(CuGroups.Fracture, _vitals.FracturedBone ? 1 : 0, health);
             SetGroup(CuGroups.Ribs, _vitals.Bones.RibsBroken ? 1 : 0, health);
@@ -1810,6 +1860,7 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuDrunk), 0.95f);
             Apply(typeof(Effects.CuWasted), 0.90f);
             Apply(typeof(Effects.CuAlcoholPoisoning), 0.45f);
+            Apply(typeof(Effects.CuNicotinePoisoning), 0.85f);
 
             return penalized ? fraction : (float?)null;
         }
@@ -1897,6 +1948,8 @@ namespace CasualtiesUnescaped
             Apply(typeof(Effects.CuDrunk), -0.10f);
             Apply(typeof(Effects.CuWasted), -0.20f);
             Apply(typeof(Effects.CuAlcoholPoisoning), -0.30f);
+            Apply(typeof(Effects.CuLightheaded), -0.05f);
+            Apply(typeof(Effects.CuNicotinePoisoning), -0.20f);
 
             return Mathf.Clamp(penalty, -0.90f, 0f);
         }

@@ -13,6 +13,7 @@ namespace CasualtiesUnescaped
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     [BepInDependency(EffectManagerGuid)]
     [BepInDependency(CuVitalsSystem.WinterOutbreakGuid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(SmokerHook.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class CasualtiesUnescapedPlugin : BasePlugin
     {
         internal const string PluginGuid = "com.harmonyzt.casualtiesunescaped";
@@ -140,6 +141,8 @@ namespace CasualtiesUnescaped
             InstallPatch(typeof(SleepDeathPatch));
             InstallPatch(typeof(BleedDamagePatch));
             InstallPatch(typeof(TrucePatch));
+
+            SmokerHook.Install(_harmony);
 
             CuFall.HookReady = InstallPatch(typeof(FallDamagePatch));
 

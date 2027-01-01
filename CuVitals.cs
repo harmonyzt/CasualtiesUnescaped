@@ -285,6 +285,9 @@ namespace CasualtiesUnescaped
 
         internal readonly CuAlcohol Alcohol = new CuAlcohol();
 
+        /// <summary>Cigarettes and cigars of the Smoker mod.</summary>
+        internal readonly CuSmoking Smoking = new CuSmoking();
+
         /// <summary>Rapid neuron regeneration sickness, and the eyes it may cost.</summary>
         internal readonly CuRegrowth Regrowth = new CuRegrowth();
 
@@ -540,6 +543,8 @@ namespace CasualtiesUnescaped
             Vomit.Reset();
             Comfort.Reset();
             Alcohol.Reset();
+            Smoking.Reset();
+            SmokerHook.Reset();
             Regrowth.Reset();
             Bones.Heal();
             Arteries.Reset();
@@ -874,6 +879,7 @@ namespace CasualtiesUnescaped
             Vomit.Stop();
             Comfort.End();
             Alcohol.Ease();
+            Smoking.Ease();
             Happiness = 10f;
             Mood = 10f;
             Fatigue = 100f;
@@ -1082,11 +1088,11 @@ namespace CasualtiesUnescaped
             Nausea = Mathf.Max(0f, Nausea - config.NauseaRecoveryPerSecond.Value * deltaTime);
             Trauma = Pain > 50f
                 ? Mathf.Min(100f, Trauma + Pain * 0.0034f * deltaTime)
-                : Mathf.Max(0f, Trauma - config.TraumaRecoveryPerSecond.Value * Alcohol.TraumaFade * deltaTime);
+                : Mathf.Max(0f, Trauma - config.TraumaRecoveryPerSecond.Value * Mathf.Max(Alcohol.TraumaFade, Smoking.TraumaFade) * deltaTime);
 
             Mood = Mathf.Clamp(
                 Happiness - (Happiness < -50f ? BleedSpeed * 15f : 0f) - Pain * 0.1f - sickness * 0.1f - (1f - Mathf.Clamp01(Hunger * 0.01f + 0.6f)) * 18f
-                - (1f - Mathf.Clamp01(Thirst * 0.01f + 0.6f)) * 18f - HearingDamage * 0.2f - Trauma * 0.525f - Wetness * 0.05f + Drugs.MoodOffset + Alcohol.MoodOffset
+                - (1f - Mathf.Clamp01(Thirst * 0.01f + 0.6f)) * 18f - HearingDamage * 0.2f - Trauma * 0.525f - Wetness * 0.05f + Drugs.MoodOffset + Alcohol.MoodOffset + Smoking.MoodOffset
                 - (100f - Mathf.Min(Blood.Volume, 100f)) * 0.2f, -100f, 100f);
             if (Hollow)
             {
@@ -1120,9 +1126,10 @@ namespace CasualtiesUnescaped
             _pain.Hiding = Drugs.HidesPain;
 
             // Tarkov gives strong drinks its own painkiller. Both together would count twice.
-            _pain.Dulling = Drugs.Stims.Dulling * (EffectsManager.HasPainKiller(health) ? 1f : Alcohol.PainShare);
-            _pain.Update(health, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Skull.HeadAche, Thirst > 175f ? 50f : 0f),
-                Mathf.Max(ChestAche, Bones.ChestAche, LungBlood * 0.25f, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, Splints, config);
+            bool numbed = SmokerHook.HasRealPainkiller(health, out Smoking.OnlyRelief);
+            _pain.Dulling = Drugs.Stims.Dulling * (numbed ? 1f : Alcohol.PainShare * Smoking.PainShare);
+            _pain.Update(health, numbed, Infection, _stillTime <= 0f, Mathf.Max(HeadAche, Alcohol.HeadAche, Skull.HeadAche, Thirst > 175f ? 50f : 0f),
+                Mathf.Max(ChestAche, Bones.ChestAche, Smoking.ChestAche, LungBlood * 0.25f, Thirst < 30f ? 25f : 0f), Bones.BackAche, deltaTime, AdrenalineRising, Splints, config);
             Pain = _pain.Felt;
 
             StomachDamage = DamagePercent(health, EBodyPart.Stomach);

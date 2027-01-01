@@ -128,6 +128,9 @@ namespace CasualtiesUnescaped.Effects
 
         internal static readonly Type[] Drunkenness = { typeof(CuTipsy), typeof(CuDrunk), typeof(CuWasted), typeof(CuAlcoholPoisoning) };
 
+        /// <summary>Only with the Smoker mod.</summary>
+        internal static readonly Type[] Nicotine = { typeof(CuNicotineBuzz), typeof(CuLightheaded), typeof(CuNicotinePoisoning) };
+
         /// <summary>Every tier group, used for cleanup when a raid ends.</summary>
         internal static readonly Type[][] All =
         {
@@ -135,7 +138,7 @@ namespace CasualtiesUnescaped.Effects
             Overweight, Adrenaline, Sickness, Hearing, Amputation, Fracture, Concussion, Hemothorax, LungFailure, Consciousness, Asleep, BadSleep, Hypotension, Hypoxemia,
             BrainDamage, Arrhythmia, CardiacArrest, LastStand, Opioid, Withdrawal, Stimulated, DrugOverdose, Energized, InternalBleeding, Shock, Tachycardia, Bradycardia,
             Breathing, Vomiting, NeuronSickness, Blind, AdrenalineCrash, Obdolbos, Hollow, Sj12, Clotting, Embolism, Sj6, EyeDebris, ArmorTrauma, AlmostHome, ComfortFood,
-            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed, Focused, Splinted
+            Drunkenness, Hangover, Ribs, Spine, Arterial, BrainBleed, Focused, Splinted, Nicotine
         };
     }
 
@@ -247,6 +250,14 @@ namespace CasualtiesUnescaped.Effects
                 "Far too much. It is coming back up, the lights are going out, and your brain is taking damage.", CriticalColor);
             Add<CuHangover, NetworkEffects.CuHangover>("Hangover", IconOr("hangover.png", "pain.png"),
                 "Your head is pounding, and daylight makes it worse.", AlcoholColor);
+
+            // The Smoker mod's cigarettes. This mod's own.
+            string smoke = IconOr("smoking.png", "stimulants.png");
+            Add<CuNicotineBuzz, NetworkEffects.CuNicotineBuzz>("Nicotine buzz", smoke, "Your shoulders drop and your nerves settle. Your lungs are less fond of it.", StimulantColor);
+            Add<CuLightheaded, NetworkEffects.CuLightheaded>("Lightheaded", smoke, "One too many in a row. Your heart races, your hands shake and your stomach turns.",
+                SicknessColor);
+            Add<CuNicotinePoisoning, NetworkEffects.CuNicotinePoisoning>("Nicotine poisoning", smoke,
+                "Cold sweat, a pounding heart, and everything wants to come back up. The edges of your view are going dark.", CriticalColor);
 
             // Survival - hunger. No energy cost: hunger is Tarkov's energy, so it would feed itself.
             Add<CuPeckish, NetworkEffects.CuPeckish>("Peckish", "hunger.png", "Could do with a bite to eat.", HungerColor);

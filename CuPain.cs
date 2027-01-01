@@ -134,10 +134,10 @@ namespace CasualtiesUnescaped
             _adrenaline = Mathf.Max(_adrenaline, least);
         }
 
-        internal void Update(IHealthController health, float infection, bool moving, float headache, float chestPain, float backPain, float deltaTime, bool adrenalineRising,
+        /// <param name="numbed">A real painkiller is working.</param>
+        internal void Update(IHealthController health, bool numbed, float infection, bool moving, float headache, float chestPain, float backPain, float deltaTime, bool adrenalineRising,
             CuSplints splints, CuConfig config)
         {
-            bool numbed = EffectsManager.HasPainKiller(health);
             float worst = 0f;
             float newPain = 0f;
 

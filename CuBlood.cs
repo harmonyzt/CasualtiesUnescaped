@@ -66,6 +66,11 @@ namespace CasualtiesUnescaped
             _respiration = 100f;
         }
 
+        private const float LeastOxygenBySmoke = 65f;
+
+        /// <summary>Nicotine raises the pressure with the pulse. Without this the body would calm the heart down again at once.</summary>
+        private const float PressurePerBeat = 0.6f;
+
         /// <param name="v">Pain, thirst, hunger, temperature and adrenaline.</param>
         /// <param name="stamina">0 to 1.</param>
         /// <param name="consciousness">0 to 100.</param>
@@ -102,6 +107,13 @@ namespace CasualtiesUnescaped
             most = Mathf.Min(most, v.Bones.MostOxygen(tired * 0.01f));
             most = Mathf.Min(most, v.LungMostOxygen);
             most = v.MostOxygenMasked(most, tired * 0.01f);
+            if (v.Smoking.OxygenLoss > 0f)
+            {
+                // It comes off what you could have right now, but never takes you to the point where the heart fails.
+                float reach = share < 0.6f ? Mathf.Min(most, carried) : most;
+                most = Mathf.Min(most, Mathf.Max(Mathf.Min(reach, LeastOxygenBySmoke), reach - v.Smoking.OxygenLoss));
+            }
+
             if (Oxygen > most)
             {
                 Oxygen = Mathf.MoveTowards(Oxygen, most, 0.75f * dt);
@@ -132,7 +144,7 @@ namespace CasualtiesUnescaped
                 HeartRate = 0f;
             }
 
-            float wanted = 120f - (100f - Volume) / 4f + tired * 0.2f + v.Adrenaline * 0.15f;
+            float wanted = 120f - (100f - Volume) / 4f + tired * 0.2f + v.Adrenaline * 0.15f + v.Smoking.HeartGain * PressurePerBeat;
             TickHeart(v, tired, wanted, dt);
 
             if (Pressure > wanted + 10f)
@@ -179,7 +191,7 @@ namespace CasualtiesUnescaped
             }
 
             _offset = Mathf.Clamp(_offset, -30f, 80f);
-            float target = 70f + v.Pain + tired * 0.6f + v.Adrenaline * 0.35f + (v.Temperature - 37f) * 0.5f + _offset + Fibrillation - v.Clots.Thickness * 0.3f;
+            float target = 70f + v.Pain + tired * 0.6f + v.Adrenaline * 0.35f + (v.Temperature - 37f) * 0.5f + _offset + Fibrillation - v.Clots.Thickness * 0.3f + v.Smoking.HeartGain;
             if (Fibrillation > 75f)
             {
                 target += (Fibrillation - 75f) * 4f;

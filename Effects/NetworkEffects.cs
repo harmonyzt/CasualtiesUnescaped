@@ -645,6 +645,18 @@ namespace CasualtiesUnescaped.NetworkEffects
     {
     }
 
+    public sealed class CuNicotineBuzz : CuNetworkEffect, ICuNicotineBuzz, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuLightheaded : CuNetworkEffect, ICuLightheaded, IEffectTriggersUIPanel
+    {
+    }
+
+    public sealed class CuNicotinePoisoning : CuNetworkEffect, ICuNicotinePoisoning, IEffectTriggersUIPanel
+    {
+    }
+
     public sealed class CuBrokenRibs : CuNetworkEffect, ICuBrokenRibs, IEffectTriggersUIPanel
     {
     }

@@ -64,7 +64,7 @@ namespace CasualtiesUnescaped
             new Slot(CuGroups.Focused, 1), new Slot(CuGroups.Tachycardia), new Slot(CuGroups.Bradycardia), new Slot(CuGroups.LastStand), new Slot(CuGroups.BrainDamage, 4), new Slot(CuGroups.BrainBleed, 2),
             new Slot(CuGroups.CardiacArrest, 1), new Slot(CuGroups.Arrhythmia, 2), new Slot(CuGroups.Hypotension, 4), new Slot(CuGroups.Breathing, 3),
             new Slot(CuGroups.LungFailure, 1), new Slot(CuGroups.Hemothorax), new Slot(CuGroups.Embolism, 1), new Slot(CuGroups.Hypoxemia), new Slot(CuGroups.Pain, 4),
-            new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4), new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover),
+            new Slot(CuGroups.Shock), new Slot(CuGroups.Opioid, 4), new Slot(CuGroups.Withdrawal, 4), new Slot(CuGroups.Drunkenness, 4), new Slot(CuGroups.Hangover), new Slot(CuGroups.Nicotine, 3),
             new Slot(CuGroups.Stimulated), new Slot(CuGroups.Clotting, 2), new Slot(CuGroups.AdrenalineCrash), new Slot(CuGroups.Obdolbos), new Slot(CuGroups.Hollow),
             new Slot(CuGroups.Sj12), new Slot(CuGroups.Sj6), new Slot(CuGroups.Concussion, 1), new Slot(CuGroups.Consciousness), new Slot(CuGroups.Asleep),
             new Slot(CuGroups.DrugOverdose, 1), new Slot(CuGroups.InternalBleeding, 3), new Slot(CuGroups.Bleeding, 3),

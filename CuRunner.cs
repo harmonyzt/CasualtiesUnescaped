@@ -151,7 +151,7 @@ namespace CasualtiesUnescaped
             screenFx.Sickness = inRaid ? system.Vitals.Sickness : 0f;
             screenFx.Consciousness = inRaid ? system.Consciousness.Level : 100f;
             CuAlcohol alcohol = system?.Vitals.Alcohol;
-            screenFx.EyeBlur = inRaid ? Mathf.Max(system.EyeDebris.Blur, alcohol.Blur) : 0f;
+            screenFx.EyeBlur = inRaid ? Mathf.Max(system.EyeDebris.Blur, alcohol.Blur, system.Vitals.Smoking.Blur) : 0f;
             screenFx.Blink = inRaid ? Mathf.Max(system.EyeDebris.Blink, alcohol.Squint) : 0f;
             screenFx.DoubleVision = inRaid ? alcohol.DoubleVision : 0f;
             screenFx.Sleep = inRaid && system.ScreenDark ? 1f : 0f;
